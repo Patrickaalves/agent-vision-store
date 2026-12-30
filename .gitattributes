@@ -1,0 +1,2 @@
+# O SHA-256 de um pacote é o dos bytes: o git não pode trocar o fim de linha.
+packages/** -text

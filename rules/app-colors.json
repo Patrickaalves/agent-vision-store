@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/pedroluizmossi/agent-vision/blob/1e8765f5c2474e8a3c108877051ae66bedda7f5b/app/src/index.css",
+  "colors": {
+    "running": ["oklch(0.52 0.17 250)", "oklch(0.74 0.14 250)"],
+    "completed": ["oklch(0.5 0.13 155)", "oklch(0.77 0.15 158)"],
+    "failed": ["oklch(0.53 0.2 25)", "oklch(0.72 0.17 22)"],
+    "cancelled": ["oklch(0.55 0.13 70)", "oklch(0.82 0.14 85)"],
+    "waiting": ["oklch(0.5 0.08 225)", "oklch(0.77 0.1 225)"],
+    "blocked": ["oklch(0.52 0.2 320)", "oklch(0.76 0.16 320)"],
+    "queued": ["oklch(0.52 0.01 260)", "oklch(0.7 0.01 260)"],
+    "preparing": ["oklch(0.5 0.2 300)", "oklch(0.76 0.14 300)"],
+    "brand-anthropic": ["oklch(0.56 0.14 40)", "oklch(0.74 0.13 42)"],
+    "brand-openai": ["oklch(0.52 0.15 228)", "oklch(0.76 0.12 225)"],
+    "brand-google": ["oklch(0.53 0.19 260)", "oklch(0.72 0.14 258)"],
+    "brand-mistral": ["oklch(0.58 0.2 47)", "oklch(0.76 0.16 55)"],
+    "brand-deepseek": ["oklch(0.52 0.22 268)", "oklch(0.72 0.15 270)"],
+    "brand-meta": ["oklch(0.52 0.22 255)", "oklch(0.72 0.15 252)"],
+    "brand-openrouter": ["oklch(0.52 0.2 280)", "oklch(0.74 0.13 282)"],
+    "brand-groq": ["oklch(0.56 0.21 30)", "oklch(0.73 0.16 30)"],
+    "brand-cerebras": ["oklch(0.58 0.2 38)", "oklch(0.75 0.15 42)"],
+    "brand-github": ["oklch(0.5 0.24 300)", "oklch(0.73 0.16 300)"],
+    "brand-amazon": ["oklch(0.6 0.15 65)", "oklch(0.8 0.15 72)"],
+    "brand-azure": ["oklch(0.5 0.16 250)", "oklch(0.74 0.13 245)"],
+    "brand-omp": ["oklch(0.55 0.2 350)", "oklch(0.76 0.14 350)"],
+    "kind-story": ["oklch(0.53 0.17 245)", "oklch(0.74 0.13 240)"],
+    "kind-bug": ["oklch(0.55 0.2 25)", "oklch(0.7 0.18 25)"],
+    "kind-epic": ["oklch(0.58 0.17 50)", "oklch(0.76 0.16 55)"],
+    "kind-feature": ["oklch(0.5 0.2 310)", "oklch(0.74 0.15 310)"],
+    "kind-task": ["oklch(0.56 0.12 90)", "oklch(0.85 0.15 95)"],
+    "kind-test": ["oklch(0.52 0.1 185)", "oklch(0.77 0.11 185)"],
+    "kind-impediment": ["oklch(0.52 0.2 355)", "oklch(0.73 0.16 355)"]
+  }
+}

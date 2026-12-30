@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: snow-theme
+version: 1.0.0
+name: { pt: Neve, en: Snow }
+summary:
+  pt: Branco gelado e azul de geleira, com um escuro de noite polar
+  en: "Icy white and glacier blue, with a polar night for dark mode"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: theme, id: snow, path: theme.json }

@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: pines-theme
+version: 1.0.0
+name: { pt: Pinheiros, en: Pines }
+summary:
+  pt: Verde de mata fechada, com o claro de clareira e o escuro de noite no bosque
+  en: "Deep forest greens: a bright clearing by day, the woods by night"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: theme, id: pines, path: theme.json }

@@ -1,1 +1,51 @@
-# agent-vision-store
+# Loja do agent-vision
+
+O catálogo de pacotes do [agent-vision](https://github.com/pedroluizmossi/agent-vision), o app que orquestra agents de IA na sua
+máquina. Cada pasta de `packages/` é um pacote que o app vai poder instalar com um clique, sem esperar uma versão nova dele.
+
+**A loja ainda não está no ar.** O catálogo está sendo montado aqui, e a tela que o usa ainda não chegou ao app. Por enquanto só
+entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o que chega e tirar do ar o que der problema.
+
+## O que já tem
+
+![Os temas Pinheiros, Deserto e Neve no agent-vision, no modo claro em cima e no escuro embaixo](docs/imagens/temas.webp)
+
+| Pacote | O que é |
+| --- | --- |
+| [Pinheiros](packages/pines-theme) | tema em verdes de mata fechada |
+| [Deserto](packages/desert-theme) | tema em areia e barro queimado |
+| [Neve](packages/snow-theme) | tema em branco gelado e azul de geleira |
+
+Os três seguem as terras do Mundo, uma tela a caminho do app em que cada equipe de agents ganha uma ilha. Depois dos temas vêm os visuais do
+Mundo, os mascotes e os layouts da conversa. Skills, servidores MCP e plugins ficam para as fases seguintes.
+
+## Como funciona
+
+1. Um pacote é uma pasta com um `package.yaml`, que diz o que ele é, e os arquivos dele. Um tema, por exemplo, são dez cores, cada uma
+   com a versão clara e a escura.
+2. A cada mudança, o GitHub Actions confere todos os pacotes: o formato, os arquivos que vieram junto e, num tema, se dá para ler o
+   texto sobre cada fundo.
+3. Na `main`, cada versão vira um arquivo nas [releases](https://github.com/pedroluizmossi/agent-vision-store/releases), e a lista de
+   todos eles, o `index.json`, é assinada e publicada.
+4. O app lê essa lista e só instala um arquivo que seja idêntico ao que está nela.
+
+Uma versão publicada nunca muda. Para corrigir algo, sai uma versão nova.
+
+## Fazer um tema
+
+Você precisa do Python 3.12 ou mais novo.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt
+```
+
+1. Copie `packages/snow-theme` para `packages/<id>` e mude o `package.yaml` e as cores do `theme.json`.
+2. Rode `.venv/bin/python scripts/store.py check`. Se um texto ficar apagado, ele diz qual cor, em qual fundo e quanto falta.
+3. Rode `.venv/bin/python scripts/store.py lock`, que registra a versão, e commite tudo junto.
+
+Os campos estão em [docs/formato.md](docs/formato.md). Como o catálogo é assinado e publicado, em
+[docs/publicacao.md](docs/publicacao.md).
+
+## Licença
+
+O código e os pacotes daqui são [MIT](LICENSE), menos quando o `package.yaml` disser outra.

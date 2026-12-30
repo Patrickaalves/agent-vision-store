@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: desert-theme
+version: 1.0.0
+name: { pt: Deserto, en: Desert }
+summary:
+  pt: Areia e barro queimado, com um escuro quente de fim de tarde
+  en: "Sand and burnt clay, with a warm dusk for dark mode"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: theme, id: desert, path: theme.json }

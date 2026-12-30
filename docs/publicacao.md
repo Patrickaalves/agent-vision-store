@@ -1,0 +1,55 @@
+# Publicação
+
+Como o catálogo sai daqui e chega ao app, e o que configurar uma vez. **Hoje nada é publicado**: falta a chave, e sem ela o workflow só
+confere os pacotes.
+
+## O que acontece na `main`
+
+| Job | O que faz | Vê a chave? |
+| --- | --- | --- |
+| **Conferir os pacotes** | testes, regras, registro, e monta os `.tar.gz` e o `index.json` | não |
+| **Assinar e publicar** | assina o índice e cria a release de cada versão nova | sim |
+| **Pôr o catálogo no ar** | publica o `index.json` e a assinatura no GitHub Pages | não |
+
+O job que vê a chave não roda nenhum programa do repositório. Se uma release já existe, ele confere que o arquivo dela é idêntico ao
+registro, e para se não for.
+
+## Configurar
+
+Precisa do [minisign](https://jedisct1.github.io/minisign/) e da CLI `gh`, e é para fazer na sua máquina: a chave privada não deve passar por
+outro lugar.
+
+1. Crie dois pares de chaves, um para usar e um de reserva. Use senhas diferentes.
+
+   ```sh
+   minisign -G -p store.pub -s store.key
+   ```
+
+   ```sh
+   minisign -G -p store-reserva.pub -s store-reserva.key
+   ```
+
+2. Guarde o `store-reserva.key` e a senha dele fora do GitHub, num gerenciador de senhas ou num pendrive.
+3. Em **Settings → Environments → catalogo**, limite o ambiente à branch `main`. O ambiente aparece depois da primeira execução do workflow.
+4. Grave a chave em uso e a senha nesse ambiente:
+
+   ```sh
+   gh secret set STORE_SIGNING_KEY --env catalogo --repo pedroluizmossi/agent-vision-store < store.key
+   ```
+
+   ```sh
+   gh secret set STORE_SIGNING_PASSWORD --env catalogo --repo pedroluizmossi/agent-vision-store
+   ```
+
+5. Em **Settings → Pages**, escolha **GitHub Actions** como origem.
+6. Commite o `store.pub` e o `store-reserva.pub` na raiz. O workflow roda e publica o primeiro catálogo.
+
+As duas chaves públicas também precisam ir no app, antes da primeira versão com a loja.
+
+## Se algo der errado
+
+- **A chave em uso vazou ou se perdeu.** Troque os segredos pelos da reserva e o `store.pub` pelo dela. O app já conhece as duas, então a loja
+  continua funcionando. Depois crie outra reserva e a leve ao app na versão seguinte.
+- **As duas se perderam.** Quem já tem o app só volta a ter loja atualizando para uma versão com chaves novas.
+- **Um pacote publicado tem problema.** Acrescente a versão em `revoked.json` e publique uma corrigida. Não apague nem troque o arquivo da release.
+- **O histórico da `main` não pode ser reescrito.** O número do catálogo é a conta de commits, e o app recusa um número que diminuiu.
