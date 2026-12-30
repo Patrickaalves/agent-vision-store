@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -156,10 +157,10 @@ class Lock(Base):
 
 
 class Build(Base):
-    def build(self, name="saida"):
+    def build(self, name="saida", *more):
         out = self.root.parent / f"{self.root.name}-{name}"
         self.addCleanup(shutil.rmtree, out, True)
-        self.assertEqual(self.run_store("build", str(out)), (0, ""))
+        self.assertEqual(self.run_store("build", str(out), *more), (0, ""))
         return out
 
     def test_o_pacote_abre_e_o_indice_bate(self):
@@ -175,6 +176,13 @@ class Build(Base):
         with tarfile.open(fileobj=io.BytesIO(gzip.decompress(data))) as tar:
             self.assertEqual(tar.getnames(), ["snow-theme/package.yaml", "snow-theme/theme.json"])
             self.assertEqual(tar.extractfile("snow-theme/theme.json").read(), (self.package / "theme.json").read_bytes())
+
+    def test_o_catalogo_local_aponta_para_a_pasta_servida_e_vale_em_qualquer_app(self):
+        out = self.build("local", "--local", "http://127.0.0.1:8099")
+        version = json.loads((out / "index.json").read_text(encoding="utf-8"))["packages"][0]["versions"][0]
+        self.assertEqual(version["min_app"], "0.0.0")
+        name = version["url"].removeprefix("http://127.0.0.1:8099/")
+        self.assertEqual(hashlib.sha256((out / name).read_bytes()).hexdigest(), version["sha256"])
 
     def test_o_mesmo_commit_da_o_mesmo_resultado(self):
         one, other = self.build("a"), self.build("b")

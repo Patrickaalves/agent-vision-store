@@ -46,6 +46,35 @@ outro lugar.
 
 As duas chaves públicas também precisam ir no app, antes da primeira versão com a loja.
 
+## Testar no app antes de publicar
+
+O app aceita um catálogo servido na sua máquina, assinado com uma chave de teste. Não use as chaves da loja aqui.
+
+1. Crie a chave de teste, fora do repositório, com `minisign -G -p /tmp/teste.pub -s /tmp/teste.key`.
+2. Monte e assine o catálogo:
+
+   ```sh
+   python3 scripts/store.py build dist --local http://127.0.0.1:8099
+   ```
+
+   ```sh
+   minisign -S -s /tmp/teste.key -m dist/index.json
+   ```
+
+3. Sirva a pasta:
+
+   ```sh
+   python3 -m http.server 8099 --bind 127.0.0.1 --directory dist
+   ```
+
+4. Feche o agent-vision e abra o daemon ou o app com o endereço e a chave de teste:
+
+   ```sh
+   AV_STORE_URL=http://127.0.0.1:8099/index.json AV_STORE_KEY="$(tail -n 1 /tmp/teste.pub)" av daemon
+   ```
+
+O app só troca de catálogo quando o número cresce. Se ele já guardou um mais novo, apague o `packages/catalog.json` da pasta de dados.
+
 ## Se algo der errado
 
 - **A chave em uso vazou ou se perdeu.** Troque os segredos pelos da reserva e o `store.pub` pelo dela. O app já conhece as duas, então a loja

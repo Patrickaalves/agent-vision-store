@@ -247,11 +247,16 @@ def kept(before, lock):
         raise StoreError("catalog.lock.json: versão registrada não some nem muda: " + ", ".join(gone))
 
 
-def index(packages, lock, revoked, sequence, moment):
+def index(packages, lock, revoked, sequence, moment, local=None):
+    """O `index.json`. Com `local`, os pacotes saem desse endereço e servem em qualquer versão do app: é só para testar."""
     out = []
     for name, (manifest, items, _, _) in packages.items():
         versions = [
-            {"version": version, "min_app": entry["min_app"], "url": f"{RELEASES}/{name}-{version}/{name}-{version}.tar.gz", "size": entry["size"], "sha256": entry["sha256"]}
+            {
+                "version": version, "min_app": "0.0.0" if local else entry["min_app"],
+                "url": f"{local}/{name}-{version}.tar.gz" if local else f"{RELEASES}/{name}-{version}/{name}-{version}.tar.gz",
+                "size": entry["size"], "sha256": entry["sha256"],
+            }
             for version, entry in sorted(lock[name].items(), key=lambda pair: number(pair[0]), reverse=True)
         ]
         about = {key: manifest[key] for key in ("id", "name", "summary", "author", "license")}
@@ -272,7 +277,9 @@ def main(argv=None, root=ROOT):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="confere tudo, sem gravar").add_argument("--base", help="commit de comparação: o registro dele não pode mudar")
     commands.add_parser("lock", help="registra as versões novas")
-    commands.add_parser("build", help="grava os pacotes e o index.json").add_argument("output", type=Path)
+    build = commands.add_parser("build", help="grava os pacotes e o index.json")
+    build.add_argument("output", type=Path)
+    build.add_argument("--local", metavar="URL", help="para testar no app: o endereço de onde a pasta será servida, como http://127.0.0.1:8099")
     args = parser.parse_args(argv)
     path = root / "catalog.lock.json"
     try:
@@ -298,7 +305,7 @@ def main(argv=None, root=ROOT):
         args.output.mkdir(parents=True, exist_ok=True)
         for name, (manifest, _, data, _) in packages.items():
             (args.output / f"{name}-{manifest['version']}.tar.gz").write_bytes(data)
-        text = dump(index(packages, lock, revoked, int(git(root, "rev-list", "--count", "HEAD")), moment))
+        text = dump(index(packages, lock, revoked, int(git(root, "rev-list", "--count", "HEAD")), moment, args.local))
         (args.output / "index.json").write_text(text, encoding="utf-8")
         print(f"{len(packages)} pacotes e o index.json em {args.output}")
         return 0

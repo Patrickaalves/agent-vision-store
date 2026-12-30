@@ -3,8 +3,9 @@
 O catálogo de pacotes do [agent-vision](https://github.com/pedroluizmossi/agent-vision), o app que orquestra agents de IA na sua
 máquina. Cada pasta de `packages/` é um pacote que o app vai poder instalar com um clique, sem esperar uma versão nova dele.
 
-**A loja ainda não está no ar.** O catálogo está sendo montado aqui, e a tela que o usa ainda não chegou ao app. Por enquanto só
-entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o que chega e tirar do ar o que der problema.
+**A loja ainda não está no ar.** O catálogo está pronto, mas falta assiná-lo e publicá-lo, e a tela que o usa sai numa próxima versão do
+app. Por enquanto só entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o que chega e tirar do ar o que der
+problema.
 
 ## O que já tem
 
@@ -43,7 +44,8 @@ Você precisa do Python 3.12 ou mais novo.
 python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt
 ```
 
-1. Copie `packages/snow-theme` para `packages/<id>` e mude o `package.yaml` e as cores do `theme.json`.
+1. Copie `packages/snow-theme` para `packages/<id>` e mude o `package.yaml` e as cores do `theme.json`. Para partir das cores que você já
+   usa, vá em **Configurações → Aparência → Tema e cor**, no app, e clique em **Exportar estas cores**.
 2. Rode `.venv/bin/python scripts/store.py check`. Se um texto ficar apagado, ele diz qual cor, em qual fundo e quanto falta.
 3. Rode `.venv/bin/python scripts/store.py lock`, que registra a versão, e commite tudo junto.
 
