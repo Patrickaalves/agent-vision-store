@@ -28,6 +28,7 @@ import zlib
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import art  # noqa: E402
 import theme  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,22 +96,37 @@ def files_of(folder):
     return found
 
 
-def _theme(item, files):
-    if set(item) != {"type", "id", "path"}:
-        return ["o tema tem os campos `type`, `id` e `path`"], {}, set()
+# Um leitor por tipo: recebe o JSON do item e as imagens ao lado dele (nome e bytes) e devolve os problemas, o que vai para o índice
+# e as imagens que o item usa.
+TYPES = {
+    "theme": lambda data, images: (theme.problems(data), {"colors": data.get("colors")} if isinstance(data, dict) else {}, set()),
+    "skin": art.skin,
+    "mascot": art.mascot,
+}
+
+
+def read_item(item, files):
+    """O JSON de um item, conferido pelo leitor do tipo dele: os problemas, o que vai para o índice e os arquivos que ele usa."""
+    if not {"type", "id", "path"} <= set(item) <= {"type", "id", "path", "name"}:
+        return ["o item tem os campos `type`, `id` e `path`, e `name` se não usar o nome do pacote"], {}, set()
     path = item["path"]
     if not isinstance(path, str) or path not in files:
         return [f"`{path}` não está no pacote"], {}, set()
+    if "name" in item and not _both(item["name"], 40):
+        return ["`name` do item: `pt` e `en`, até 40 caracteres"], {}, {path}
     try:
         data = json.loads(files[path].decode("utf-8")) if len(files[path]) <= MAX_TEXT else None
     except ValueError as error:
         return [f"{path}: {error}"], {}, {path}
-    found = [f"{path}: {problem}" for problem in theme.problems(data)]
-    return found, {} if found else {"colors": data["colors"]}, {path}
-
-
-# Um leitor por tipo: devolve os problemas, o que vai para o índice e os arquivos que o item usa.
-TYPES = {"theme": _theme}
+    folder = path.rpartition("/")[0]
+    prefix = f"{folder}/" if folder else ""
+    images = {name[len(prefix):]: data for name, data in files.items() if name.startswith(prefix) and "/" not in name[len(prefix):]}
+    found, extra, used = TYPES[item["type"]](data, images)
+    if item["type"] != "theme":
+        extra = {"path": folder, **extra}
+    if "name" in item:
+        extra = {"name": item["name"], **extra}
+    return [f"{path}: {problem}" for problem in found], extra, {path} | {prefix + name for name in used}
 
 
 def load(folder):
@@ -148,10 +164,12 @@ def load(folder):
         elif not isinstance(item.get("id"), str) or not ID.fullmatch(item["id"]) or any(item["id"] == other["id"] for other in items):
             found.append("package.yaml: cada item precisa de um `id` próprio, com minúsculas, números e hífens")
         else:
-            wrong, extra, paths = TYPES[item["type"]](item, by_name)
+            wrong, extra, paths = read_item(item, by_name)
             found += wrong
             used |= paths
             items.append({"type": item["type"], "id": item["id"], **extra})
+    if len(manifest["items"]) > 1 and any(isinstance(item, dict) and "name" not in item for item in manifest["items"]):
+        found.append("package.yaml: num pacote com mais de um item, cada um precisa de `name`")
     found += [f"{name}: nenhum item usa este arquivo" for name in by_name if name not in used]
     if found:
         raise StoreError("\n".join(found))

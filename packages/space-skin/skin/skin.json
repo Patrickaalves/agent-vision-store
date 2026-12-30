@@ -1,0 +1,157 @@
+{
+  "base": "island",
+  "sea": [
+    "#3b3f8f",
+    "#0f1234"
+  ],
+  "water": {
+    "art": "sky.svg",
+    "night": "sky-night.svg",
+    "size": [960, 640]
+  },
+  "trail": [
+    "#cfe8ff",
+    "#7f8fd8"
+  ],
+  "night": "brightness(.72) saturate(.95)",
+  "home": {
+    "art": "home.svg",
+    "size": [420, 330],
+    "places": {
+      "house": [128, 216],
+      "mill": [226, 226],
+      "tower": [318, 216]
+    }
+  },
+  "terrains": [
+    {
+      "art": "moon-small.svg",
+      "size": [330, 260],
+      "spots": [
+        [110, 146],
+        [226, 152]
+      ],
+      "places": {
+        "corner": [258, 134],
+        "sky": [165, 52],
+        "dock": [34, 206],
+        "mail": [34, 96],
+        "flag": [290, 122]
+      },
+      "lands": {
+        "mars": {
+          "art": "moon-small-mars.svg"
+        },
+        "ice": {
+          "art": "moon-small-ice.svg"
+        },
+        "violet": {
+          "art": "moon-small-violet.svg"
+        }
+      }
+    },
+    {
+      "art": "moon-large.svg",
+      "size": [500, 330],
+      "spots": [
+        [176, 160],
+        [290, 150],
+        [238, 208],
+        [382, 184],
+        [108, 196]
+      ],
+      "places": {
+        "corner": [384, 196],
+        "sky": [250, 54],
+        "dock": [44, 262],
+        "mail": [30, 120],
+        "flag": [330, 106]
+      },
+      "lands": {
+        "mars": {
+          "art": "moon-large-mars.svg"
+        },
+        "ice": {
+          "art": "moon-large-ice.svg"
+        },
+        "violet": {
+          "art": "moon-large-violet.svg"
+        }
+      }
+    },
+    {
+      "art": "moon-huge.svg",
+      "size": [700, 440],
+      "spots": [
+        [350, 254],
+        [350, 154],
+        [208, 154],
+        [492, 154],
+        [278, 204],
+        [422, 204],
+        [138, 204],
+        [562, 204],
+        [208, 254],
+        [492, 254],
+        [278, 302],
+        [422, 302]
+      ],
+      "places": {
+        "corner": [588, 268],
+        "sky": [350, 88],
+        "dock": [64, 340],
+        "mail": [34, 188],
+        "flag": [260, 124]
+      },
+      "lands": {
+        "mars": {
+          "art": "moon-huge-mars.svg"
+        },
+        "ice": {
+          "art": "moon-huge-ice.svg"
+        },
+        "violet": {
+          "art": "moon-huge-violet.svg"
+        }
+      }
+    }
+  ],
+  "pieces": {
+    "house": {
+      "art": "house.svg",
+      "night": "house-night.svg",
+      "size": [120, 118],
+      "foot": [60, 108]
+    },
+    "tower": {
+      "art": "tower.svg",
+      "night": "tower-night.svg",
+      "size": [64, 172],
+      "foot": [32, 164],
+      "light": [32, 46]
+    },
+    "mill": {
+      "art": "mill.svg",
+      "size": [92, 118],
+      "foot": [46, 110],
+      "frames": 8,
+      "seconds": 2.4
+    },
+    "cloud": {
+      "art": "cloud.svg",
+      "size": [150, 112],
+      "foot": [75, 110],
+      "frames": 3,
+      "seconds": 0.6
+    },
+    "boat": {
+      "art": "boat.svg",
+      "size": [104, 50],
+      "foot": [52, 40],
+      "seats": [
+        [38, 18],
+        [66, 18]
+      ]
+    }
+  }
+}

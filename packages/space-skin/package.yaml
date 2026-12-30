@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: space-skin
+version: 1.0.0
+name: { pt: Espaço, en: Space }
+summary:
+  pt: O Mundo em luas flutuantes, com foguete no lugar do farol e disco voador no lugar do barco
+  en: "The World on floating moons, with a rocket for a lighthouse and a flying saucer for a boat"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: skin, id: space, path: skin/skin.json }

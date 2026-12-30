@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: axolotl-mascot
+version: 1.0.0
+name: { pt: Axolote, en: Axolotl }
+summary:
+  pt: Um axolote de cachecol, com os doze gestos do companheiro
+  en: "An axolotl in a scarf, with all twelve companion moods"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: axolotl, path: mascot.json }

@@ -11,6 +11,8 @@ catalog.lock.json      o SHA-256 de cada versão; gerado, e só cresce
 revoked.json           versões que o app deve desligar ou avisar
 scripts/store.py       confere, registra e monta o catálogo
 scripts/theme.py       as regras de um tema (formato das cores e contraste)
+scripts/art.py         as regras de visual e mascote (imagens, medidas e lugares)
+fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
 rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 ```
 
@@ -30,6 +32,7 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 ```sh
 python3 -m unittest discover -s tests
 python3 scripts/store.py check
+node fontes/espaco.mjs --check
 ```
 
 ## Convenções

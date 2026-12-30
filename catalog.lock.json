@@ -1,4 +1,11 @@
 {
+  "axolotl-mascot": {
+    "1.0.0": {
+      "sha256": "04db05635a51f3d1dbb9930c494b9ccf7b848853f1929931647dcf90863b9634",
+      "size": 327728,
+      "min_app": "0.41.0"
+    }
+  },
   "desert-theme": {
     "1.0.0": {
       "sha256": "674ff638733f0f7dcbe0ca75170716db54fb4d66ebba044d5c1b544741b504a4",
@@ -17,6 +24,13 @@
     "1.0.0": {
       "sha256": "6ca0226a262a9fa79bb13dff989b8f6b2625ffc57add2f2c8b933466b5a549e1",
       "size": 10263,
+      "min_app": "0.41.0"
+    }
+  },
+  "space-skin": {
+    "1.0.0": {
+      "sha256": "cbc890e14f7176c484d5c6580aad34c15e88886c34a90f0a2c88611598c6a4ad",
+      "size": 194593,
       "min_app": "0.41.0"
     }
   }

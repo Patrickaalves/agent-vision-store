@@ -34,6 +34,8 @@ jobs:
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Testar as regras
         run: python -m unittest discover -s tests
+      - name: Conferir os desenhos gerados
+        run: node fontes/espaco.mjs --check
       - name: Conferir os pacotes e o registro
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

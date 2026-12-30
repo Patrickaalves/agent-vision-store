@@ -14,6 +14,8 @@ packages/snow-theme/
 └── LICENSE       (opcional; obrigatória se a licença dos arquivos pedir)
 ```
 
+O arquivo de cada item (`theme.json`, `skin.json` ou `mascot.json`) pode ficar numa subpasta, com as imagens dele ao lado.
+
 - Só entram arquivos que algum item usa, mais os da lista acima. Link e arquivo oculto são recusados.
 - Os nomes têm letras sem acento, números, `.`, `_` e `-`.
 - Até 200 arquivos e 20 MiB.
@@ -46,7 +48,7 @@ Todos os campos são obrigatórios.
 | `author` | um usuário do GitHub |
 | `license` | `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `0BSD`, `CC0-1.0` ou `CC-BY-4.0` |
 | `min_app` | a menor versão do agent-vision que entende o pacote |
-| `items` | de 1 a 20 itens. O campo `type` diz o tipo, e hoje só existe `theme` |
+| `items` | de 1 a 20 itens, cada um com `type` (`theme`, `skin` ou `mascot`), `id` e `path`, o caminho do arquivo dele. Com mais de um item, cada um precisa também de `name`, em `pt` e `en` |
 
 O YAML não aceita âncora, tag nem campo repetido, e todo valor é lido como texto.
 
@@ -80,6 +82,47 @@ O contraste é conferido nos dois modos, sobre `background`, `surface` e `muted`
 | Cores de estado e de marca, que são do app | 3:1 |
 
 As cores do app estão em `rules/app-colors.json`, copiadas do `app/src/index.css` do agent-vision. Se elas mudarem lá, atualize aqui.
+
+### Visual do Mundo
+
+O `skin.json` diz que imagens o Mundo usa e onde cada coisa pisa. O formato é o do app, explicado em
+[Pacotes visuais](https://github.com/pedroluizmossi/agent-vision/blob/master/docs/contribuir/pacotes-visuais.md), com estas diferenças:
+
+- Não tem `name`, que vem do `package.yaml`, nem `mascots`: aqui um mascote é um item à parte.
+- `base` é `island` ou `pixel`, os visuais que vêm com o app. Sem ela, o visual precisa trazer todas as peças.
+- As cores de `sea` e `trail` são `#rrggbb`, e `night` só aceita `brightness`, `saturate`, `contrast`, `sepia` e `hue-rotate`.
+
+A conferência abre cada imagem e recusa a que não tem a medida do manifesto (`size`, vezes os quadros e a `density`), lugar fora do
+desenho e terreno fora de ordem.
+
+### Mascote
+
+O `mascot.json` descreve uma imagem só, com os gestos em fila e os quadros de cada gesto juntos:
+
+```json
+{
+  "art": "axolotl.png",
+  "size": [66, 54], "foot": [26.4, 52.8],
+  "frames": 4, "seconds": 1.2,
+  "scale": 2.08, "density": 3,
+  "moods": ["resting", "working", "thinking"]
+}
+```
+
+| Campo | O que é |
+| --- | --- |
+| `size`, `foot` | a medida de um quadro e o ponto que encosta no chão, em pontos da arte. No campo da conversa, um ponto é um pixel; o corpo tem uns 38 de largura |
+| `frames`, `seconds` | quantos quadros tem cada gesto e quanto dura uma volta |
+| `scale` | quantas vezes ele cresce no Mundo |
+| `density` | pontos do arquivo por ponto da arte |
+| `moods` | os gestos, na ordem da imagem: `resting` (obrigatório), `working`, `thinking`, `writing`, `reading`, `command`, `asking`, `background`, `retry`, `done`, `failed` e `stalled`. No que faltar, o app usa `working` ou `resting` |
+
+A imagem mede `size` × `density`, vezes os quadros e os gestos na largura. Para desenhar só o corpo e aproveitar os gestos do app, veja
+`fontes/mascote.mjs`.
+
+### Imagens
+
+Só PNG e SVG. O SVG é só desenho: sem script, estilo, animação, imagem embutida nem endereço de fora, e com `viewBox` a partir de `0 0`.
 
 ## O registro
 

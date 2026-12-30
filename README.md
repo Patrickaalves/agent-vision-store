@@ -15,9 +15,13 @@ entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisa
 | [Pinheiros](packages/pines-theme) | tema em verdes de mata fechada |
 | [Deserto](packages/desert-theme) | tema em areia e barro queimado |
 | [Neve](packages/snow-theme) | tema em branco gelado e azul de geleira |
+| [Espaço](packages/space-skin) | visual do Mundo em luas flutuantes, com um foguete no lugar do farol |
+| [Axolote](packages/axolotl-mascot) | mascote com os doze gestos do companheiro |
 
-Os três seguem as terras do Mundo, uma tela a caminho do app em que cada equipe de agents ganha uma ilha. Depois dos temas vêm os visuais do
-Mundo, os mascotes e os layouts da conversa. Skills, servidores MCP e plugins ficam para as fases seguintes.
+![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
+
+O Mundo é uma tela a caminho do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
+está fazendo. Skills, servidores MCP e plugins ficam para as fases seguintes.
 
 ## Como funciona
 
