@@ -83,4 +83,4 @@ computador e reinicia o plugin: só rode se a pessoa pedir.
 1. Suba a mesma `version` no `package.yaml` e no `plugin.toml`.
 2. Conte o que mudou em `vitrine/<id>/page.yaml`, para quem usa.
 3. Rode `python3 scripts/store.py lock` e depois a lista **Verificar** do `AGENTS.md`.
-4. No PR, diga que permissões ele pede e por quê, e o que você não conseguiu conferir na tela de verdade.
+4. No PR, siga `.github/pull_request_template.md`: diga que permissões ele pede e por quê, e o que você não conseguiu conferir na tela de verdade.

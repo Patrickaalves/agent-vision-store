@@ -64,3 +64,4 @@ node fontes/espaco.mjs --check
 
 - Comentários, testes, documentação e commits em **português**, no formato Conventional Commits. Nomes de pacote e resumo em português e inglês.
 - Agents de IA assinam os commits com `Co-Authored-By`.
+- Ao abrir ou atualizar um PR, preencha [o modelo](.github/pull_request_template.md) com o que foi feito e conferido, sem as instruções nem as seções vazias.
