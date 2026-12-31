@@ -20,6 +20,17 @@ shots:
       pt: "As mudanças do projeto e o grafo, com a branch atual marcada"
       en: "The project changes and the graph, with the current branch marked"
 changes:
+  - version: 0.2.0
+    date: 2026-12-31
+    notes:
+      - pt: "Não precisa mais do Node.js e usa bem menos memória."
+        en: "No longer needs Node.js and uses far less memory."
+      - pt: "Botões, menus e avisos agora são os mesmos do app."
+        en: "Buttons, menus and messages are now the same as the app's."
+      - pt: "Fechar a janela logo depois de recolher ou arrastar uma parte não perde mais a mudança."
+        en: "Closing the window right after collapsing or dragging a part no longer loses the change."
+      - pt: "Pede a sua aprovação de novo, porque o programa que ele roda mudou."
+        en: "Asks for your approval again, because the program it runs has changed."
   - version: 0.1.1
     date: 2026-12-31
     notes:

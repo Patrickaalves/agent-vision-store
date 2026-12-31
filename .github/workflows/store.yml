@@ -110,11 +110,13 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64
       - name: Compilar de novo e comparar com o pacote
-        working-directory: fontes/plugins/search
+        working-directory: fontes/plugins
         run: |
-          rustup toolchain install
-          cargo clippy --locked -- -D warnings
-          ./compilar.sh --check
+          for manifest in */Cargo.toml; do
+            id="$(dirname "$manifest")"
+            (cd "$id" && rustup toolchain install && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked)
+            ./compilar.sh "$id" --check
+          done
 
   # No Windows os plugins rodam sem sandbox, com outros caminhos e outro fim de linha.
   plugins-windows:

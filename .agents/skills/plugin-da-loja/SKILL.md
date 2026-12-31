@@ -22,9 +22,9 @@ Pare na primeira que resolve:
 
 4. **Tela com build próprio**, só para embutir uma biblioteca pesada. Exemplo: a do Excalidraw, em `fontes/plugins/excalidraw/ui-src`.
 
-**Copie a interface de `search.html`, e não a de `explorer.html` nem a de `git.html`.** A do Pesquisar usa o kit, com a `ui-tree` virtualizada, o menu num
-ponto da tela e os campos do painel que o `av` não entrega. As outras duas têm cada uma o seu `toast`, o seu `menu` e a sua ponte com o app. Ao mudar
-uma delas, não a migre para o kit sem que o pedido seja esse.
+**Copie a interface de `search.html` ou de `git.html`, e não a de `explorer.html`.** As duas usam o kit, com a `ui-tree` virtualizada, o menu num ponto da
+tela e os campos do painel que o `av` não entrega. A do Git tem também a `ui-resizable` e um desenho próprio dentro das linhas. A do Explorador ainda tem
+o seu `toast`, o seu `menu` e a sua ponte com o app: ao mudá-la, não a migre para o kit sem que o pedido seja esse.
 
 ## 2. Crie
 
@@ -36,7 +36,7 @@ rm packages/notas-plugin/plugin/tsconfig.json
 ```
 
 - `--contributes` aceita `tools`, `events`, `work-items` e `screen`, separados por vírgula. `--lang` aqui é `ts` ou `python`. A loja também aceita um programa próprio, a partir do
-  agent-vision 0.45.0: siga o Pesquisar (`fontes/plugins/search`) e as regras de `docs/formato.md`.
+  agent-vision 0.45.0: siga o Pesquisar ou o Git (`fontes/plugins/search` e `fontes/plugins/git`) e as regras de `docs/formato.md`.
 - O modelo traz a ferramenta de exemplo `contar_tarefas` e o escopo `tasks:read`. Tire os dois se não usar.
 - O `tsconfig.json` sai porque o de `fontes/plugins` já confere todos os plugins.
 - Faltam o `package.yaml` e a página em `vitrine/notas-plugin/page.yaml`. Os campos estão em `docs/formato.md`, e o `git-plugin` é um bom modelo dos dois.
@@ -57,7 +57,7 @@ rm packages/notas-plugin/plugin/tsconfig.json
 - **Sem dependência de npm ou pip.** No sandbox só existem os programas do sistema e a pasta do plugin.
 - **A tela não tem rede nem `localStorage` de verdade.** O que precisa durar passa por uma ferramenta e fica em `data/`.
 - **Ferramenta que só a tela usa** leva `_meta: { ui: { visibility: ["app"] } }`, para não ocupar o contexto dos agents.
-- **Até 8 pedidos à API ao mesmo tempo.** Quem lê muitos projetos precisa de fila, como a de `packages/git-plugin/plugin/tools.ts`.
+- **Até 8 pedidos à API ao mesmo tempo.** Quem lê muitos projetos precisa de fila, como a de `fontes/plugins/git/src/main.rs`.
 - **Cor vem do tema** (`var(--ui-border)`), e tamanho de letra, em `rem`. Confira no claro e no escuro.
 - **O texto da tela segue `av.context.locale`**, em português e inglês.
 - **Peça o mínimo.** Rede, escopo ou comando novo faz o app pedir aprovação de novo a quem já instalou.
@@ -71,9 +71,10 @@ av plugin check --run packages/notas-plugin/plugin
 (cd fontes/plugins && npm ci --ignore-scripts && npx tsc && npm test)
 ```
 
-O aviso de que a pasta se chama `plugin` é esperado. Teste a lógica chamando a classe das ferramentas, como em `fontes/plugins/git/tests`. Para a tela, `fontes/plugins/telas/tests`
-abre o HTML com o app simulado. Aquele simulador atende quem fala o protocolo direto. Numa tela com o kit, quem injeta o `av` é o app, então
-ponha um `window.av` falso no `beforeParse`.
+O aviso de que a pasta se chama `plugin` é esperado. Teste a lógica chamando a classe das ferramentas, como em `fontes/plugins/explorer/tests`. Um programa próprio é
+testado de fora, pelo protocolo, como em `fontes/plugins/git/tests`. Para a tela, `fontes/plugins/telas/tests`
+abre o HTML com o app simulado. Quem pede o kit recebe ali o kit de verdade (`fontes/plugins/telas/kit.js`),
+como no app.
 
 Para ver no app, siga "Testar no app antes de publicar", em `docs/publicacao.md`. O `av plugin dev` instala no agent-vision de quem está usando o
 computador e reinicia o plugin: só rode se a pessoa pedir.

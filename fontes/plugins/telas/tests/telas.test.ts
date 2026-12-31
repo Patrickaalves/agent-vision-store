@@ -188,6 +188,44 @@ test("Citar leva o caminho inteiro, na Pesquisa e no Git", async (t) => {
   assert.deepEqual(git.cited(), ["/dev/alfa/src/b.ts"]);
 });
 
+test("o Git abre um commit, mostra os arquivos dele e só desenha as linhas à vista", async (t) => {
+  const id = (i: number) => String(i).padStart(40, "a");
+  const commits = Array.from({ length: 2000 }, (_, i) => ({ id: id(i), summary: `commit ${i}`, author: "Ana", time: "2026-01-01T00:00:00Z", column: 0, color: 0, kind: "commit", lines: [[0, 0, "bottom", 0]], below: [0] }));
+  const commit = mock.fn(() => ({ message: "commit 0\n\nO motivo.", author: "Ana", time: "2026-01-01T00:00:00Z", truncated: false, files: [{ path: "src/b.ts", status: "modified" }] }));
+  const { $, window } = await open("git", {
+    state: () => ({ projects: [A, B], workspaces: [], refresh: 0, view: { fixed: null, all: false, closed: [], split: null, graphs: {} } }),
+    status: ({ projects }) => ({ repos: projects.map((project: string) => ({ project, git: true, truncated: false, branch: "main", files: [] })) }),
+    graph: () => ({ git: true, tips: "t", head: id(0), branch: "main", commits, more: false }), commit,
+  });
+  await t.waitFor(() => has($("graphList").textContent, "commit 0"));
+  const rows = () => [...$("graphList").querySelectorAll("ui-tree-item")] as any[];
+  assert.ok(rows().length > 10 && rows().length < 100, String(rows().length));
+  assert.equal(rows()[0].getAttribute("aria-setsize"), "2000");
+  rows()[0].firstElementChild.click();
+  await t.waitFor(() => has($("graphList").textContent, "b.ts"));
+  has($("graphList").textContent, "O motivo.");
+  assert.partialDeepStrictEqual((commit.mock.calls as any)[0].arguments[0], { project: A.id, id: id(0) });
+  assert.deepEqual([rows()[0].getAttribute("aria-expanded"), rows()[1].getAttribute("aria-level")], ["true", "2"]);
+  // Trocar de projeto não redesenha o grafo do anterior.
+  const errors: unknown[] = [];
+  window.addEventListener("error", (event: any) => errors.push(event.message));
+  $("project").dispatchEvent(new window.CustomEvent("valuechange", { detail: { value: B.id }, cancelable: true }));
+  await new Promise((done) => setTimeout(done, 50));
+  await t.waitFor(() => has($("graphList").textContent, "commit 0"));
+  assert.deepEqual(errors, []);
+  rows()[0].firstElementChild.click();
+  await t.waitFor(() => assert.equal((commit.mock.calls as any).at(-1).arguments[0].project, B.id));
+});
+
+test("sem projeto aberto no app, o Git só mostra a escolha da pasta", async (t) => {
+  const { $ } = await open("git", {
+    state: () => ({ projects: [A], workspaces: [], refresh: 0, view: { fixed: null, all: false, closed: [], split: null, graphs: {} } }),
+  }, { projectId: null });
+  await t.waitFor(() => assert.equal($("pick").hidden, false));
+  has($("pick").textContent, "alfa");
+  assert.deepEqual(["note", "branch", "panes"].map((id) => $(id).hidden), [true, true, true]);
+});
+
 const explorerTools = (extra: Record<string, Tool>) => ({
   state: () => ({ projects: [A, B], workspaces: [], refresh: 0, theme: "none", view: { fixed: null, expanded: {} } }),
   status: () => ({ git: true, truncated: false, files: [] }),
@@ -262,7 +300,8 @@ test("um projeto removido sai do espaço à vista, no Explorador e no Git, sem q
     update({ "agent-vision/projects-revision": 1 });
     await t.waitFor(() => lacks(list.textContent, "beta"));
     has(list.textContent, "alfa");
-    assert.equal($("toast").hidden, true);
+    if (plugin === "explorer") assert.equal($("toast").hidden, true);
+    else assert.equal(dom.window.document.querySelector('[data-slot="toast"]'), null);
     dom.window.close();
   }
 });

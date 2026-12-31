@@ -164,7 +164,7 @@ app mostra antes de instalar. Ao receber o pacote, ele confere que o manifesto p
 
 - O comando começa por um interpretador de `/usr/bin`, como `/usr/bin/node`, ou é um programa do pacote, como `bin/search`. Nesse caso o pacote leva
   os dois sistemas, `bin/search` (Linux) e `bin/search.exe` (Windows), os dois de 64 bits (x86-64), e o `min_app` é pelo menos `0.45.0`.
-- O código de um programa fica em `fontes/plugins/<id>/`, com um `compilar.sh`. A CI compila de novo e recusa se o binário não sair igual, byte a byte.
+- O código de um programa fica em `fontes/plugins/<id>/`, e o `fontes/plugins/compilar.sh <id>` grava os binários. A CI compila de novo e recusa se o binário não sair igual, byte a byte.
 - `data/` é onde o plugin grava, e não vai no pacote.
 - Uma permissão que `scripts/plugin.py` não conhece é recusada, porque o app não saberia mostrar.
 

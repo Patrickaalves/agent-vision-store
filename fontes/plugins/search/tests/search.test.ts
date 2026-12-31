@@ -1,53 +1,14 @@
 // O Pesquisar como o app o roda: o programa do pacote, com o teste no lugar do daemon.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createInterface } from "node:readline";
-import { afterEach, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { test } from "node:test";
 import { Script } from "node:vm";
+import { folder, start as run, temp, type Answer } from "./programa.ts";
 
-const FOLDER = new URL("../../../../packages/search-plugin/plugin/", import.meta.url);
-const PROGRAM = fileURLToPath(new URL(process.platform === "win32" ? "bin/search.exe" : "bin/search", FOLDER));
+const FOLDER = folder("search");
 const PROJECT = "0198f0a4-7b7e-7d0e-9d5b-0123456789ab";
-const temp = () => mkdtempSync(join(tmpdir(), "search-"));
-type Answer = (path: string) => { status: number; body: unknown };
-
-const open: { kill(): void }[] = [];
-afterEach(() => { for (const child of open.splice(0)) child.kill(); });
-
-async function start(answer: Answer = () => ({ status: 200, body: [] }), config = {}, dir = temp()) {
-  const child = spawn(PROGRAM, { cwd: dir, stdio: ["pipe", "pipe", "inherit"] });
-  open.push(child);
-  const calls: { method: string; path: string; body?: any }[] = [];
-  const waiting = new Map<number, (message: any) => void>();
-  const send = (message: object) => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
-  createInterface({ input: child.stdout }).on("line", (line) => {
-    const message = JSON.parse(line);
-    if (message.method === "api") {
-      const { method, path, body } = message.params;
-      calls.push({ method, path, body });
-      send({ id: message.id, result: answer(path) });
-    } else waiting.get(message.id)?.(message);
-  });
-  let id = 0;
-  const request = (method: string, params: object) => new Promise<any>((resolve) => { waiting.set(++id, resolve); send({ id, method, params }); });
-  await request("initialize", { api: 1, plugin: { id: "search", version: "0.0.0" }, config, data_dir: dir, daemon: { version: "0.0.0" } });
-  const invoke = async (name: string, args = {}) => {
-    const { result } = await request("tools/call", { name, arguments: args, context: {} });
-    const text = result.content[0].text;
-    return result.isError ? { error: text } : JSON.parse(text);
-  };
-  const stop = async () => {
-    const closed = new Promise((resolve) => child.on("exit", resolve));
-    await request("shutdown", {});
-    child.stdin.end();
-    assert.equal(await closed, 0);
-  };
-  return { calls, request, invoke, send, stop };
-}
+const start = (answer?: Answer, config = {}, dir?: string) => run("search", answer, config, dir);
 
 test("nenhuma ferramenta entra no contexto dos agents, e a tela é a do pacote", async () => {
   const { request, stop } = await start();
