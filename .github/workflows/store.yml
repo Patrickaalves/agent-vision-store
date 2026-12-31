@@ -45,9 +45,10 @@ jobs:
       - name: Comparar a cópia do SDK com a do agent-vision
         run: |
           sdk=https://raw.githubusercontent.com/pedroluizmossi/agent-vision/master/crates/plugin-sdk
-          for pair in ts/av-plugin-sdk.ts python/av_plugin_sdk.py; do
+          for pair in ts/av-plugin-sdk.ts python/av_plugin_sdk.py src/lib.rs; do
             name="$(basename "$pair")"
             copies=(packages/*/plugin/"$name")
+            [[ "$name" == lib.rs ]] && copies=(fontes/plugins/*/sdk/src/lib.rs)
             [[ -e "${copies[0]}" ]] || continue
             if ! curl -fsSL --retry 3 --max-time 30 -o "$RUNNER_TEMP/$name" "$sdk/$pair"; then
               echo "::warning::Não deu para baixar o $name do agent-vision: a cópia dos plugins não foi comparada."
@@ -98,6 +99,23 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Ninguém lê um binário na revisão: aqui se prova que ele é o do código ao lado.
+  programs:
+    name: Conferir os programas em Rust
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64
+      - name: Compilar de novo e comparar com o pacote
+        working-directory: fontes/plugins/search
+        run: |
+          rustup toolchain install
+          cargo clippy --locked -- -D warnings
+          ./compilar.sh --check
+
   # No Windows os plugins rodam sem sandbox, com outros caminhos e outro fim de linha.
   plugins-windows:
     name: Testar os plugins no Windows
@@ -120,7 +138,7 @@ jobs:
   # O único job que vê a chave. Ele não roda nenhum programa do repositório: só lê o que o anterior montou.
   publish:
     name: Assinar e publicar
-    needs: [check, plugins-windows]
+    needs: [check, programs, plugins-windows]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15

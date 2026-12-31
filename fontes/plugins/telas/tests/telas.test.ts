@@ -15,10 +15,14 @@ afterEach(() => { dom?.window.close(); dom = undefined; });
 const has = (text: string, part: string) => assert.ok(text.includes(part), `falta "${part}" em "${text}"`);
 const lacks = (text: string, part: string) => assert.ok(!text.includes(part), `sobrou "${part}" em "${text}"`);
 
+const KIT = readFileSync(new URL("../kit.js", import.meta.url), "utf8").replaceAll("</script", "<\\/script");
+
 /** Abre a tela com o projeto A no app. Uma ferramenta que devolve um erro responde como o plugin. */
 async function open(plugin: string, tools: Record<string, Tool>, extra = {}) {
   let context: any = { locale: "pt-BR", theme: "dark", projectId: A.id, ...extra };
-  const html = readFileSync(new URL(`../../../../packages/${plugin}-plugin/plugin/ui/${plugin}.html`, import.meta.url), "utf8");
+  const html = readFileSync(new URL(`../../../../packages/${plugin}-plugin/plugin/ui/${plugin}.html`, import.meta.url), "utf8")
+    // Como o app: quem pede o kit o recebe antes dos próprios scripts.
+    .replace(/(<meta name="agent-vision-ui"[\s\S]*?<body>)/, (head) => `${head}<script>${KIT}</script>`);
   const sent: any[] = [];
   let window: any;
   const send = (data: unknown) => window.dispatchEvent(new window.MessageEvent("message", { data, source: window }));
@@ -27,9 +31,19 @@ async function open(plugin: string, tools: Record<string, Tool>, extra = {}) {
     beforeParse(w: any) {
       window = w;
       w.ResizeObserver = class { observe() {} disconnect() {} };
-      w.CSS = { supports: () => false };
+      // O que o kit usa e o jsdom não tem.
+      w.CSS = { supports: () => false, escape: (text: string) => text.replace(/[^\w-]/g, (c) => `\\${c}`) };
+      w.performance.getEntriesByType = () => [];
+      w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+      if (w.ElementInternals) for (const name of ["setFormValue", "setValidity"]) w.ElementInternals.prototype[name] ??= () => {};
+      w.Element.prototype.checkVisibility = () => true;
+      w.Element.prototype.getAnimations = () => [];
+      w.Element.prototype.scrollIntoView = () => {};
+      w.HTMLElement.prototype.showPopover = w.HTMLElement.prototype.hidePopover = () => {};
       w.postMessage = async (message: any) => {
         sent.push(message);
+        // O app repete o contexto, com os campos do painel, logo depois de a tela se apresentar.
+        if (message.method === "ui/notifications/initialized") return send({ jsonrpc: "2.0", method: "ui/notifications/host-context-changed", params: context });
         if (message.id === undefined || !message.method) return;
         const reply = (result: unknown) => send({ jsonrpc: "2.0", id: message.id, result });
         if (message.method === "ui/initialize") return reply({ hostContext: context });
@@ -47,7 +61,10 @@ async function open(plugin: string, tools: Record<string, Tool>, extra = {}) {
   const menu = async (path: string, item: string) => {
     const row = [...window.document.querySelectorAll('[role="treeitem"]')].find((el: any) => el.textContent.includes(path)) as any;
     row.dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
-    button(item).click();
+    // O menu do kit aparece um instante depois.
+    const entry = () => button(item) ?? [...window.document.querySelectorAll('[data-slot="menu-item"]')].find((el: any) => el.textContent.trim() === item);
+    for (let i = 0; i < 50 && !entry(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+    entry().click();
   };
   const cited = () => sent.filter((m) => m.method === "ui/message").map((m) => m.params.content[0].text);
   const update = (next: object) => send({ jsonrpc: "2.0", method: "ui/notifications/host-context-changed", params: context = { ...context, ...next } });
@@ -91,11 +108,65 @@ test("clicar em Substituir tudo antes de a pesquisa nova chegar pergunta com a n
   await t.waitFor(() => has($("count").textContent, "2"));
   type("text", "fo");
   $("replaceAll").click();
-  await t.waitFor(() => assert.ok(window.document.querySelector(".g-dialog p")));
-  has(window.document.querySelector(".g-dialog p").textContent, "50");
+  await t.waitFor(() => has(window.document.querySelector('[data-slot="alert-dialog-description"]')?.textContent ?? "", "50"));
   button("Substituir").click();
   await t.waitFor(() => assert.equal(replace.mock.callCount(), 1));
   assert.partialDeepStrictEqual((replace.mock.calls as any)[0].arguments[0], { text: "fo", replacement: "" });
+});
+
+test("mudar o texto pesquisa na hora, e a resposta velha não entra na lista", async (t) => {
+  const answers = new Map<string, () => void>();
+  const search = mock.fn(({ text }) => new Promise((resolve) => answers.set(text, () => resolve(found(text, text === "nova" ? 7 : 3)))));
+  const { $, type } = await open("search", searchTools(search));
+  for (const text of ["v1", "v2", "v3"]) {
+    type("text", text);
+    await t.waitFor(() => assert.ok(answers.has(text)));
+  }
+  // Três de uma vez é o teto: a próxima espera um lugar, e a que ficou velha na fila nem sai.
+  type("text", "pulada");
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  type("text", "nova");
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  assert.equal(search.mock.callCount(), 3);
+  answers.get("v1")!();
+  await t.waitFor(() => assert.ok(answers.has("nova")));
+  answers.get("nova")!();
+  await t.waitFor(() => has($("count").textContent, "7 resultados"));
+  answers.get("v2")!();
+  answers.get("v3")!();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  has($("count").textContent, "7 resultados");
+  assert.deepEqual(search.mock.calls.map((c) => c.arguments[0].text), ["v1", "v2", "v3", "nova"]);
+});
+
+test("uma lista enorme só tem no documento as linhas à vista, e as opções vão na pesquisa", async (t) => {
+  const search = mock.fn(({ text }) => found(text, 2000));
+  const { $, type, window } = await open("search", searchTools(search));
+  type("text", "alvo");
+  await t.waitFor(() => has($("count").textContent, "2.000"));
+  const rows = () => [...window.document.querySelectorAll("ui-tree-item")] as any[];
+  assert.ok(rows().length > 10 && rows().length < 100, String(rows().length));
+  assert.deepEqual([rows()[0].getAttribute("aria-level"), rows()[1].getAttribute("aria-level"), rows()[1].getAttribute("aria-setsize")], ["1", "2", "2000"]);
+  $("regex").click();
+  await t.waitFor(() => assert.equal(search.mock.callCount(), 2));
+  assert.equal((search.mock.calls as any)[1].arguments[0].regex, true);
+  assert.equal($("regex").getAttribute("aria-pressed"), "true");
+  $("collapse").click();
+  assert.equal(rows().length, 1);
+});
+
+test("com vários projetos, pesquisa junto e mostra na ordem deles", async (t) => {
+  const answers = new Map<string, () => void>();
+  const search: Tool = ({ text, project }) => new Promise((resolve) => answers.set(project, () => resolve(found(text, project === A.id ? 2 : 5))));
+  const { $, type } = await open("search", searchTools(search), { "agent-vision/workspace": { id: SPACE, name: "Loja", projects: [A.id, B.id] } });
+  type("text", "alvo");
+  await t.waitFor(() => assert.equal(answers.size, 2));
+  answers.get(B.id)!();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  lacks($("count").textContent, "resultados");
+  answers.get(A.id)!();
+  await t.waitFor(() => has($("count").textContent, "7 resultados"));
+  assert.ok($("list").textContent.indexOf("alfa") < $("list").textContent.indexOf("beta"));
 });
 
 test("Citar leva o caminho inteiro, na Pesquisa e no Git", async (t) => {

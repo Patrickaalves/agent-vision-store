@@ -26,7 +26,7 @@ O seletor do topo da janela diz onde a pesquisa acontece:
 - **Todos os projetos**: todos os cadastrados no agent-vision.
 - Um **espaço de trabalho** ou uma **pasta**: fica ali, seja qual for a tela aberta.
 
-Com mais de um projeto, os resultados vêm agrupados por projeto e aparecem conforme cada um termina. Um projeto que está dentro de outro mostra os arquivos dele uma vez só. Se um deles falhar, a tela diz qual, e os outros continuam.
+Com mais de um projeto, os resultados vêm agrupados por projeto e aparecem conforme cada um termina, com até três ao mesmo tempo. Mudar o texto começa a pesquisa nova na hora. Um projeto que está dentro de outro mostra os arquivos dele uma vez só. Se um deles falhar, a tela diz qual, e os outros continuam.
 
 ## Substituir
 
@@ -49,7 +49,7 @@ A lista vai até 2.000 ocorrências por projeto. Entre vários, a pesquisa para 
 
 `projects:read`, `files:search` e `files:replace`: ele lê as linhas encontradas e troca texto nos arquivos dos projetos, mas não abre um arquivo inteiro nem alcança o que o git ignora. Não tem rede, e as ferramentas dele não chegam aos agents. Os motivos estão na [ADR 0097](../../docs/contribuir/decisoes/0097-pesquisa-por-plugin-e-edicao-de-arquivos.md).
 
-Desligado, não roda nada. Ligado, é um processo do Node à parte, que só começa quando você o abre. Quem lê os arquivos é o daemon, uma pesquisa por vez.
+Desligado, não roda nada. Ligado, é um processo à parte, em Rust, que só começa quando você o abre. Quem lê os arquivos é o daemon, com até três pesquisas ao mesmo tempo.
 
 ## Configurações
 
@@ -58,10 +58,10 @@ Desligado, não roda nada. Ligado, é um processo do Node à parte, que só come
 
 ## Mudar o plugin
 
-Depois de mudar qualquer arquivo, rode na raiz do repositório e commite o resultado:
+O código é o [`fontes/plugins/search`](https://github.com/pedroluizmossi/agent-vision-store/tree/main/fontes/plugins/search), e a tela, o `ui/search.html`. Depois de mudar o código, rode na
+raiz do repositório e commite o resultado:
 
 ```sh
-node --test plugins/search/tests/*.test.ts
-(cd app && pnpm exec tsc -p ../plugins/search)
-python3 scripts/plugin-catalog.py
+fontes/plugins/search/compilar.sh
+(cd fontes/plugins && npm test)
 ```

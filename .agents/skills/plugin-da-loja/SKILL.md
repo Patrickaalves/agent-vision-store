@@ -22,9 +22,9 @@ Pare na primeira que resolve:
 
 4. **Tela com build próprio**, só para embutir uma biblioteca pesada. Exemplo: a do Excalidraw, em `fontes/plugins/excalidraw/ui-src`.
 
-**Não copie a interface de `explorer.html`, `git.html` nem `search.html`.** As três não usam o kit: cada uma tem o seu `toast`, o seu `menu` e a sua ponte
-com o app. Servem de exemplo para a árvore virtualizada e para seguir a pasta escolhida, e não para botão, menu, diálogo ou aviso. Ao mudar uma
-delas, não a migre para o kit sem que o pedido seja esse.
+**Copie a interface de `search.html`, e não a de `explorer.html` nem a de `git.html`.** A do Pesquisar usa o kit, com a `ui-tree` virtualizada, o menu num
+ponto da tela e os campos do painel que o `av` não entrega. As outras duas têm cada uma o seu `toast`, o seu `menu` e a sua ponte com o app. Ao mudar
+uma delas, não a migre para o kit sem que o pedido seja esse.
 
 ## 2. Crie
 
@@ -35,7 +35,8 @@ mv packages/notas-plugin/notas packages/notas-plugin/plugin
 rm packages/notas-plugin/plugin/tsconfig.json
 ```
 
-- `--contributes` aceita `tools`, `events`, `work-items` e `screen`, separados por vírgula. `--lang` aqui é `ts` ou `python`: a loja não aceita binário próprio.
+- `--contributes` aceita `tools`, `events`, `work-items` e `screen`, separados por vírgula. `--lang` aqui é `ts` ou `python`. A loja também aceita um programa próprio, a partir do
+  agent-vision 0.45.0: siga o Pesquisar (`fontes/plugins/search`) e as regras de `docs/formato.md`.
 - O modelo traz a ferramenta de exemplo `contar_tarefas` e o escopo `tasks:read`. Tire os dois se não usar.
 - O `tsconfig.json` sai porque o de `fontes/plugins` já confere todos os plugins.
 - Faltam o `package.yaml` e a página em `vitrine/notas-plugin/page.yaml`. Os campos estão em `docs/formato.md`, e o `git-plugin` é um bom modelo dos dois.
@@ -53,7 +54,7 @@ rm packages/notas-plugin/plugin/tsconfig.json
 
 - **A saída padrão é do protocolo.** Use `ctx.info(...)`, nunca `console.log`.
 - **O plugin só grava em `data/`**, que também é o diretório de trabalho. Por isso o comando cita `../main.ts`.
-- **Sem dependência de npm ou pip.** No sandbox só existem o interpretador de `/usr/bin` e a pasta do plugin.
+- **Sem dependência de npm ou pip.** No sandbox só existem os programas do sistema e a pasta do plugin.
 - **A tela não tem rede nem `localStorage` de verdade.** O que precisa durar passa por uma ferramenta e fica em `data/`.
 - **Ferramenta que só a tela usa** leva `_meta: { ui: { visibility: ["app"] } }`, para não ocupar o contexto dos agents.
 - **Até 8 pedidos à API ao mesmo tempo.** Quem lê muitos projetos precisa de fila, como a de `packages/git-plugin/plugin/tools.ts`.
