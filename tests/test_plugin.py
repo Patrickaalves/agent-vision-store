@@ -1,0 +1,90 @@
+import shutil
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import plugin  # noqa: E402
+import store  # noqa: E402
+
+MANIFEST = """
+id = "notas"
+name = "Notas"
+version = "1.0.0"
+api = 1
+command = ["/usr/bin/node", "../main.ts"]
+
+[contributes]
+tools = true
+settings = "settings.schema.json"
+actions = [
+  { id = "a", label = "Paleta", location = "palette" },
+  { id = "b", label = "Minhas notas", location = "screen", icon = "notebook" },
+]
+
+[permissions]
+network = false
+scopes = ["tasks:read", "events:read", "tasks:read"]
+"""
+
+
+def files(manifest=MANIFEST, **more):
+    return {"plugin.toml": manifest.encode(), "main.ts": b"", "settings.schema.json": b"{}", **more}
+
+
+class Plugin(unittest.TestCase):
+    def test_o_indice_diz_o_que_ele_pede_e_o_que_acrescenta(self):
+        found, extra = plugin.plugin(files(), "notas", "1.0.0")
+        self.assertEqual(found, [])
+        self.assertEqual(extra["asks"], {"network": False, "scopes": ["events:read", "tasks:read"], "max_autonomy": None, "command": ["/usr/bin/node", "../main.ts"]})
+        self.assertEqual(extra["offers"], {"tools": True, "events": False, "screens": ["Minhas notas"], "icon": "notebook"})
+
+    def test_recusa_dizendo_o_que_mudar(self):
+        cases = {
+            "`id` precisa ser": MANIFEST.replace('id = "notas"', 'id = "outra"'),
+            "`version` precisa ser": MANIFEST.replace("1.0.0", "1.0.1"),
+            "`api` precisa ser": MANIFEST.replace("api = 1", "api = 9"),
+            "interpretador de": MANIFEST.replace("/usr/bin/node", "bin/plugin"),
+            "não sabe mostrar: camera": MANIFEST + "camera = true\n",
+            "`settings` aponta": MANIFEST.replace("settings.schema.json", "outro.json"),
+            "lista como `tasks:read`": MANIFEST.replace("tasks:read", "tudo"),
+            "plugin.toml:": "id = ",
+        }
+        for message, manifest in cases.items():
+            with self.subTest(message):
+                self.assertIn(message, "\n".join(plugin.plugin(files(manifest), "notas", "1.0.0")[0]))
+        without = files()
+        del without["main.ts"]
+        self.assertIn("arquivo que não está no pacote: ../main.ts", plugin.plugin(without, "notas", "1.0.0")[0][0])
+        self.assertIn("falta o `plugin.toml`", plugin.plugin({}, "notas", "1.0.0")[0][0])
+        self.assertIn("`data/`", "\n".join(plugin.plugin(files(**{"data/x.db": b""}), "notas", "1.0.0")[0]))
+
+
+class Pacotes(unittest.TestCase):
+    """Os plugins de verdade do repositório."""
+
+    def test_o_item_do_indice_vem_do_manifesto(self):
+        packages = store.scan(ROOT)
+        for name in ("todo-plugin", "excalidraw-plugin"):
+            with self.subTest(name):
+                manifest, items, _, _ = packages[name]
+                source = tomllib.loads((ROOT / "packages" / name / "plugin" / "plugin.toml").read_text(encoding="utf-8"))
+                self.assertEqual([item["type"] for item in items], ["plugin"])
+                self.assertEqual((items[0]["id"], manifest["version"], items[0]["asks"]["command"]), (source["id"], source["version"], source["command"]))
+
+    def test_um_plugin_vem_sozinho(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root) / "todo-plugin"
+            shutil.copytree(ROOT / "packages" / "todo-plugin", folder)
+            shutil.copy(ROOT / "packages" / "snow-theme" / "theme.json", folder)
+            text = (folder / "package.yaml").read_text(encoding="utf-8")
+            (folder / "package.yaml").write_text(text + "  - { type: theme, id: snow, path: theme.json, name: { pt: Neve, en: Snow } }\n", encoding="utf-8")
+            with self.assertRaisesRegex(store.StoreError, "um plugin vem sozinho no pacote"):
+                store.load(folder)
+
+
+if __name__ == "__main__":
+    unittest.main()

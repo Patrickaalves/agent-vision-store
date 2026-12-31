@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: excalidraw-plugin
+version: 0.2.3
+name: { pt: Excalidraw, en: Excalidraw }
+summary:
+  pt: Quadros para desenhar junto com os agents, no formato .excalidraw
+  en: "Whiteboards to draw together with your agents, in the .excalidraw format"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - type: plugin
+    id: excalidraw
+    path: plugin
+    needs: { pt: Node.js 22.18 ou mais novo, en: Node.js 22.18 or newer }

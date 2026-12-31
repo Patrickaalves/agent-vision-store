@@ -32,6 +32,15 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes -r requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Conferir os tipos e testar os plugins
+        working-directory: fontes/plugins
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx tsc
+          npm test
       - name: Testar as regras
         run: python -m unittest discover -s tests
       - name: Conferir os desenhos gerados

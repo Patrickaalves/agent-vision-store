@@ -12,7 +12,9 @@ revoked.json           versões que o app deve desligar ou avisar
 scripts/store.py       confere, registra e monta o catálogo
 scripts/theme.py       as regras de um tema (formato das cores e contraste)
 scripts/art.py         as regras de visual e mascote (imagens, medidas e lugares)
+scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
+fontes/plugins/<id>/   os testes de cada plugin e a fonte da tela do Excalidraw; o código fica em packages/<id>-plugin/plugin/
 rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 ```
 
@@ -23,6 +25,8 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
   `catalog.lock.json` à mão.
 - **O histórico da `main` não é reescrito.** O número do catálogo é a conta de commits, e o app recusa um que diminuiu.
 - **Nenhum programa do repositório roda no job que vê a chave** (`publish`, em `.github/workflows/store.yml`).
+- **Um plugin executa código na máquina de quem instala.** Permissão nova (`network`, `scopes`, `max_autonomy`) ou comando diferente faz o
+  app pedir aprovação de novo: só peça mais quando precisar. A `version` do `plugin.toml` é a do pacote.
 - **Tipo novo** é uma função em `TYPES` (`scripts/store.py`), com teste e uma seção em `docs/formato.md`. Um pacote de aparência nunca traz código.
 - **Mudou o `index.json`?** Só acrescente campos. Tirar ou mudar o sentido de um pede `contract` novo e uma versão do app que o entenda.
 - Pacotes de fora ainda não são aceitos.
@@ -33,6 +37,7 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 python3 -m unittest discover -s tests
 python3 scripts/store.py check
 node fontes/espaco.mjs --check
+(cd fontes/plugins && npm ci --ignore-scripts && npx tsc && npm test)
 ```
 
 ## Convenções

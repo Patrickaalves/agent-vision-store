@@ -25,7 +25,8 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        shutil.copytree(ROOT / "packages", self.root / "packages")
+        # Os plugins têm os testes deles (`test_plugin.py`), e um passa de 8 MB.
+        shutil.copytree(ROOT / "packages", self.root / "packages", ignore=shutil.ignore_patterns("*-plugin"))
         (self.root / "revoked.json").write_text("[]")
         self.package = self.root / "packages" / "snow-theme"
         self.git("init", "-q")
@@ -70,7 +71,7 @@ class Package(Base):
             ("version: 1.0.0", "version: 1.0", "`version`: três números"),
             ("id: snow-theme", "id: outro", "o nome da pasta"),
             ("pt: Neve", 'pt: "Ne\\u202Eve"', "`name`"),
-            ("type: theme", "type: plugin", "tipo de item desconhecido"),
+            ("type: theme", "type: hologram", "tipo de item desconhecido"),
             ("path: theme.json", "path: [a]", "não está no pacote"),
             ("path: theme.json", "path: ../pines-theme/theme.json", "não está no pacote"),
         ):

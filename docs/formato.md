@@ -48,7 +48,7 @@ Todos os campos são obrigatórios.
 | `author` | um usuário do GitHub |
 | `license` | `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `0BSD`, `CC0-1.0` ou `CC-BY-4.0` |
 | `min_app` | a menor versão do agent-vision que entende o pacote |
-| `items` | de 1 a 20 itens, cada um com `type` (`theme`, `skin` ou `mascot`), `id` e `path`, o caminho do arquivo dele. Com mais de um item, cada um precisa também de `name`, em `pt` e `en` |
+| `items` | de 1 a 20 itens, cada um com `type` (`theme`, `skin`, `mascot` ou `plugin`), `id` e `path`, o caminho do arquivo dele (num plugin, da pasta). Com mais de um item, cada um precisa também de `name`, em `pt` e `en` |
 
 O YAML não aceita âncora, tag nem campo repetido, e todo valor é lido como texto.
 
@@ -123,6 +123,45 @@ A imagem mede `size` × `density`, vezes os quadros e os gestos na largura. Para
 ### Imagens
 
 Só PNG e SVG. O SVG é só desenho: sem script, estilo, animação, imagem embutida nem endereço de fora, e com `viewBox` a partir de `0 0`.
+
+### Plugin
+
+Um plugin vem sozinho no pacote. O item aponta para a pasta dele, e tudo o que está nela vai para a pasta de plugins do app:
+
+```text
+packages/todo-plugin/
+├── package.yaml
+├── README.md
+└── plugin/
+    ├── plugin.toml
+    ├── main.ts
+    └── ...
+```
+
+```yaml
+items:
+  - type: plugin
+    id: todo
+    path: plugin
+    needs: { pt: Node.js 22.18 ou mais novo, en: Node.js 22.18 or newer }
+```
+
+O `id` é o do `plugin.toml`, e a `version` dos dois arquivos é a mesma. `needs` é opcional: diz, em até 80 caracteres, o que precisa estar
+instalado no computador. O manifesto é o dos plugins do app, explicado em
+[Plugins: manifesto e protocolo](https://github.com/pedroluizmossi/agent-vision/blob/master/docs/referencia/plugins.md).
+
+O índice leva o que o plugin pede (`network`, `scopes`, `max_autonomy` e `command`) e o que ele acrescenta, tirados do `plugin.toml`. É isso que o
+app mostra antes de instalar. Ao receber o pacote, ele confere que o manifesto pede o mesmo e recusa se não pedir.
+
+- O comando começa por um interpretador de `/usr/bin`, como `/usr/bin/node`. Binário próprio ainda não entra.
+- `data/` é onde o plugin grava, e não vai no pacote.
+- Uma permissão que `scripts/plugin.py` não conhece é recusada, porque o app não saberia mostrar.
+
+**Instalar não liga.** A pessoa aprova o que ele pede, como em qualquer plugin. Numa versão nova que pede o mesmo, a aprovação continua valendo
+no Linux. No Windows, onde não há sandbox, cada versão pede a confiança de novo.
+
+O código fica em `packages/<id>-plugin/plugin/`, e os testes, em `fontes/plugins/<id>/`. A tela do Excalidraw (`ui/board.html`) é gerada: mude
+`fontes/plugins/excalidraw/ui-src/` e rode lá `pnpm install --frozen-lockfile && pnpm build`.
 
 ## O registro
 

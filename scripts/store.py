@@ -29,6 +29,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import art  # noqa: E402
+import plugin  # noqa: E402
 import theme  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,6 +104,8 @@ TYPES = {
     "skin": art.skin,
     "mascot": art.mascot,
 }
+# O plugin é uma pasta inteira, e vem sozinho no pacote: tem um leitor à parte (`read_plugin`).
+PLUGIN = "plugin"
 
 
 def read_item(item, files):
@@ -127,6 +130,22 @@ def read_item(item, files):
     if "name" in item:
         extra = {"name": item["name"], **extra}
     return [f"{path}: {problem}" for problem in found], extra, {path} | {prefix + name for name in used}
+
+
+def read_plugin(item, files, version):
+    """A pasta de um plugin, conferida por `plugin.py`. Todos os arquivos dela vão para o app."""
+    if not {"type", "id", "path"} <= set(item) <= {"type", "id", "path", "needs"}:
+        return ["o item `plugin` tem os campos `type`, `id` e `path`, e `needs` se ele precisa de algo instalado"], {}, set()
+    path = item["path"]
+    if not isinstance(path, str) or not all(FILE.fullmatch(part) for part in path.split("/")):
+        return ["`path` do plugin é a pasta dele no pacote"], {}, set()
+    if "needs" in item and not _both(item["needs"], 80):
+        return ["`needs`: `pt` e `en`, até 80 caracteres"], {}, set()
+    own = {name[len(path) + 1:]: data for name, data in files.items() if name.startswith(path + "/")}
+    found, extra = plugin.plugin(own, item["id"], version)
+    if "needs" in item:
+        extra["needs"] = item["needs"]
+    return [f"{path}: {problem}" for problem in found], {"path": path, **extra}, {f"{path}/{name}" for name in own}
 
 
 def load(folder):
@@ -159,17 +178,19 @@ def load(folder):
     found = [f"package.yaml: {message}" for good, message in checks if not good]
     items, used = [], {"package.yaml", "LICENSE", "README.md"}
     for item in manifest["items"] if isinstance(manifest["items"], list) else []:
-        if not isinstance(item, dict) or not isinstance(item.get("type"), str) or item["type"] not in TYPES:
-            found.append(f"package.yaml: tipo de item desconhecido; aceitos: {', '.join(TYPES)}")
+        if not isinstance(item, dict) or not isinstance(item.get("type"), str) or item["type"] not in (*TYPES, PLUGIN):
+            found.append(f"package.yaml: tipo de item desconhecido; aceitos: {', '.join((*TYPES, PLUGIN))}")
         elif not isinstance(item.get("id"), str) or not ID.fullmatch(item["id"]) or any(item["id"] == other["id"] for other in items):
             found.append("package.yaml: cada item precisa de um `id` próprio, com minúsculas, números e hífens")
         else:
-            wrong, extra, paths = read_item(item, by_name)
+            wrong, extra, paths = read_plugin(item, by_name, manifest["version"]) if item["type"] == PLUGIN else read_item(item, by_name)
             found += wrong
             used |= paths
             items.append({"type": item["type"], "id": item["id"], **extra})
     if len(manifest["items"]) > 1 and any(isinstance(item, dict) and "name" not in item for item in manifest["items"]):
         found.append("package.yaml: num pacote com mais de um item, cada um precisa de `name`")
+    if len(items) > 1 and any(item["type"] == PLUGIN for item in items):
+        found.append("package.yaml: um plugin vem sozinho no pacote")
     found += [f"{name}: nenhum item usa este arquivo" for name in by_name if name not in used]
     if found:
         raise StoreError("\n".join(found))

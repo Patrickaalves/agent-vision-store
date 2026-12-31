@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: todo-plugin
+version: 0.3.0
+name: { pt: My TODO, en: My TODO }
+summary:
+  pt: As suas pendências por prazo, prioridade e projeto, ao lado das conversas
+  en: "Your to-dos by due date, priority and project, next to your conversations"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - type: plugin
+    id: todo
+    path: plugin
+    needs: { pt: Node.js 22.18 ou mais novo, en: Node.js 22.18 or newer }

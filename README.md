@@ -24,11 +24,13 @@ problema.
 | [Neve](packages/snow-theme) | tema em branco gelado e azul de geleira |
 | [Espaço](packages/space-skin) | visual do Mundo em luas flutuantes, com um foguete no lugar do farol |
 | [Axolote](packages/axolotl-mascot) | mascote com os doze gestos do companheiro |
+| [My TODO](packages/todo-plugin) | plugin com as suas pendências por prazo, prioridade e projeto |
+| [Excalidraw](packages/excalidraw-plugin) | plugin de quadros para desenhar junto com os agents |
 
 ![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
 
 O Mundo é uma tela a caminho do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
-está fazendo. Skills, servidores MCP e plugins ficam para as fases seguintes.
+está fazendo. Skills e servidores MCP ficam para as fases seguintes.
 
 ## Como funciona
 
