@@ -24,7 +24,7 @@ scripts/skill.py       avisa quando o agent-vision ganha uma peça que a skill d
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
-fontes/plugins/{git,search}/  o código em Rust do Git e do Pesquisar; o `search/sdk` é a cópia do SDK que os dois usam
+fontes/plugins/{git,search}/  o código em Rust do Git e do Pesquisar, cada um com a cópia do SDK em `sdk/`
 fontes/plugins/compilar.sh  compila um deles e grava os binários no pacote; mudou o código? rode-o
 fontes/plugins/telas/  os testes das telas do Explorador, do Git e do Pesquisar, com o app simulado
 fontes/plugins/telas/kit.js  o kit de interface do app (`app/src/plugin-kit` do agent-vision), que o teste põe na tela de quem o pede; é gerado

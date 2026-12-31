@@ -9,6 +9,7 @@ set -euo pipefail
 id="${1:?diga o plugin, como git}"
 cd "$(dirname "$0")/$id"
 bin="../../../packages/$id-plugin/plugin/bin"
+# O SDK fica dentro da pasta do plugin: com uma dependência de fora, o cargo ordena o programa pelo caminho desta máquina.
 # Sem os caminhos desta máquina, sem data e sem o ligador do sistema no Linux: o mesmo código dá os mesmos bytes.
 common="--remap-path-prefix=$(dirname "$PWD")= --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
 export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="$common -Clinker=rust-lld -Clinker-flavor=ld.lld"
