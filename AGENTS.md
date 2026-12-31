@@ -20,7 +20,9 @@ scripts/pr_labels.py   põe em cada PR as labels de tamanho, de área e de tipo 
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
+fontes/plugins/search/  o código em Rust do Pesquisar; mudou? rode o `compilar.sh` dali, que grava os binários do pacote
 fontes/plugins/telas/  os testes das telas do Explorador, do Git e do Pesquisar, com o app simulado
+fontes/plugins/telas/kit.js  o kit de interface do app (`app/src/plugin-kit` do agent-vision), que o teste põe na tela de quem o pede; é gerado
 rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 ```
 
@@ -46,6 +48,7 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 
 ```sh
 python3 -m unittest discover -s tests
+fontes/plugins/search/compilar.sh --check
 python3 scripts/store.py check
 python3 scripts/check_workflows.py "$(command -v av)"
 node fontes/espaco.mjs --check

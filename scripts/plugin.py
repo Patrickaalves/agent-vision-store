@@ -8,8 +8,12 @@ import tomllib
 ID = re.compile(r"[a-z][a-z0-9-]{1,31}")
 SCOPE = re.compile(r"[a-z_]+:[a-z_]+")
 API = 1
-# O sandbox só enxerga o interpretador do sistema. Plugin com binário próprio pediria um pacote por sistema, que a loja ainda não tem.
+# O sandbox só enxerga o interpretador do sistema e a pasta do plugin.
 INTERPRETER = re.compile(r"/usr/bin/[a-z0-9.]+")
+# Ou um programa do próprio pacote, com os dois sistemas na mesma pasta: `bin/nome` no Linux e `bin/nome.exe` no Windows.
+PROGRAM = re.compile(r"bin/[a-z][a-z0-9-]{0,39}")
+# Só a partir desta versão o agent-vision marca o programa como executável ao instalar.
+PROGRAM_APP = "0.45.0"
 ASKS = {"network", "scopes", "max_autonomy"}
 # Onde um plugin pode aparecer, e a versão do agent-vision em que cada lugar nasceu. Um app mais antigo recusa o `plugin.toml` inteiro que
 # cite um lugar que ele não conhece, então o `min_app` do pacote precisa ser pelo menos a maior delas.
@@ -25,6 +29,27 @@ def _line(value, most):
 
 def _number(version):
     return tuple(int(part) for part in str(version).split(".") if part.isdigit())
+
+
+def _x64(data, windows):
+    """O arquivo é um programa de 64 bits (x86-64) do sistema certo. Lê só o cabeçalho."""
+    if windows:
+        at = int.from_bytes(data[0x3C:0x40], "little")
+        return data[:2] == b"MZ" and data[at:at + 6] == b"PE\0\0\x64\x86"
+    return data[:5] == b"\x7fELF\x02" and data[18:20] == b"\x3e\0"
+
+
+def _program(command, files, min_app):
+    """Os problemas de um `command` que é um programa do pacote."""
+    found = []
+    for name, windows in ((command[0], False), (f"{command[0]}.exe", True)):
+        if name not in files:
+            found.append(f"falta `{name}`: o pacote leva o programa do Linux e o do Windows")
+        elif not _x64(files[name], windows):
+            found.append(f"`{name}` não é um programa de {'Windows' if windows else 'Linux'} x86-64")
+    if _number(min_app) < _number(PROGRAM_APP):
+        found.append(f"programa próprio só roda a partir do agent-vision {PROGRAM_APP}: suba o `min_app` do package.yaml")
+    return found
 
 
 def plugin(files, wanted_id, version, min_app):
@@ -58,7 +83,7 @@ def plugin(files, wanted_id, version, min_app):
         (manifest.get("id") == wanted_id and ID.fullmatch(wanted_id), f"`id` precisa ser `{wanted_id}`, o do item, com 2 a 32 letras minúsculas, números e hífens"),
         (manifest.get("version") == version, f"`version` precisa ser {version}, a do pacote"),
         (manifest.get("api") == API, f"`api` precisa ser {API}"),
-        (INTERPRETER.fullmatch(command[0]), "`command` precisa começar por um interpretador de `/usr/bin`"),
+        (INTERPRETER.fullmatch(command[0]) or PROGRAM.fullmatch(command[0]), "`command` precisa começar por um interpretador de `/usr/bin` ou por um programa do pacote, como `bin/nome`"),
         (not missing, f"`command` usa um arquivo que não está no pacote: {', '.join(missing)}"),
         (set(asks) <= ASKS, f"permissão que a loja não sabe mostrar: {', '.join(sorted(set(asks) - ASKS))}"),
         (isinstance(asks.get("network", False), bool), "`network` é verdadeiro ou falso"),
@@ -69,6 +94,8 @@ def plugin(files, wanted_id, version, min_app):
         (not late, f"{', '.join(late)} só existe a partir do agent-vision {newest}: suba o `min_app` do package.yaml"),
     )
     found = [f"plugin.toml: {message}" for good, message in checks if not good]
+    if PROGRAM.fullmatch(command[0]):
+        found += [f"plugin.toml: {message}" for message in _program(command, files, min_app)]
     if any(name.split("/")[0] == "data" for name in files):
         found.append("`data/` é a pasta em que o plugin grava, e não vai no pacote")
     icon = next((action["icon"] for action in screens + actions if _line(action.get("icon"), 40)), None)

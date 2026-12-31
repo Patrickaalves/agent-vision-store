@@ -52,12 +52,27 @@ class Plugin(unittest.TestCase):
             other = MANIFEST.replace('location = "palette"', wrong)
             self.assertIn("que o app não conhece", "\n".join(plugin.plugin(files(other), "notas", "1.0.0", "0.42.0")[0]))
 
+    def test_o_programa_do_pacote_vem_para_os_dois_sistemas(self):
+        manifest = MANIFEST.replace('["/usr/bin/node", "../main.ts"]', '["bin/notas"]')
+        linux = b"\x7fELF\x02".ljust(18, b"\0") + b"\x3e\0"
+        windows = b"MZ".ljust(0x3C, b"\0") + b"\x40\0\0\0PE\0\0\x64\x86"
+
+        def problems(min_app="0.45.0", **programs):
+            return "\n".join(plugin.plugin(files(manifest, **programs), "notas", "1.0.0", min_app)[0])
+
+        both = {"bin/notas": linux, "bin/notas.exe": windows}
+        self.assertEqual(problems(**both), "")
+        self.assertIn("a partir do agent-vision 0.45.0", problems("0.44.9", **both))
+        self.assertIn("falta `bin/notas.exe`", problems(**{"bin/notas": linux}))
+        self.assertIn("`bin/notas` não é um programa de Linux", problems(**{**both, "bin/notas": windows}))
+        self.assertIn("`bin/notas.exe` não é um programa de Windows", problems(**{**both, "bin/notas.exe": b"#!/bin/sh"}))
+
     def test_recusa_dizendo_o_que_mudar(self):
         cases = {
             "`id` precisa ser": MANIFEST.replace('id = "notas"', 'id = "outra"'),
             "`version` precisa ser": MANIFEST.replace("1.0.0", "1.0.1"),
             "`api` precisa ser": MANIFEST.replace("api = 1", "api = 9"),
-            "interpretador de": MANIFEST.replace("/usr/bin/node", "bin/plugin"),
+            "interpretador de": MANIFEST.replace("/usr/bin/node", "/opt/node"),
             "não sabe mostrar: camera": MANIFEST + "camera = true\n",
             "`settings` aponta": MANIFEST.replace("settings.schema.json", "outro.json"),
             "lista como `tasks:read`": MANIFEST.replace("tasks:read", "tudo"),

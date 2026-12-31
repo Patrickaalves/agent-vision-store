@@ -1,9 +1,10 @@
 id = "search"
 name = "Pesquisar"
-version = "0.1.1"
+version = "0.2.0"
 description = "Pesquisa e substitui texto nos arquivos do projeto, como o Search do VS Code."
 api = 1
-command = ["/usr/bin/node", "../main.ts"]
+# O daemon marca o arquivo como executável ao instalar. No Windows, ele roda o `bin/search.exe`.
+command = ["bin/search"]
 
 [contributes]
 tools = true

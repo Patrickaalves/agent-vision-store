@@ -7,6 +7,7 @@ Como o catálogo sai daqui e chega ao app, e o que configurar uma vez. Sem a cha
 | Job | O que faz | Vê a chave? |
 | --- | --- | --- |
 | **Conferir os pacotes** | testes, regras, registro, e monta os `.tar.gz` e o `index.json` | não |
+| **Conferir os programas em Rust** | compila de novo e exige os mesmos bytes do pacote | não |
 | **Testar os plugins no Windows** | os testes dos plugins, onde eles rodam sem sandbox | não |
 | **Assinar e publicar** | espera a aprovação, assina o índice e cria a release de cada versão nova | sim |
 | **Pôr o catálogo no ar** | publica o `index.json`, a assinatura e as imagens da vitrine (`media/`) no GitHub Pages | não |

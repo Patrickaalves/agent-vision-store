@@ -20,6 +20,19 @@ shots:
       pt: "A janela do Pesquisar, com os resultados agrupados por arquivo"
       en: "The Search window, with results grouped by file"
 changes:
+  - version: 0.2.0
+    date: 2026-12-31
+    notes:
+      - pt: "Não precisa mais do Node.js e usa bem menos memória."
+        en: "No longer needs Node.js and uses far less memory."
+      - pt: "Mudou o texto? A pesquisa nova começa na hora, sem esperar a anterior."
+        en: "Changed the text? The new search starts right away, without waiting for the old one."
+      - pt: "Com vários projetos, pesquisa até três ao mesmo tempo."
+        en: "With many projects, it searches up to three at once."
+      - pt: "Botões, menus e avisos agora são os mesmos do app."
+        en: "Buttons, menus and messages are now the same as the app's."
+      - pt: "Pede a sua aprovação de novo, porque o programa que ele roda mudou."
+        en: "Asks for your approval again, because the program it runs has changed."
   - version: 0.1.1
     date: 2026-12-31
     notes:
