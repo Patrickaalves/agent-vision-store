@@ -54,7 +54,8 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 ![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
 
 O Mundo é uma tela do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
-está fazendo. Os servidores MCP, as skills, os presets, os workflows, as páginas e as coleções aparecem a partir do agent-vision 0.42.0.
+está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem a partir do agent-vision 0.42.0. As
+páginas, as coleções e os destaques vêm na versão seguinte.
 
 ## Como funciona
 
