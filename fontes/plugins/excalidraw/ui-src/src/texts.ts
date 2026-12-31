@@ -17,6 +17,8 @@ const pt = {
   deleteBoard: "Apagar quadro",
   confirmDelete: "Apagar?",
   moveHint: "Arraste para mudar a ordem (Alt+↑ e Alt+↓ no teclado)",
+  /** Dito pelo leitor de tela quando o quadro muda de lugar. */
+  moved: (title: string, place: number, total: number) => `${title}, posição ${place} de ${total}`,
   board: "Quadro",
   mainBoard: "Quadro principal",
   untitled: "Sem título",
@@ -47,6 +49,7 @@ const en: typeof pt = {
   deleteBoard: "Delete board",
   confirmDelete: "Delete?",
   moveHint: "Drag to change the order (Alt+↑ and Alt+↓ on the keyboard)",
+  moved: (title, place, total) => `${title}, position ${place} of ${total}`,
   board: "Board",
   mainBoard: "Main board",
   untitled: "Untitled",

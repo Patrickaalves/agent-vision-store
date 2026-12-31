@@ -3,7 +3,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { moveTo, rowAt } from "../ui-src/src/order.ts";
+import { edgeAt, moveTo, orderSaver, rowAt } from "../ui-src/src/order.ts";
+import { textsFor } from "../ui-src/src/texts.ts";
 import { BoardStore, type ExcalidrawElement } from "../../../../packages/excalidraw-plugin/plugin/store.ts";
 import { edgePoint, imageSize } from "../../../../packages/excalidraw-plugin/plugin/layout.ts";
 import { catalog, invoke } from "../../../../packages/excalidraw-plugin/plugin/tools.ts";
@@ -440,4 +441,59 @@ test("um índice que a migração não entende não impede o plugin de abrir, e 
     assert.doesNotThrow(() => new BoardStore(dir));
     assert.equal(readFileSync(path, "utf8"), saved);
   }
+});
+
+/** Um `orderSaver` com os pedidos na mão: cada um espera por `ok` ou `fail`. */
+function orders() {
+  const log: string[] = [];
+  const waiting: { ok: (reply: string) => void; fail: (error: Error) => void }[] = [];
+  const ask = (what: string) => {
+    log.push(what);
+    return new Promise<string>((ok, fail) => waiting.push({ ok, fail }));
+  };
+  const save = orderSaver<string>({
+    send: (ids) => ask(`grava ${ids.join("")}`), reload: () => ask("relê"),
+    show: (reply) => log.push(`mostra ${reply}`), fail: (error) => log.push((error as Error).message),
+  });
+  const answer = async (how: "ok" | "fail", value: string) => {
+    if (how === "ok") waiting.shift()!.ok(value);
+    else waiting.shift()!.fail(new Error(value));
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+  return { log, save: (order: string) => save([...order]), answer };
+}
+
+test("mudar a ordem depressa grava uma por vez, e só a resposta da última vale", async () => {
+  const { log, save, answer } = orders();
+  const done = save("BAC");
+  void save("BCA");
+  void save("CBA");
+  assert.deepEqual(log, ["grava BAC"]);
+  await answer("ok", "BAC");
+  assert.deepEqual(log, ["grava BAC", "grava CBA"]);
+  await answer("ok", "CBA");
+  await done;
+  void save("ABC");
+  assert.deepEqual(log.slice(2), ["mostra CBA", "grava ABC"]);
+});
+
+test("se uma gravação da ordem falha, a seguinte ainda vai; se é a última, vale a do arquivo", async () => {
+  const { log, save, answer } = orders();
+  void save("BAC");
+  const done = save("BCA");
+  await answer("fail", "erro 1");
+  await answer("fail", "erro 2");
+  assert.deepEqual(log, ["grava BAC", "grava BCA", "erro 2", "relê"]);
+  // Pedida durante a releitura: o que foi lido já é velho.
+  void save("CAB");
+  await answer("ok", "ABC");
+  await answer("ok", "CAB");
+  await done;
+  assert.deepEqual(log.slice(4), ["grava CAB", "mostra CAB"]);
+});
+
+test("a lista rola com o ponteiro perto da ponta ou fora dela, e o leitor de tela ouve o lugar novo", () => {
+  assert.deepEqual([90, 110, 200, 290, 900].map((y) => edgeAt(y, 100, 300, 24)), [-1, -1, 0, 1, 1]);
+  assert.equal(textsFor("pt-BR").moved("Quadro A", 3, 5), "Quadro A, posição 3 de 5");
+  assert.equal(textsFor("en-US").moved("Board A", 3, 5), "Board A, position 3 of 5");
 });
