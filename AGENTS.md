@@ -3,6 +3,9 @@
 Catálogo de pacotes do [agent-vision](https://github.com/pedroluizmossi/agent-vision). O app baixa daqui um índice assinado e instala os
 pacotes. O formato está em `docs/formato.md`; a publicação, em `docs/publicacao.md`.
 
+**Vai criar ou mudar um plugin, ou a tela de um?** Leia antes a skill `plugin-da-loja` (`.agents/skills/plugin-da-loja/SKILL.md`): ela lista os componentes,
+os blocos, os lugares e as permissões que já existem.
+
 ## Mapa
 
 ```text
@@ -17,10 +20,12 @@ scripts/library.py     as regras de servidor MCP, skill, preset e workflow
 scripts/check_workflows.py  confere os workflows com o leitor do app
 scripts/showcase.py    as regras da vitrine
 scripts/pr_labels.py   põe em cada PR as labels de tamanho, de área e de tipo (este sai do título); as faixas e as pastas ficam no topo dele
+scripts/skill.py       avisa quando o agent-vision ganha uma peça que a skill dos plugins não cita
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
 fontes/plugins/telas/  os testes das telas do Explorador, do Git e do Pesquisar, com o app simulado
+.agents/skills/plugin-da-loja/  o que existe para construir um plugin; `.claude/skills` tem só um link para ela, porque o Claude Code não lê `.agents`
 rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 ```
 
