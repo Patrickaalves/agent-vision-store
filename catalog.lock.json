@@ -103,6 +103,11 @@
       "sha256": "19d5dd902cbcdf74d337d23d1ef79b3f5dc657cbbb645f966ec1ed6e0f7093b6",
       "size": 112668,
       "min_app": "0.41.0"
+    },
+    "0.2.0": {
+      "sha256": "8dce43ab5dd8a1d5c0f930a5e1416a81296d9c6560434b30ead900902d0f169d",
+      "size": 1484933,
+      "min_app": "0.45.0"
     }
   },
   "pines-theme": {

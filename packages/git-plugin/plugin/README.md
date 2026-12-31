@@ -38,14 +38,15 @@ O plugin não faz commit, push, pull nem troca de branch. Use o terminal ou peç
 
 `projects:read` e `files:read`: ele vê commits, branches e nomes de arquivos, e nunca o conteúdo. Não tem rede, e as ferramentas dele não chegam aos agents.
 
-Desligado, não roda nada. Ligado, é um processo do Node à parte, que só começa quando você o abre. Com a janela aberta, ele procura mudanças a cada 5 segundos, ou menos vezes se o repositório demora a responder. O histórico só é percorrido de novo quando uma branch muda.
+Desligado, não roda nada. Ligado, é um processo à parte, em Rust, que só começa quando você o abre. Com a janela aberta, ele procura mudanças a cada 5 segundos, ou menos vezes se o repositório demora a responder. O histórico só é percorrido de novo quando uma branch muda.
 
 ## Mudar o plugin
 
-O desenho das trilhas é calculado em `layout.ts`, sem tela. Depois de mudar qualquer arquivo, rode na raiz do repositório e commite o resultado:
+O código é o [`fontes/plugins/git`](https://github.com/pedroluizmossi/agent-vision-store/tree/main/fontes/plugins/git): o desenho das trilhas é calculado em `src/layout.rs`, sem tela. A tela
+é o `ui/git.html`. Depois de mudar o código, rode na raiz do repositório e commite o resultado:
 
 ```sh
-node --test plugins/git/tests/*.test.ts
-(cd app && pnpm exec tsc -p ../plugins/git)
-python3 scripts/plugin-catalog.py
+fontes/plugins/compilar.sh git
+(cd fontes/plugins/git && cargo test)
+(cd fontes/plugins && npm test)
 ```

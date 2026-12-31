@@ -1,4 +1,4 @@
-# A versão exata faz parte do binário: ao mudar, rode ./compilar.sh e suba a versão do pacote.
+# A versão exata faz parte do binário: ao mudar, rode ../compilar.sh search e suba a versão do pacote.
 [toolchain]
 channel = "1.100.1"
 profile = "minimal"

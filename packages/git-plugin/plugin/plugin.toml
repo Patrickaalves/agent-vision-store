@@ -1,9 +1,10 @@
 id = "git"
 name = "Git"
-version = "0.1.1"
+version = "0.2.0"
 description = "As mudanças do projeto e o grafo dos commits e branches, com os arquivos de cada commit. Só leitura."
 api = 1
-command = ["/usr/bin/node", "../main.ts"]
+# O daemon marca o arquivo como executável ao instalar. No Windows, ele roda o `bin/git.exe`.
+command = ["bin/git"]
 
 [contributes]
 tools = true

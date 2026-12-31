@@ -2,120 +2,102 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<!-- Os componentes `ui-*`, o tema e a ponte `av` vêm do app (kit de interface, docs/referencia/extensoes.md do agent-vision). -->
+<meta name="agent-vision-ui" content="1" />
 <title>Git</title>
 <style>
-  * { box-sizing: border-box; }
   .g { --mod: #895503; --new: #1a7f37; --del: #ad0707; --con: #a3283b; --c0: #0a69c7; --c1: #8250b5; --c2: #c24e00; --c3: #b57d00; --c4: #c81f6c; --c5: #8a4700; --c6: #2a857b; --c7: #8b4ce0;
-    display: flex; flex-direction: column; height: 100%; font-size: .875rem; position: relative; }
+    display: flex; flex-direction: column; height: 100%; font-size: .875rem; }
   [data-theme="dark"] .g { --mod: #e2c08d; --new: #73c991; --del: #e06c5a; --con: #f08a8a; --c0: #59a4f9; --c1: #b180d7; --c2: #ea5c00; --c3: #ffb000; --c4: #dc267f; --c5: #b5651d; --c6: #40b0a6; --c7: #b66dff; }
-  .g button, .g select { font: inherit; color: inherit; }
-  .g :focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
-  .g-head { display: flex; align-items: center; gap: 2px; padding: 6px 6px 4px 8px; }
-  .g-head select { flex: 1; min-width: 0; border: 0; background: var(--ui-background); font-weight: 600; padding: 4px 0; text-overflow: ellipsis; }
-  /* A lista aberta segue o app. Num motor sem `base-select`, fica a do sistema. */
-  @supports (appearance: base-select) {
-    .g-head select, .g-head select::picker(select) { appearance: base-select; }
-    .g-head select { display: flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 4px; border-radius: var(--ui-radius); cursor: pointer; overflow: hidden; white-space: nowrap; }
-    .g-head select:hover { background: var(--ui-muted); }
-    .g-head select::picker-icon { content: ""; flex-shrink: 0; margin-left: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); }
-    .g-head select::picker(select) { margin-top: 4px; max-width: calc(100vw - 16px); overflow: hidden; padding: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-background); color: var(--ui-foreground); box-shadow: 0 4px 16px rgb(0 0 0 / .25); font-weight: 400; }
-    /* Quem rola é um elemento comum: a barra da lista nativa não aceita o estilo das outras do app. */
-    .g-options { max-height: 60vh; overflow: auto; padding: 4px; }
-    .g-head option { min-height: 0; padding: 5px 8px; border-radius: calc(var(--ui-radius) * .7); cursor: pointer; }
-    .g-head option:hover, .g-head option:focus-visible { background: var(--ui-muted); outline: none; }
-    .g-head option:checked { font-weight: 600; }
-    .g-head option::checkmark { display: none; }
-    .g-head optgroup { padding-top: 4px; font-size: .75rem; color: var(--ui-muted-foreground); }
-    .g-head optgroup option { font-size: .875rem; color: var(--ui-foreground); }
-  }
-  .g-icon { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--ui-radius); background: transparent; flex-shrink: 0; cursor: pointer; }
-  .g-icon:hover, .g-icon[aria-pressed="true"] { background: var(--ui-muted); }
-  .g svg.line { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-  .g-branch { display: flex; align-items: center; gap: 6px; padding: 0 10px 6px; color: var(--ui-muted-foreground); white-space: nowrap; min-width: 0; }
-  .g-branch b { color: var(--ui-foreground); font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .g-branch span { flex-shrink: 0; }
-  .g-panes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .g-pane { display: flex; flex-direction: column; min-height: 0; position: relative; border-top: 1px solid var(--ui-border); }
-  /* Sem a divisória arrastada, as mudanças ocupam o que precisam, até a metade. */
-  #changesPane { flex: 0 1 auto; max-height: 50%; }
-  .g-panes.split #changesPane { flex: 0 1 calc(var(--split) * 100%); max-height: none; min-height: 72px; }
-  #graphPane { flex: 1 1 0; min-height: 72px; }
-  .g-panes.no-graph #changesPane { flex: 1 1 0; max-height: none; }
-  .g-panes.no-graph #graphPane, .g-panes.no-changes #changesPane { flex: none; min-height: 0; }
-  .g-bar { display: flex; align-items: center; gap: 6px; height: calc(var(--row) + 4px); padding-right: 8px; flex-shrink: 0; min-width: 0; }
-  .g-bar > button { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 4px; border: 0; background: transparent; font-weight: 600; text-align: start; cursor: pointer; flex: 1 0 auto; }
-  .g-bar > button[aria-expanded="true"] .g-arrow svg { transform: rotate(90deg); }
-  .g-bar .g-head { padding: 0; min-width: 0; flex: 0 1 auto; }
-  .g .g-bar select { font-size: .75rem; font-weight: 400; min-height: 22px; max-width: 100%; }
-  .g-split { position: absolute; z-index: 2; top: -4px; left: 0; right: 0; height: 8px; cursor: row-resize; touch-action: none; }
-  .g-split::after { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 2px; }
-  .g-split:hover::after, .g-split.on::after { background: var(--ui-primary); }
-  .g-repo { font-weight: 600; }
-  .g-ahead { flex-shrink: 0; font-size: .75rem; font-weight: 400; color: var(--ui-muted-foreground); }
-  .g-repo .g-dim { font-weight: 400; }
-  .g-list { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; outline: none; overscroll-behavior: contain; }
-  .g-list:focus-visible { outline: none; }
-  .g-space { position: relative; }
-  .g-row { position: absolute; left: 0; right: 0; height: var(--row); display: flex; align-items: center; gap: 6px; padding-right: 10px; cursor: pointer; white-space: nowrap; user-select: none; }
-  .g-row:hover { background: color-mix(in srgb, var(--ui-muted) 70%, transparent); }
-  .g-row[aria-selected="true"] { background: var(--ui-muted); }
-  .g-list:focus-visible .g-row[aria-selected="true"] { outline: 1px solid var(--ui-primary); outline-offset: -1px; }
-  .g-arrow { width: 16px; height: 16px; display: grid; place-items: center; color: var(--ui-muted-foreground); flex-shrink: 0; }
-  .g .g-arrow svg { width: 14px; height: 14px; }
-  .g-row[aria-expanded="true"] .g-arrow svg { transform: rotate(90deg); }
-  .g-count { color: var(--ui-muted-foreground); font-weight: 400; }
-  .g-lanes { flex-shrink: 0; display: block; height: var(--row); fill: none; stroke-width: 1.5; }
-  .g-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1; }
-  .g-row.head .g-name { font-weight: 600; }
-  .g-dim { color: var(--ui-muted-foreground); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 4 0; }
-  .g-mark { margin-left: auto; padding-left: 6px; font-size: .6875rem; font-weight: 600; flex-shrink: 0; }
-  .g-pill { display: inline-flex; align-items: center; gap: 3px; height: 1.125rem; max-width: 45%; padding: 0 7px; border-radius: 9px; font-size: .6875rem; background: var(--pill, var(--ui-muted)); color: var(--pill-text, var(--ui-foreground)); flex-shrink: 0; }
-  .g-pill.colored { --pill-text: #fff; }
-  [data-theme="dark"] .g-pill.colored { --pill-text: #10151c; }
-  .g-pill span { overflow: hidden; text-overflow: ellipsis; }
-  .g .g-pill svg.line { width: 12px; height: 12px; stroke-width: 2; }
-  .s-modified, .s-renamed { color: var(--mod); } .s-added, .s-untracked { color: var(--new); } .s-deleted { color: var(--del); } .s-conflicted { color: var(--con); }
-  .s-deleted.g-name { text-decoration: line-through; }
-  .g-note { padding: 8px 12px; color: var(--ui-muted-foreground); line-height: 1.45; }
-  .g-toast { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; border-radius: var(--ui-radius); border: 1px solid var(--ui-border); background: var(--ui-background); box-shadow: 0 4px 16px rgb(0 0 0 / .25); line-height: 1.4; }
-  .g-toast.bad { border-color: var(--ui-destructive); }
-  .g-menu { position: absolute; z-index: 5; min-width: 190px; max-width: calc(100% - 8px); max-height: calc(100% - 8px); overflow: auto; padding: 4px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-background); box-shadow: 0 6px 24px rgb(0 0 0 / .3); }
-  .g-menu button { display: block; width: 100%; text-align: start; border: 0; background: transparent; padding: 5px 10px; border-radius: calc(var(--ui-radius) * .7); cursor: pointer; }
-  .g-menu button:hover, .g-menu button:focus { background: var(--ui-muted); outline: none; }
-  .g-pick { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; }
-  .g-pick h2 { margin: 4px 2px; font-size: .875rem; }
-  .g-pick p { margin: 0 2px 8px; color: var(--ui-muted-foreground); line-height: 1.45; }
-  .g-pick button { display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: var(--ui-radius); background: transparent; text-align: start; cursor: pointer; }
-  .g-pick button:hover { background: var(--ui-muted); }
-  .g-pick b, .g-pick span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .g-pick b { font-weight: 500; }
-  .g-pick span { color: var(--ui-muted-foreground); font-size: .6875rem; }
   .g [hidden] { display: none; }
+  .g svg.line { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .g .icon { width: 26px; height: 26px; min-height: 0; padding: 0; flex-shrink: 0; border-color: transparent; background: transparent; box-shadow: none; }
+  .g .icon:hover:not(:disabled), .g .icon[aria-pressed="true"] { background: var(--ui-muted); }
+  .head { display: flex; align-items: center; gap: 2px; padding: 6px 6px 4px 8px; }
+  .g [data-slot="select-trigger"] { min-width: 0; height: 28px; padding-inline: 6px; border-color: transparent; background: transparent; box-shadow: none; }
+  .g [data-slot="select-trigger"]:hover { background: var(--ui-muted); }
+  .g [data-slot="select-value"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g [data-slot="select-group-label"] { padding: 6px 8px 2px; font-size: .75rem; font-weight: 400; color: var(--ui-muted-foreground); }
+  .g [data-slot="select-item"][data-selected] { font-weight: 600; }
+  .head [data-slot="select-trigger"] { flex: 1; font-weight: 600; }
+  .branch { display: flex; align-items: center; gap: 6px; padding: 0 10px 6px; color: var(--ui-muted-foreground); white-space: nowrap; min-width: 0; }
+  .branch b { color: var(--ui-foreground); font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .g ui-resizable { flex: 1; min-height: 0; height: auto; width: 100%; max-width: none; border: 0; border-radius: 0; display: flex; flex-direction: column; }
+  .g ui-resizable-panel { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; border-top: 1px solid var(--ui-border); }
+  /* Com uma das partes recolhida, a outra fica com a altura toda. O kit põe o tamanho no próprio elemento, daí o `!important`. */
+  .no-graph #changesPane, .no-changes #graphPane { flex: 1 1 0 !important; }
+  .no-graph #graphPane, .no-changes #changesPane { flex: none !important; }
+  .g ui-resizable-handle { flex: none; height: 5px; margin: -3px 0 -2px; width: 100%; background: transparent; border: 0; z-index: 2; cursor: row-resize; }
+  .g ui-resizable-handle:is([data-hovering], [data-dragging], :focus-visible) { background: linear-gradient(var(--ui-primary) 0 0) center / 100% 2px no-repeat; outline: none; }
+  .bar { display: flex; align-items: center; gap: 6px; height: calc(var(--row) + 4px); padding-right: 8px; flex-shrink: 0; min-width: 0; }
+  .g .bar .title { flex: 1 0 auto; justify-content: flex-start; gap: 6px; height: 100%; min-height: 0; padding: 0 4px; border-color: transparent; background: transparent; box-shadow: none; font-size: .875rem; font-weight: 600; }
+  .title .arrow { display: grid; place-items: center; width: 16px; color: var(--ui-muted-foreground); }
+  .title .arrow svg { width: 14px; height: 14px; }
+  .title[aria-expanded="true"] .arrow svg { transform: rotate(90deg); }
+  .g .bar [data-slot="select-trigger"] { height: 22px; font-size: .75rem; }
+  .list { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  /* As listas são planas e só têm as linhas à vista: cada uma se põe pela altura. */
+  .g ui-tree { display: block; position: relative; max-width: none; font-size: .875rem; }
+  .g ui-tree-item { display: block; position: absolute; left: 0; right: 0; height: var(--row); }
+  .g ui-tree-item-label { height: 100%; gap: 6px; padding: 0 10px 0 24px; border-radius: 0; font-weight: 400; }
+  .g ui-tree-item-label:not([data-branch]) { padding-inline-start: 24px; }
+  .g .repo > ui-tree-item-label { padding-inline-start: 4px; font-weight: 600; }
+  .g .drawn > ui-tree-item-label { padding-inline-start: 0; }
+  .g ui-tree-item:focus-visible > ui-tree-item-label { outline: 1px solid var(--ui-primary); outline-offset: -1px; }
+  .count, .ahead { flex-shrink: 0; font-weight: 400; color: var(--ui-muted-foreground); }
+  .ahead { font-size: .75rem; }
+  .lanes { flex-shrink: 0; display: block; fill: none; stroke-width: 1.5; }
+  .name { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1; }
+  .current .name { font-weight: 600; }
+  .dim { color: var(--ui-muted-foreground); font-size: .75rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 4 0; }
+  .mark { margin-left: auto; padding-left: 6px; font-size: .6875rem; font-weight: 600; flex-shrink: 0; }
+  .pill { display: inline-flex; align-items: center; gap: 3px; height: 1.125rem; max-width: 45%; padding: 0 7px; border-radius: 9px; font-size: .6875rem; background: var(--pill, var(--ui-muted)); color: var(--pill-text, var(--ui-foreground)); flex-shrink: 0; }
+  [data-selected] > .pill:not(.colored), ui-tree-item-label:hover > .pill:not(.colored) { background: var(--ui-background); }
+  .pill.colored { --pill-text: #fff; }
+  [data-theme="dark"] .pill.colored { --pill-text: #10151c; }
+  .pill span { overflow: hidden; text-overflow: ellipsis; }
+  .g .pill svg.line { width: 12px; height: 12px; stroke-width: 2; }
+  .s-modified, .s-renamed { color: var(--mod); } .s-added, .s-untracked { color: var(--new); } .s-deleted { color: var(--del); } .s-conflicted { color: var(--con); }
+  .s-deleted.name { text-decoration: line-through; }
+  .note { padding: 8px 12px; color: var(--ui-muted-foreground); line-height: 1.45; }
+  .pick { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; }
+  .pick h2 { margin: 4px 2px; font-size: .875rem; }
+  .pick p { margin: 0 2px 8px; color: var(--ui-muted-foreground); line-height: 1.45; }
+  .g .pick button { display: block; width: 100%; height: auto; padding: 5px 8px; border-color: transparent; background: transparent; box-shadow: none; text-align: start; }
+  .g .pick button:hover { background: var(--ui-muted); }
+  .pick b, .pick button span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick b { font-weight: 500; }
+  .pick button span { color: var(--ui-muted-foreground); font-size: .6875rem; font-weight: 400; }
 </style>
 </head>
 <body>
 <div class="g" id="g">
-  <div class="g-head">
-    <select id="project"></select>
-    <button class="g-icon" id="all"><svg class="line" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="8" r="2" /><path d="M6 7v10M18 10c0 4-12 2-12 7" /></svg></button>
-    <button class="g-icon" id="goHead"><svg class="line" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.5" /></svg></button>
-    <button class="g-icon" id="refresh"><svg class="line" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6" /></svg></button>
+  <div class="head">
+    <ui-select id="project">
+      <ui-select-trigger><button id="projectButton"><ui-select-value></ui-select-value></button></ui-select-trigger>
+    </ui-select>
+    <ui-toggle><button class="icon" id="all"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="8" r="2" /><path d="M6 7v10M18 10c0 4-12 2-12 7" /></svg></button></ui-toggle>
+    <ui-button><button class="icon" id="goHead"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.5" /></svg></button></ui-button>
+    <ui-button><button class="icon" id="refresh"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6" /></svg></button></ui-button>
   </div>
-  <div class="g-branch" id="branch" hidden></div>
-  <div class="g-note" id="note" hidden></div>
-  <div class="g-panes" id="panes" hidden>
-    <section class="g-pane" id="changesPane">
-      <div class="g-bar"><button type="button" id="changesTitle" aria-controls="changesList"></button></div>
-      <div class="g-list" id="changesList" role="tree" tabindex="0"><div class="g-space"></div></div>
-    </section>
-    <section class="g-pane" id="graphPane">
-      <div class="g-split" id="split" role="separator" aria-orientation="horizontal" aria-controls="changesPane" aria-valuemin="10" aria-valuemax="90" tabindex="0"></div>
-      <div class="g-bar"><button type="button" id="graphTitle" aria-controls="graphList"></button><div class="g-head"><select id="repo"></select></div></div>
-      <div class="g-list" id="graphList" role="tree" tabindex="0"><div class="g-space"></div></div>
-    </section>
-  </div>
-  <div class="g-pick" id="pick" hidden></div>
-  <div class="g-toast" id="toast" role="status" hidden></div>
+  <div class="branch" id="branch" hidden></div>
+  <div class="note" id="note" hidden></div>
+  <ui-resizable id="panes" orientation="vertical" hidden>
+    <ui-resizable-panel id="changesPane" min-size="72px">
+      <div class="bar"><ui-button><button class="title" id="changesTitle" aria-controls="changesList"></button></ui-button></div>
+      <div class="list" id="changesList"><ui-tree activation="automatic"></ui-tree></div>
+    </ui-resizable-panel>
+    <ui-resizable-handle id="split"></ui-resizable-handle>
+    <ui-resizable-panel id="graphPane" min-size="72px">
+      <div class="bar">
+        <ui-button><button class="title" id="graphTitle" aria-controls="graphList"></button></ui-button>
+        <ui-select id="repo"><ui-select-trigger><button id="repoButton"><ui-select-value></ui-select-value></button></ui-select-trigger></ui-select>
+      </div>
+      <div class="list" id="graphList"><ui-tree activation="automatic"></ui-tree></div>
+    </ui-resizable-panel>
+  </ui-resizable>
+  <div class="pick" id="pick" hidden></div>
+  <ui-menu id="menu"></ui-menu>
 </div>
 <script>
 (() => {
@@ -160,23 +142,19 @@
   const CLOUD = '<svg class="line" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500z"/></svg>';
   const TAG = '<svg class="line" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01"/></svg>';
 
-  // ---------------- Ponte com o app (JSON-RPC por postMessage) ----------------
+  // ---------------- O app ----------------
+  const { call } = av;
+  /** O que o app oferece aos painéis de arquivos e o kit não embrulha. O kit ignora uma resposta com id de texto. */
   const waiting = new Map();
-  let nextId = 1;
   const post = (message) => parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
   const request = (method, params) => new Promise((resolve, reject) => {
-    const id = nextId++;
+    const id = `git-${waiting.size}-${Date.now()}`;
     waiting.set(id, { resolve, reject });
     post({ id, method, params });
   });
-  async function call(name, args = {}) {
-    const result = await request("tools/call", { name, arguments: args });
-    const text = result?.content?.[0]?.text ?? "";
-    if (result?.isError) throw new Error(text);
-    return JSON.parse(text);
-  }
+  const toast = (text, error) => av.toast(text, { error: !!error });
   const openFile = (row, mode) => post({ method: "ui/notifications/agent-vision/open-file", params: { projectId: row.project, path: row.path, mode } });
-  const cite = (text) => void request("ui/message", { role: "user", content: [{ type: "text", text }] }).catch((e) => toast(e.message, true));
+  const cite = (text) => void av.message(text).catch((e) => toast(e.message, true));
 
   /** O caminho inteiro: a conversa que o recebe pode ser de outro projeto. */
   function fullPath({ project, path }) {
@@ -272,9 +250,15 @@
   let saveTimer;
   function save() {
     clearTimeout(saveTimer);
-    const args = { fixed, all, closed: [...closed], split, graphs };
-    saveTimer = setTimeout(() => call("save_view", args).catch(() => {}), 400);
+    saveTimer = setTimeout(saveNow, 400);
   }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
+    return call("save_view", { fixed, all, closed: [...closed], split, graphs }).catch(() => {});
+  }
+  // Fechar a janela logo depois de uma mudança não a perde.
+  av.on("close", () => (saveTimer === undefined ? undefined : saveNow()));
 
   // ---------------- Linhas ----------------
   const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
@@ -282,7 +266,7 @@
   const gitRepos = () => roots.map((id) => repos.get(id)).filter((repo) => repo?.git);
   function build() {
     branchLine();
-    $("goHead").disabled = !graph?.head;
+    $("goHead").parentElement.disabled = !graph?.head;
     const git = gitRepos();
     const text = !view ? (ready ? "" : T.loading) : !roots.length ? T.noGits : failure ? failure : !repos.size ? T.loading : !git.length ? (isSpace(view) ? T.noGits : T.noGit) : "";
     $("note").hidden = !text; $("note").textContent = text;
@@ -291,26 +275,26 @@
     title("changes", git.reduce((total, repo) => total + repo.files.length, 0));
     title("graph");
     repoPicker(git);
-    sizes();
     changesPane.show(closed.has("changes") ? [] : changeRows(git));
     graphPane.show(closed.has("graph") ? [] : graphRows());
+    sizes();
   }
   function title(part, count) {
-    const arrow = span("g-arrow", ""); arrow.innerHTML = ARROW;
-    $(part + "Title").replaceChildren(arrow, span("", T[part]), ...(count ? [span("g-count", String(count))] : []));
+    const arrow = span("arrow", ""); arrow.innerHTML = ARROW;
+    $(part + "Title").replaceChildren(arrow, span("", T[part]), ...(count ? [span("count", String(count))] : []));
     $(part + "Title").setAttribute("aria-expanded", String(!closed.has(part)));
     $(part + "List").hidden = closed.has(part);
   }
   function changeRows(git) {
-    const rows = [];
+    const rows = [], child = isSpace(view);
     for (const repo of git) {
       const project = repo.project, open = !closed.has(project);
       if (isSpace(view)) rows.push({ key: project, type: "repo", project, name: infoOf(project)?.name ?? project, branch: repo.branch ?? T.detached, ahead: repo.ahead, behind: repo.behind, count: repo.files.length, open });
       if (isSpace(view) && !open) continue;
-      if (repo.error) rows.push({ key: "e:" + project, type: "text", project, text: repo.error });
+      if (repo.error) rows.push({ key: "e:" + project, type: "text", project, child, text: repo.error });
       else if (!repo.files.length && !isSpace(view)) rows.push({ key: "clean", type: "text", text: T.clean });
-      for (const file of repo.files) rows.push({ key: `f:${project}/${file.path}`, type: "change", project, ...file });
-      if (repo.truncated) rows.push({ key: "t:" + project, type: "text", project, text: T.cut });
+      for (const file of repo.files) rows.push({ key: `f:${project}/${file.path}`, type: "change", project, child, ...file });
+      if (repo.truncated) rows.push({ key: "t:" + project, type: "text", project, child, text: T.cut });
     }
     return rows;
   }
@@ -327,7 +311,7 @@
     return rows;
   }
   function detail(rows, commit, info) {
-    const push = (row) => rows.push({ key: `${commit.id}/${row.type}/${row.path ?? row.text}/${rows.length}`, commit, project: graphOf, ...row });
+    const push = (row) => rows.push({ key: `${commit.id}/${row.type}/${row.path ?? row.text}/${rows.length}`, commit, project: graphOf, child: true, ...row });
     if (!info) return push({ type: "info", text: T.loading });
     const when = new Date(info.time).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
     push({ type: "info", text: `${info.author} • ${when} • ${commit.id.slice(0, 7)}` });
@@ -339,7 +323,7 @@
 
   /** Quantos commits faltam enviar e receber. */
   const distance = ({ ahead, behind }) => [[ahead, "↑", T.ahead], [behind, "↓", T.behind]].filter(([count]) => count)
-    .map(([count, sign, say]) => Object.assign(span("g-ahead", sign + count), { title: fmt(say, count) }));
+    .map(([count, sign, say]) => Object.assign(span("ahead", sign + count), { title: fmt(say, count) }));
   /** Num espaço, a branch vai na linha de cada repositório. */
   function branchLine() {
     const el = $("branch"), repo = isSpace(view) ? null : gitRepos()[0];
@@ -351,12 +335,13 @@
   let picker = "";
   function repoPicker(git) {
     const el = $("repo");
-    el.parentElement.hidden = git.length < 2 || closed.has("graph");
+    $("repoButton").hidden = git.length < 2 || closed.has("graph");
     // Refazer a lista a fecharia se ela estivesse aberta.
     const next = JSON.stringify([graphOf, git.map(({ project }) => [project, infoOf(project)?.name])]);
     if (next === picker) return;
     picker = next;
-    fillList(el, ...git.map(({ project }) => option(project, infoOf(project)?.name ?? project, project === graphOf)));
+    el.items = git.map(({ project }) => ({ value: project, label: infoOf(project)?.name ?? project }));
+    el.value = graphOf;
   }
   function showGraph(id) {
     if (isSpace(view)) graphs = { ...graphs, [view]: id };
@@ -367,135 +352,147 @@
   }
 
   // ---------------- Divisória ----------------
+  /** A parte das mudanças, em porcentagem. Sem a divisória arrastada, elas ocupam só o que precisam, até a metade. */
+  function share() {
+    if (split !== null) return split * 100;
+    const height = $("panes").clientHeight;
+    return height ? Math.min(50, ((changesPane.height() + ROW + 6) / height) * 100) : 50;
+  }
   function sizes() {
     const panes = $("panes"), noChanges = closed.has("changes"), noGraph = closed.has("graph");
     panes.classList.toggle("no-changes", noChanges);
     panes.classList.toggle("no-graph", noGraph);
-    panes.classList.toggle("split", split !== null && !noChanges && !noGraph);
-    panes.style.setProperty("--split", String(split ?? .5));
     $("split").hidden = noChanges || noGraph;
-    $("split").setAttribute("aria-valuenow", String(Math.round(share() * 100)));
+    if (!noChanges && !noGraph && !panes.hidden) panes.layout = [share(), 100 - share()];
   }
-  const share = () => split ?? ($("changesPane").offsetHeight / $("panes").offsetHeight || .5);
-  function resize(next) {
-    split = next === null ? null : Math.min(.9, Math.max(.1, next));
-    sizes();
-  }
-  $("split").addEventListener("pointerdown", (event) => {
-    if (event.button) return;
-    event.preventDefault();
-    const bar = $("split"), panes = $("panes").getBoundingClientRect(), start = event.clientY, from = share();
-    bar.setPointerCapture(event.pointerId);
-    bar.classList.add("on");
-    const move = (e) => { if (Math.abs(e.clientY - start) > 2 || split !== null) resize(from + (e.clientY - start) / panes.height); };
-    const end = () => { bar.classList.remove("on"); bar.removeEventListener("pointermove", move); bar.removeEventListener("lostpointercapture", end); save(); };
-    bar.addEventListener("pointermove", move);
-    bar.addEventListener("lostpointercapture", end);
+  function automatic() { split = null; sizes(); save(); }
+  $("panes").addEventListener("layoutchange", (event) => {
+    const { reason, value } = event.detail;
+    // Dois cliques voltam ao automático, e não ao tamanho com que a tela abriu.
+    if (reason === "handle-reset") { event.preventDefault(); setTimeout(automatic); }
+    else if (reason === "drag" || reason === "step-key") split = Math.min(.9, Math.max(.1, value[0] / 100));
   });
-  $("split").addEventListener("dblclick", () => { resize(null); save(); });
-  $("split").addEventListener("keydown", (event) => {
-    const step = { ArrowUp: -.05, ArrowDown: .05 }[event.key];
-    if (event.key === "Enter") resize(null); else if (step) resize(share() + step); else return;
-    event.preventDefault();
-    save();
-  });
+  $("panes").addEventListener("layoutcommit", save);
+  $("split").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); automatic(); } });
+  new ResizeObserver(() => { if (split === null) sizes(); }).observe($("panes"));
 
   // ---------------- Uma caixa com rolagem própria ----------------
   function makePane(list) {
-    const space = list.firstElementChild, drawn = new Map();
+    const tree = list.firstElementChild, drawn = new Map();
     let rows = [], selected = null;
-    function range() {
-      const first = Math.max(0, Math.floor(list.scrollTop / ROW) - 8);
-      return [first, Math.min(rows.length, first + Math.ceil((list.clientHeight || 600) / ROW) + 16)];
-    }
-    /** Só as linhas à vista existem no DOM: um histórico de mil commits pesa como um de vinte. */
+    const rowOf = (key) => rows.find((row) => row.key === key);
+    /** Só as linhas à vista existem no DOM: um histórico de mil commits pesa como um de vinte. O elemento fica o mesmo enquanto a linha
+     * aparece, para não perder o foco. */
     function draw() {
-      space.style.height = rows.length * ROW + "px";
-      const [first, last] = range();
-      const keep = new Set();
-      for (let i = first; i < last; i++) {
-        const row = rows[i];
-        keep.add(row.key);
-        let el = drawn.get(row.key);
-        const look = JSON.stringify([row, row.key === selected]);
-        if (!el || el.look !== look) {
-          const fresh = element(row, row.key === selected);
-          if (el) el.replaceWith(fresh); else space.append(fresh);
-          el = fresh; el.look = look; drawn.set(row.key, el);
-        }
-        el.style.top = i * ROW + "px";
-        el.id = `${list.id}-${i}`;
-        el.setAttribute("aria-posinset", String(i + 1));
-        el.setAttribute("aria-setsize", String(rows.length));
-      }
+      tree.style.height = rows.length * ROW + "px";
+      const first = Math.max(0, Math.floor(list.scrollTop / ROW) - 8);
+      const shown = rows.slice(first, first + Math.ceil((list.clientHeight || 600) / ROW) + 16), keep = new Set(shown.map((row) => row.key));
       for (const [key, el] of drawn) if (!keep.has(key)) { el.remove(); drawn.delete(key); }
-      const at = rows.findIndex((row) => row.key === selected);
-      if (at >= first && at < last) list.setAttribute("aria-activedescendant", `${list.id}-${at}`); else list.removeAttribute("aria-activedescendant");
-    }
-    function select(key, reveal) {
-      selected = key;
-      const at = rows.findIndex((row) => row.key === key);
-      if (reveal && at >= 0) {
-        if (at * ROW < list.scrollTop) list.scrollTop = at * ROW;
-        else if ((at + 1) * ROW > list.scrollTop + list.clientHeight) list.scrollTop = (at + 1) * ROW - list.clientHeight;
+      // De baixo para cima, cada linha nova entra antes da seguinte: o documento fica na ordem em que se lê.
+      let next = null;
+      for (const [at, row] of [...shown.entries()].reverse()) {
+        let el = drawn.get(row.key);
+        if (!el) {
+          el = document.createElement("ui-tree-item");
+          el.setAttribute("value", row.key);
+          el.append(document.createElement("ui-tree-item-label"));
+          drawn.set(row.key, el);
+        }
+        const look = JSON.stringify([{ ...row, open: undefined }, ROW, locale]);
+        if (el.look !== look) { fill(el, row); el.look = look; }
+        el.style.top = (first + at) * ROW + "px";
+        if (!el.isConnected) tree.insertBefore(el, next);
+        next = el;
       }
+    }
+    /** Rola até a linha, que pode ainda não existir no DOM. */
+    function reveal(at) {
+      if (at * ROW < list.scrollTop) list.scrollTop = at * ROW;
+      else if ((at + 1) * ROW > list.scrollTop + list.clientHeight) list.scrollTop = (at + 1) * ROW - list.clientHeight;
       draw();
+    }
+    function focus(key = selected ?? rows[0]?.key) {
+      const at = rows.findIndex((row) => row.key === key);
+      if (at < 0) return;
+      selected = tree.value = key;
+      reveal(at);
+      tree.api.focus(key);
+    }
+    /** A hierarquia inteira, que a `ui-tree` usa para o teclado e para o leitor de tela. Uma linha recolhida vem sem filhos. */
+    function hierarchy() {
+      const top = [];
+      let parent = null;
+      for (const row of rows) {
+        const item = { value: row.key, label: row.name ?? row.commit?.summary ?? row.path ?? row.text ?? "" };
+        if (row.open !== undefined) { item.children = []; top.push(item); parent = item; }
+        else (row.child ? parent.children : top).push(item);
+      }
+      return top;
     }
     list.addEventListener("scroll", draw, { passive: true });
     new ResizeObserver(draw).observe(list);
-    const hit = (event) => rows.find((row) => row.key === event.target.closest("[data-key]")?.dataset.key);
-    list.addEventListener("click", (event) => {
-      const row = hit(event);
-      if (!row) return;
-      list.focus();
-      selected = row.key;
-      activate(row);
-      draw();
+    tree.addEventListener("valuechange", (event) => { selected = event.detail.value; });
+    tree.addEventListener("highlight", (event) => reveal(event.detail.index));
+    tree.addEventListener("expandedchange", (event) => {
+      // Quem abre e fecha é a lista: um commit ainda precisa ler o detalhe dele.
+      const open = new Set(event.detail.value);
+      for (const row of rows.filter((row) => row.open !== undefined && row.open !== open.has(row.key))) void toggle(row);
     });
+    tree.addEventListener("action", (event) => { const row = rowOf(event.detail.value); if (row && row.open === undefined) activate(row); });
+    list.addEventListener("focusin", () => { lastPane = pane; });
+    const itemOf = (event) => event.target.closest("ui-tree-item");
+    const rowAt = (event) => rowOf(itemOf(event)?.getAttribute("value"));
     list.addEventListener("contextmenu", (event) => {
       event.preventDefault();
-      const row = hit(event), box = $("g").getBoundingClientRect();
+      const row = rowAt(event);
       if (!row) return;
-      list.focus();
-      select(row.key);
-      rowMenu(row, event.clientX - box.left, event.clientY - box.top);
+      selected = tree.value = row.key;
+      lastPane = pane;
+      // Pelo teclado não há ponto: o menu abre na linha.
+      const box = itemOf(event).getBoundingClientRect();
+      rowMenu(row, event.clientX || box.left + 24, event.clientY || box.bottom);
     });
+    // O que a árvore do kit não tem: a página e o menu pelo teclado.
     list.addEventListener("keydown", (event) => {
-      const at = rows.findIndex((row) => row.key === selected), row = rows[at];
-      const go = (i) => { const next = rows[Math.max(0, Math.min(rows.length - 1, i))]; if (next) select(next.key, true); };
-      const page = Math.max(1, Math.floor(list.clientHeight / ROW) - 1);
-      const keyMenu = () => rowMenu(row, 24, list.getBoundingClientRect().top - $("g").getBoundingClientRect().top + at * ROW - list.scrollTop + ROW);
-      const keys = {
-        ArrowDown: () => go(at + 1), ArrowUp: () => go(at < 0 ? 0 : at - 1), Home: () => go(0), End: () => go(rows.length - 1),
-        PageDown: () => go(at + page), PageUp: () => go(at - page),
-        ArrowRight: () => row?.open === false ? toggle(row) : go(at + 1),
-        ArrowLeft: () => row?.open ? toggle(row) : row?.commit ? select(row.commit.id, true) : isSpace(view) && row?.project && select(row.project, true),
-        Enter: () => row && activate(row), " ": () => row && activate(row), ContextMenu: keyMenu,
-      };
-      const run = event.key === "F10" && event.shiftKey ? keyMenu : !event.ctrlKey && !event.metaKey && !event.altKey ? keys[event.key] : null;
+      const row = rowAt(event);
+      if (!row || event.ctrlKey || event.metaKey || event.altKey) return;
+      const at = rows.indexOf(row), page = Math.max(1, Math.floor(list.clientHeight / ROW) - 1);
+      const go = (to) => focus(rows[Math.max(0, Math.min(rows.length - 1, to))].key);
+      const keyMenu = () => { const box = itemOf(event).getBoundingClientRect(); rowMenu(row, box.left + 24, box.bottom); };
+      const run = { PageDown: () => go(at + page), PageUp: () => go(at - page), ContextMenu: keyMenu, ...(event.shiftKey && { F10: keyMenu }) }[event.key];
       if (!run) return;
       event.preventDefault();
+      event.stopPropagation();
       run();
-    });
-    return {
-      list, select, draw,
-      show(next) { rows = next; draw(); },
-      reset() { selected = null; list.scrollTop = 0; },
-      /** As trilhas são desenhadas na altura da linha: refaz todas. */
+    }, true);
+    const pane = {
+      tree, focus,
+      height: () => rows.length * ROW,
+      show(next) {
+        rows = next;
+        if (!rowOf(selected)) selected = null;
+        // As linhas antes dos itens: sem nenhuma, a árvore desenharia a lista inteira por conta própria.
+        draw();
+        tree.items = hierarchy();
+        tree.expanded = rows.filter((row) => row.open).map((row) => row.key);
+        tree.value = selected;
+      },
+      /** Vazia: o que ela mostrava não serve para o próximo projeto. */
+      reset() { pane.show([]); list.scrollTop = 0; },
+      /** A letra do app mudou de tamanho: a lista fica na mesma linha. */
       redraw(change) {
         const top = list.scrollTop / ROW;
         change();
-        for (const el of drawn.values()) el.remove();
-        drawn.clear();
-        space.style.height = rows.length * ROW + "px";
+        tree.style.height = rows.length * ROW + "px";
         list.scrollTop = top * ROW;
+        draw();
       },
     };
+    return pane;
   }
-  const changesPane = makePane($("changesList")), graphPane = makePane($("graphList"));
   /** A caixa em uso, para devolver o foco. */
-  let lastPane = changesPane;
-  for (const pane of [changesPane, graphPane]) pane.list.addEventListener("focus", () => { lastPane = pane; });
+  let lastPane;
+  const changesPane = makePane($("changesList")), graphPane = makePane($("graphList"));
 
   // ---------------- Desenho das trilhas ----------------
   const x = (column) => 11 + column * LANE;
@@ -512,7 +509,9 @@
   }
   function lanes(columns, lines, dot) {
     const width = x(Math.min(MAX_LANES, Math.max(1, columns)) - 1) + 8;
-    const el = svg("svg", { class: "g-lanes", width, height: ROW, "aria-hidden": "true" });
+    const el = svg("svg", { class: "lanes", "aria-hidden": "true" });
+    // No estilo, e não em atributo: o kit dá um tamanho a todo ícone de uma linha.
+    el.style.cssText = `width: ${width}px; height: ${ROW}px`;
     for (const line of lines) el.append(svg("path", { d: trace(line), stroke: `var(--c${line[3]})` }));
     if (dot) {
       const color = `var(--c${dot.color})`, at = { cx: x(dot.column), cy: MID };
@@ -529,7 +528,7 @@
   function pill(ref, commit) {
     const color = ref.kind === "branch" && ref.name === graph.branch ? 0 : ref.kind === "remote" && ref.name === graph.upstream ? 1
       : ref.kind === "remote" && ref.name === graph.base ? 2 : null;
-    const el = span("g-pill" + (color === null ? "" : " colored"), "");
+    const el = span("pill" + (color === null ? "" : " colored"), "");
     if (color !== null) el.style.setProperty("--pill", `var(--c${color})`);
     if (ref.kind !== "branch") el.innerHTML = ref.kind === "tag" ? TAG : CLOUD;
     el.append(span("", ref.name));
@@ -541,55 +540,40 @@
     const weight = (ref) => (ref.kind === "branch" ? (ref.name === graph.branch ? 0 : 2) : ref.kind === "remote" ? (ref.name === graph.base ? 1 : 3) : 4);
     const sorted = [...refs].sort((a, b) => weight(a) - weight(b));
     const out = sorted.slice(0, 1).map((ref) => pill(ref, commit));
-    if (sorted.length > 1) out.push(Object.assign(span("g-pill", "+" + (sorted.length - 1)), { title: sorted.map((r) => r.name).join("\n") }));
+    if (sorted.length > 1) out.push(Object.assign(span("pill", "+" + (sorted.length - 1)), { title: sorted.map((r) => r.name).join("\n") }));
     return out;
   }
 
-  function element(row, selected) {
-    const el = document.createElement("div");
-    el.className = "g-row";
-    el.dataset.key = row.key;
-    el.setAttribute("role", "treeitem");
-    el.setAttribute("aria-level", row.type === "info" || row.type === "file" || (row.project && row.type !== "repo" && isSpace(view)) ? "2" : "1");
-    el.setAttribute("aria-selected", String(selected));
-    if (row.open !== undefined) el.setAttribute("aria-expanded", String(row.open));
+  function fill(el, row) {
+    const label = el.firstElementChild, parts = [];
+    el.className = [row.type === "repo" && "repo", row.commit && "drawn", row.type === "commit" && row.commit.kind === "head" && "current"].filter(Boolean).join(" ");
     if (row.type === "repo") {
-      el.classList.add("g-repo");
-      el.style.paddingLeft = "4px";
-      const arrow = span("g-arrow", ""); arrow.innerHTML = ARROW;
-      el.append(arrow, span("g-name", row.name), span("g-dim", row.branch), ...distance(row), ...(row.count ? [span("g-count", String(row.count))] : []));
+      parts.push(document.createElement("ui-tree-item-indicator"), span("name", row.name), span("dim", row.branch), ...distance(row), ...(row.count ? [span("count", String(row.count))] : []));
       el.title = `${infoOf(row.project)?.path ?? row.name}\n${row.branch}`;
+      el.setAttribute("aria-label", `${row.name}, ${row.branch}`);
     } else if (row.type === "commit") {
       const { commit } = row;
-      if (commit.kind === "head") el.classList.add("head");
-      el.append(lanes(Math.max(commit.column + 1, commit.below.length, ...commit.lines.map(([from]) => from + 1)), commit.lines, commit));
-      el.append(span("g-name", commit.summary), span("g-dim", commit.author), ...pills(commit));
+      parts.push(lanes(Math.max(commit.column + 1, commit.below.length, ...commit.lines.map(([from]) => from + 1)), commit.lines, commit));
+      parts.push(span("name", commit.summary), span("dim", commit.author), ...pills(commit));
       const refs = (commit.refs ?? []).map((r) => r.name).join(", ");
       const when = new Date(commit.time).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
       el.setAttribute("aria-label", [commit.summary, commit.author, refs].filter(Boolean).join(", "));
       el.title = `${commit.summary}\n${commit.author} • ${when} • ${commit.id.slice(0, 7)}${refs ? "\n" + refs : ""}`;
     } else if (row.type === "change" || row.type === "file") {
-      if (row.type === "file") el.append(below(row.commit)); else el.style.paddingLeft = "24px";
-      el.append(span("g-name s-" + row.status, nameOf(row.path)), span("g-dim", parentOf(row.path)), span("g-mark s-" + row.status, MARK[row.status]));
+      if (row.type === "file") parts.push(below(row.commit));
+      parts.push(span("name s-" + row.status, nameOf(row.path)), span("dim", parentOf(row.path)), span("mark s-" + row.status, MARK[row.status]));
       el.setAttribute("aria-label", `${row.path}, ${T[row.status]}`);
       el.title = `${row.path} • ${T[row.status]}`;
     } else {
-      if (row.commit) el.append(below(row.commit)); else el.style.paddingLeft = "24px";
-      el.append(span(row.type === "more" ? "g-name" : "g-dim", row.text));
+      if (row.commit) parts.push(below(row.commit));
+      parts.push(span(row.type === "more" ? "name" : "dim", row.text));
       el.title = row.text;
+      el.setAttribute("aria-label", row.text);
     }
-    return el;
+    label.replaceChildren(...parts);
   }
   /** As trilhas que passam ao lado do detalhe de um commit aberto. */
   const below = (commit) => lanes(commit.below.length, commit.below.map((color, i) => [i, i, "through", color]));
-
-  let toastTimer;
-  function toast(text, bad) {
-    const el = $("toast");
-    el.textContent = text; el.classList.toggle("bad", !!bad); el.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, bad ? 6000 : 2500);
-  }
 
   // ---------------- Ações ----------------
   function togglePart(key) {
@@ -614,11 +598,10 @@
     else if (row.type === "file") { if (row.status === "deleted") toast(T.gone); else openFile(row, "view"); }
     else if (row.type === "more") { limit += PAGE * 2; void again(); }
   }
-  async function goHead() {
+  function goHead() {
     closed.delete("graph");
     build();
-    if (graph?.head) graphPane.select(graph.head, true);
-    graphPane.list.focus();
+    if (graph?.head) graphPane.focus(graph.head);
   }
   async function copy(text) {
     // O iframe isolado não tem `navigator.clipboard`.
@@ -628,75 +611,52 @@
     area.select();
     const done = document.execCommand("copy");
     area.remove();
-    lastPane.list.focus();
+    lastPane?.focus();
     toast(done ? T.copied : T.copyFail, !done);
   }
 
-  let closeMenu = () => {};
-  function menu(items, left, top) {
-    closeMenu();
-    const el = Object.assign(document.createElement("div"), { className: "g-menu" });
-    el.setAttribute("role", "menu");
-    for (const [label, run] of items) {
-      const entry = Object.assign(document.createElement("button"), { type: "button", textContent: label, onclick: () => { closeMenu(); run(); } });
-      entry.setAttribute("role", "menuitem");
-      el.append(entry);
-    }
-    const host = $("g");
-    host.append(el);
-    el.style.left = Math.max(4, Math.min(left, host.clientWidth - el.offsetWidth - 4)) + "px";
-    el.style.top = Math.max(4, Math.min(top, host.clientHeight - el.offsetHeight - 4)) + "px";
-    const entries = [...el.children];
-    entries[0].focus();
-    el.onkeydown = (event) => {
-      event.stopPropagation();
-      const at = entries.indexOf(document.activeElement);
-      if (event.key === "ArrowDown") entries[(at + 1) % entries.length].focus();
-      else if (event.key === "ArrowUp") entries[(at - 1 + entries.length) % entries.length].focus();
-      else if (event.key === "Escape" || event.key === "Tab") { closeMenu(); lastPane.list.focus(); }
-      else return;
-      event.preventDefault();
-    };
-    const outside = (event) => { if (!el.contains(event.target)) closeMenu(); };
-    const blur = () => closeMenu();
-    closeMenu = () => {
-      el.remove();
-      document.removeEventListener("pointerdown", outside, true);
-      window.removeEventListener("blur", blur);
-      closeMenu = () => {};
-    };
-    document.addEventListener("pointerdown", outside, true);
-    window.addEventListener("blur", blur);
+  /** O menu de uma linha, num ponto da tela. */
+  const menu = $("menu");
+  async function openMenu(entries, x, y) {
+    menu.items = entries.map(([label], i) => ({ value: String(i), label }));
+    let run = () => { lastPane?.focus(); };
+    const chosen = (event) => { run = entries[Number(event.detail.value)][1]; };
+    menu.addEventListener("action", chosen);
+    await menu.api.open({ anchor: { x, y }, focus: "first" });
+    menu.removeEventListener("action", chosen);
+    run();
   }
   function rowMenu(row, left, top) {
-    if (row?.type === "repo") menu([[T.showGraph, () => showGraph(row.project)]], left, top);
+    if (row?.type === "repo") void openMenu([[T.showGraph, () => showGraph(row.project)]], left, top);
     if (row?.type === "commit" || row?.type === "info") {
       const { id, summary } = row.commit;
-      menu([[T.copyHash, () => copy(id)], [T.copyMessage, () => copy(opened.get(id)?.message ?? summary)], [T.cite, () => cite(fmt(T.citeCommit, id.slice(0, 10), summary))]], left, top);
+      void openMenu([[T.copyHash, () => copy(id)], [T.copyMessage, () => copy(opened.get(id)?.message ?? summary)], [T.cite, () => cite(fmt(T.citeCommit, id.slice(0, 10), summary))]], left, top);
     } else if (row?.type === "change" || row?.type === "file") {
       const items = row.type === "change" ? [[T.diff, () => openFile(row, "diff")]] : [];
       if (row.status !== "deleted") items.push([T.open, () => openFile(row, "view")], [T.external, () => openFile(row, "external")]);
       items.push([T.cite, () => cite(fullPath(row))], [T.copyPath, () => copy(row.path)]);
-      menu(items, left, top);
+      void openMenu(items, left, top);
     }
   }
 
   // ---------------- Eventos ----------------
-  $("project").onchange = (event) => void choose(event.target.value);
-  $("changesTitle").onclick = () => togglePart("changes");
-  $("graphTitle").onclick = () => togglePart("graph");
-  $("repo").onchange = (event) => showGraph(event.target.value);
-  $("refresh").onclick = async () => {
+  const action = (id, run) => $(id).parentElement.addEventListener("action", run);
+  // Quem muda a escolha é o plugin, e depois do evento: durante ele, o seletor volta ao valor de antes.
+  const picked = (id, run) => $(id).addEventListener("valuechange", (event) => { event.preventDefault(); setTimeout(run, 0, event.detail.value); });
+  picked("project", choose);
+  picked("repo", showGraph);
+  action("changesTitle", () => togglePart("changes"));
+  action("graphTitle", () => togglePart("graph"));
+  action("refresh", async () => {
     try { await readState(); await follow(); } catch (error) { return toast(error.message, true); }
     await again();
-  };
-  $("goHead").onclick = () => void goHead();
-  $("all").onclick = () => {
-    all = !all; limit = PAGE;
-    $("all").setAttribute("aria-pressed", String(all));
+  });
+  action("goHead", goHead);
+  $("all").parentElement.addEventListener("pressedchange", (event) => {
+    all = event.detail.value; limit = PAGE;
     save();
     void again();
-  };
+  });
 
   // ---------------- De qual projeto ----------------
   const sorted = (list) => list.sort((a, b) => a.name.localeCompare(b.name));
@@ -707,7 +667,7 @@
   /** A escolha em comum com os outros painéis de arquivos, guardada pelo app; `undefined` se ninguém escolheu ainda. */
   let shared;
   const announce = () => { shared = fixed; post({ method: "ui/notifications/agent-vision/folder", params: { folder: fixed } }); };
-  const NEW = "+";
+  const NEW = "+", FOLLOW = "app";
   const known = (id) => !!id && (!projects.length || projects.some((p) => p.id === id));
   const spaceOf = (id) => spaces.find((w) => "ws:" + w.id === id);
   /** Os projetos do espaço, na ordem dos nomes. */
@@ -720,26 +680,19 @@
     return [screenProject, scopeProject].find(known) ?? null;
   }
   const wanted = () => (exists(fixed) ? fixed : current());
-  const option = (value, textContent, selected) => Object.assign(document.createElement("option"), { value, textContent, selected });
-
-  /** As opções da lista. Num motor sem `base-select` elas precisam ser filhas diretas. */
-  function fillList(select, ...options) {
-    if (!CSS.supports("appearance", "base-select")) return select.replaceChildren(...options);
-    const list = select.querySelector(".g-options") ?? Object.assign(document.createElement("div"), { className: "g-options" });
-    list.replaceChildren(...options);
-    if (!list.parentNode) select.replaceChildren(list);
-  }
-
   function fillProjects() {
     const following = current();
     const now = (isSpace(following) ? spaceOf(following) : infoOf(following))?.name;
     const label = isSpace(following) ? T.currentSpace : T.current;
-    const groups = Object.assign(document.createElement("optgroup"), { label: T.spaces });
-    groups.append(...spaces.map((w) => option("ws:" + w.id, w.name, "ws:" + w.id === fixed)));
-    const folders = Object.assign(document.createElement("optgroup"), { label: T.folders });
-    folders.append(...projects.map((p) => option(p.id, p.name, p.id === fixed)));
-    fillList($("project"), option("", now ? `${label}: ${now}` : label, !exists(fixed)), ...(spaces.length ? [groups] : []), ...(projects.length ? [folders] : []), option(NEW, T.other, false));
-    $("project").title = (isSpace(view) ? roots.map((id) => infoOf(id)?.path ?? "").join("\n") : infoOf(view)?.path) ?? "";
+    const group = (label, items) => (items.length ? [{ type: "group", label, items }] : []);
+    const select = $("project");
+    select.items = [
+      { value: FOLLOW, label: now ? `${label}: ${now}` : label },
+      ...group(T.spaces, spaces.map((w) => ({ value: "ws:" + w.id, label: w.name }))), ...group(T.folders, projects.map((p) => ({ value: p.id, label: p.name }))),
+      { type: "separator" }, { value: NEW, label: T.other },
+    ];
+    select.value = exists(fixed) ? fixed : FOLLOW;
+    $("projectButton").title = (isSpace(view) ? roots.map((id) => infoOf(id)?.path ?? "").join("\n") : infoOf(view)?.path) ?? "";
   }
 
   /** Vai para a pasta fixada ou para o projeto atual. Entre duas telas o app fica um instante sem projeto: só depois disso pede a escolha. */
@@ -763,7 +716,7 @@
         value = projectId;
       } catch (error) { return toast(error.message, true); }
     }
-    fixed = value || null;
+    fixed = !value || value === FOLLOW ? null : value;
     announce();
     save();
     await follow();
@@ -780,13 +733,15 @@
     $("pick").hidden = !show;
     for (const id of ["all", "goHead", "refresh"]) $(id).hidden = show;
     if (!show) return;
-    $("panes").hidden = true;
+    for (const id of ["panes", "note", "branch"]) $(id).hidden = true;
     const text = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     const button = (label, path, value) => {
       const el = Object.assign(document.createElement("button"), { type: "button", title: path });
       el.append(text("b", label), text("span", path));
-      el.onclick = () => void choose(value);
-      return el;
+      const box = document.createElement("ui-button");
+      box.append(el);
+      box.addEventListener("action", () => void choose(value));
+      return box;
     };
     $("pick").replaceChildren(text("h2", T.pick), text("p", projects.length ? T.pickText : T.noProject),
       ...(spaces.length ? [text("h2", T.spaces)] : []),
@@ -798,8 +753,8 @@
   function context(ctx, first) {
     if (typeof ctx.locale === "string") { locale = ctx.locale; T = locale.startsWith("pt") ? PT : EN; }
     for (const id of ["all", "goHead", "refresh"]) { $(id).title = T[id]; $(id).setAttribute("aria-label", T[id]); }
-    $("project").setAttribute("aria-label", T.project); $("repo").setAttribute("aria-label", T.repo);
-    changesPane.list.setAttribute("aria-label", T.changes); graphPane.list.setAttribute("aria-label", T.graph);
+    $("projectButton").setAttribute("aria-label", T.project); $("repoButton").setAttribute("aria-label", T.repo);
+    changesPane.tree.setAttribute("aria-label", T.changes); graphPane.tree.setAttribute("aria-label", T.graph);
     $("split").setAttribute("aria-label", T.split); $("split").title = T.split;
     screenProject = ctx["agent-vision/screen-project"] ?? null;
     scopeProject = ctx.projectId ?? null;
@@ -817,11 +772,18 @@
     else void follow();
     build();
   }
+  let started = false;
   window.addEventListener("message", (event) => {
     if (event.source !== parent || event.data?.jsonrpc !== "2.0") return;
     const { id, method, params, result, error } = event.data;
-    if (method === "ui/notifications/host-context-changed") return context(params ?? {}, false);
-    if (method === "ui/resource-teardown") return post({ id, result: {} });
+    if (method === "ui/notifications/host-context-changed") {
+      // O kit só entrega os campos do padrão; os do painel vêm aqui. O app manda todos logo depois de a tela se apresentar.
+      const first = !started;
+      started = true;
+      context(params ?? {}, first);
+      if (first) void start();
+      return;
+    }
     const pending = !method && waiting.get(id);
     if (!pending) return;
     waiting.delete(id);
@@ -841,21 +803,18 @@
     }, Math.max(refreshSecs * 1000, took * 10));
   }
 
-  (async () => {
-    const { hostContext } = await request("ui/initialize", { protocolVersion: "2025-11-21", appInfo: { name: "git", version: "0.1.0" }, appCapabilities: {} });
-    context(hostContext ?? {}, true);
-    post({ method: "ui/notifications/initialized" });
+  async function start() {
     build();
     try {
       const state = await readState();
       split = state.view.split; graphs = state.view.graphs;
       all = state.view.all; closed = new Set(state.view.closed); refreshSecs = state.refresh;
-      $("all").setAttribute("aria-pressed", String(all));
+      $("all").parentElement.pressed = all;
       fixed = shared === undefined ? state.view.fixed : shared; ready = true;
       await follow();
       tick();
     } catch (error) { toast(error.message, true); }
-  })();
+  }
 })();
 </script>
 </body>

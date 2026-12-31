@@ -1,133 +1,112 @@
+// O Git como o app o roda: o programa do pacote, com o teste no lugar do daemon. As trilhas do grafo têm os testes delas em `src/layout.rs`.
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Script } from "node:vm";
-import type { Context } from "../../../../packages/git-plugin/plugin/av-plugin-sdk.ts";
-import { layout, type Commit } from "../../../../packages/git-plugin/plugin/layout.ts";
-import { catalog, GitView, refreshSecs } from "../../../../packages/git-plugin/plugin/tools.ts";
+import { folder, start as run, temp, type Answer } from "../../search/tests/programa.ts";
 
+const FOLDER = folder("git");
 const PROJECT = "0198f0a4-7b7e-7d0e-9d5b-0123456789ab";
-const temp = () => mkdtempSync(join(tmpdir(), "git-"));
-const commit = (id: string, ...parents: string[]): Commit => ({ id, parents, summary: id, author: "Ana", time: "2026-01-01T00:00:00Z" });
-const tips = { head: null, branch: null, upstream: null, base: null };
+const start = (answer?: Answer, config = {}, dir?: string) => run("git", answer, config, dir);
+const ok = (body: unknown) => ({ status: 200, body });
+const commit = (id: string, ...parents: string[]) => ({ id, parents, summary: id, author: "Ana", time: "2026-01-01T00:00:00Z" });
 
-function daemon(answer: (path: string, options: any) => { status: number; body: unknown }) {
-  const calls: string[] = [];
-  const api = async (_: string, path: string, options = {}) => { calls.push(`${path} ${JSON.stringify(options)}`); return answer(path, options); };
-  return { ctx: { config: {}, api, get(this: any, path: string) { return this.api("GET", path); } } as unknown as Context, calls };
-}
-async function invoke(view: GitView, ctx: Context, name: string, args = {}) {
-  const result = await view.invoke(ctx, name, args);
-  const text = result.content[0]!.text as string;
-  return result.isError ? { error: text } : JSON.parse(text);
-}
-
-test("nenhuma ferramenta entra no contexto dos agents", () => {
-  for (const tool of catalog()) assert.deepEqual((tool._meta as any).ui.visibility, ["app"], tool.name);
+test("nenhuma ferramenta entra no contexto dos agents, e a tela é a do pacote", async () => {
+  const { request, stop } = await start();
+  const { tools } = (await request("tools/list", {})).result;
+  assert.deepEqual(tools.map((tool: any) => tool.name), ["state", "save_view", "status", "graph", "commit"]);
+  for (const tool of tools) assert.deepEqual(tool._meta.ui.visibility, ["app"], tool.name);
+  const [block] = (await request("ui/render", { id: "graph" })).result.blocks;
+  const [page] = (await request("resources/read", { uri: block.uri })).result.contents;
+  assert.ok(existsSync(new URL(page.file, FOLDER)));
+  assert.ok((await request("ui/render", { id: "outra" })).error);
+  await stop();
 });
 
-test("um histórico reto usa uma trilha só, que acaba no primeiro commit", () => {
-  const rows = layout([commit("c", "b"), commit("b", "a"), commit("a")], { ...tips, head: "c" });
-  assert.deepEqual(rows.map((row) => [row.column, row.color, row.kind]), [[0, 0, "head"], [0, 0, "commit"], [0, 0, "commit"]]);
-  assert.deepEqual(rows[0]!.lines, [[0, 0, "bottom", 0]]);
-  assert.deepEqual(rows[2]!.lines, [[0, 0, "top", 0]]);
-  assert.deepEqual(rows[2]!.below, []);
-});
-
-test("o merge abre uma trilha para o segundo pai, e as duas se juntam na origem", () => {
-  const rows = layout([commit("m", "b", "x"), commit("x", "a"), commit("b", "a"), commit("a")], { ...tips, head: "m" });
-  assert.equal(rows[0]!.kind, "head");
-  assert.deepEqual(rows[0]!.lines, [[0, 0, "bottom", 0], [0, 1, "bottom", 3]]);
-  assert.deepEqual([rows[1]!.column, rows[1]!.color], [1, 3]);
-  assert.deepEqual(rows[2]!.lines, [[0, 0, "top", 0], [1, 1, "through", 3], [0, 0, "bottom", 0]]);
-  assert.deepEqual(rows[3]!.lines, [[0, 0, "top", 0], [1, 0, "top", 3]]);
-});
-
-test("uma trilha que acaba puxa as da direita, e a linha de baixo começa onde a de cima terminou", () => {
-  const rows = layout([commit("p"), commit("m", "b", "x"), commit("s", "b"), commit("x"), commit("b")], tips);
-  for (let i = 1; i < rows.length; i++) {
-    const starts = rows[i]!.lines.filter(([, , part]) => part !== "bottom").map(([from, , , color]) => [from, color]);
-    assert.deepEqual(starts, rows[i - 1]!.below.map((color, column) => [column, color]), `linha ${i}`);
-  }
-});
-
-test("a branch atual, a remota dela e a principal têm cor própria", () => {
-  const withRef = (c: Commit, name: string, kind: "branch" | "remote"): Commit => ({ ...c, refs: [{ name, kind }] });
-  const rows = layout([
-    withRef(commit("c", "b"), "tela", "branch"), withRef(commit("d", "a"), "origin/develop", "remote"),
-    withRef(commit("b", "a"), "origin/tela", "remote"), commit("a"),
-  ], { head: "c", branch: "tela", upstream: "origin/tela", base: "origin/develop" });
-  assert.deepEqual(rows.map((row) => row.color), [0, 2, 1, 1]);
-});
-
-test("sem mudança nas branches, o grafo não é relido", async () => {
-  const { ctx, calls } = daemon(() => ({ status: 200, body: { tips: "t1", commits: null } }));
-  assert.deepEqual(await invoke(new GitView(temp()), ctx, "graph", { project: PROJECT, all: false, limit: 100, known: "t1" }), { git: true, same: true });
-  assert.deepEqual(calls, [`/api/projects/${PROJECT}/history {"query":{"all":false,"limit":100,"known":"t1"}}`]);
-});
-
-test("o grafo para no limite de commits", async () => {
-  const { ctx } = daemon(() => ({ status: 200, body: { tips: "t", head: "a", branch: "main", upstream: "origin/main", base: null, more: true, commits: [commit("a")] } }));
-  const graph = (limit: number) => invoke(new GitView(temp()), ctx, "graph", { project: PROJECT, all: true, limit });
-  const got = await graph(100);
-  assert.deepEqual([got.more, got.commits[0].kind], [true, "head"]);
-  assert.equal((await graph(9999)).more, false);
+test("o grafo leva as trilhas de cada commit, e sem mudança nas branches não é relido", async () => {
+  const history = { tips: "t2", head: "m", branch: "main", upstream: null, base: null, more: true, commits: [commit("m", "b", "x"), commit("x", "b"), { ...commit("b"), refs: [{ name: "v1", kind: "tag" }] }] };
+  const { invoke, calls } = await start((_, query) => ok(query.known === "t2" ? { ...history, commits: null } : history));
+  const args = { project: PROJECT, all: true, limit: 100 };
+  const got = await invoke("graph", args);
+  assert.deepEqual([got.tips, got.more, got.head, got.branch], ["t2", true, "m", "main"]);
+  assert.deepEqual(got.commits[0], { id: "m", summary: "m", author: "Ana", time: "2026-01-01T00:00:00Z", column: 0, color: 0, kind: "head", lines: [[0, 0, "bottom", 0], [0, 1, "bottom", 3]], below: [0, 3] });
+  assert.deepEqual(got.commits[2].refs, [{ name: "v1", kind: "tag" }]);
+  assert.deepEqual(await invoke("graph", { ...args, all: false, known: "t2" }), { git: true, same: true });
+  assert.deepEqual(calls.map(({ path, query }) => [path, query]), [
+    [`/api/projects/${PROJECT}/history`, { all: true, limit: 100 }], [`/api/projects/${PROJECT}/history`, { all: false, limit: 100, known: "t2" }],
+  ]);
+  // No limite de commits não há mais o que carregar.
+  assert.equal((await invoke("graph", { ...args, limit: 9999 })).more, false);
+  assert.equal(calls.at(-1)!.query.limit, 2000);
 });
 
 test("fora do git avisa, e um id que não é hash nem sai do plugin", async () => {
-  const { ctx, calls } = daemon(() => ({ status: 200, body: null }));
-  const view = new GitView(temp());
-  assert.deepEqual(await invoke(view, ctx, "graph", { project: PROJECT, all: false, limit: 10 }), { git: false });
+  const { invoke, calls } = await start(() => ok(null));
+  assert.deepEqual(await invoke("graph", { project: PROJECT, all: false, limit: 10 }), { git: false });
   calls.length = 0;
-  assert.match((await invoke(view, ctx, "commit", { project: PROJECT, id: "../../health" })).error, /inválido/);
-  assert.match((await invoke(view, ctx, "status", { projects: [PROJECT, "../x"] })).error, /inválido/);
+  assert.match((await invoke("commit", { project: PROJECT, id: "../../health" })).error, /inválido/);
+  assert.match((await invoke("graph", { project: "../tokens", all: false, limit: 10 })).error, /inválido/);
+  for (const projects of [[PROJECT, "../x"], [], undefined]) assert.match((await invoke("status", { projects })).error, /inválido/);
+  assert.match((await invoke("apagar")).error, /desconhecida/);
   assert.deepEqual(calls, []);
 });
 
 test("o estado de vários repositórios vem junto, sem passar do limite de pedidos, e um que falha leva o próprio erro", async () => {
   const ids = Array.from({ length: 12 }, (_, i) => PROJECT.slice(0, -2) + String(10 + i));
   let now = 0, most = 0;
-  const api = async (_: string, path: string) => {
+  const { invoke } = await start(async (path) => {
     most = Math.max(most, ++now);
-    await new Promise((done) => setTimeout(done, 1));
+    await new Promise((done) => setTimeout(done, 5));
     now--;
     if (path.includes(ids[1]!)) return { status: 500, body: { error: "quebrou" } };
-    if (path.includes(ids[2]!)) return { status: 200, body: path.endsWith("/git") ? null : { git: false, files: [], truncated: false } };
-    return { status: 200, body: path.endsWith("/git") ? { branch: "main", upstream: "origin/main", ahead: 2, behind: 1 } : { git: true, files: [{ path: "a", status: "added" }], truncated: false } };
-  };
-  const ctx = { config: {}, api, get(this: any, path: string) { return this.api("GET", path); } } as unknown as Context;
-  const { repos } = await invoke(new GitView(temp()), ctx, "status", { projects: ids });
+    if (path.includes(ids[2]!)) return ok(path.endsWith("/git") ? null : { git: false, files: [], truncated: false });
+    return ok(path.endsWith("/git") ? { branch: "main", upstream: "origin/main", ahead: 2, behind: 1 } : { git: true, files: [{ path: "a", status: "added" }], truncated: false });
+  });
+  // Duas chamadas juntas dividem o mesmo limite.
+  const [{ repos }] = await Promise.all([invoke("status", { projects: ids }), invoke("status", { projects: ids })]);
   assert.deepEqual(repos.map((repo: any) => repo.project), ids);
   assert.deepEqual(repos[0], { project: ids[0], git: true, files: [{ path: "a", status: "added" }], truncated: false, branch: "main", upstream: "origin/main", ahead: 2, behind: 1 });
   assert.deepEqual([repos[1].error, repos[2].git], ["quebrou", false]);
   assert.ok(most > 1 && most <= 8, `${most} ao mesmo tempo`);
 });
 
-test("guarda as preferências da tela", async () => {
-  const dir = temp();
-  const { ctx } = daemon(() => ({ status: 403, body: {} }));
-  await invoke(new GitView(dir), ctx, "save_view", { fixed: `ws:${PROJECT}`, all: true, closed: ["changes", "outra", PROJECT], split: 0.3, graphs: { [`ws:${PROJECT}`]: PROJECT, x: "y" } });
-  assert.deepEqual(await invoke(new GitView(dir), ctx, "state"), {
-    projects: [], workspaces: [], refresh: 5,
-    view: { fixed: `ws:${PROJECT}`, all: true, closed: ["changes", PROJECT], split: 0.3, graphs: { [`ws:${PROJECT}`]: PROJECT } },
-  });
-  assert.deepEqual([refreshSecs({ refresh_secs: "0" }), refreshSecs({ refresh_secs: "15" }), refreshSecs({})], [0, 15, 5]);
-});
-
-test("o script da tela compila", () => {
-  const html = readFileSync(new URL("../../../../packages/git-plugin/plugin/ui/git.html", import.meta.url), "utf8");
-  assert.doesNotThrow(() => new Script(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"))));
-});
-
-test("um repositório com milhares de arquivos mudados é cortado e não esconde os outros", async () => {
+test("uma lista enorme é cortada no que cabe e não esconde os outros repositórios", async () => {
   const other = PROJECT.slice(0, -2) + "ff";
   const files = (count: number) => Array.from({ length: count }, (_, i) => ({ path: `src/uma/pasta/qualquer/arquivo-${i}.ts`, status: "modified" }));
-  const { ctx } = daemon((path) => ({ status: 200, body: path.endsWith("/git") ? null : { git: true, truncated: false, files: files(path.includes(other) ? 900 : 30_000) } }));
-  const result = await new GitView(temp()).invoke(ctx, "status", { projects: [PROJECT, other] });
-  assert.ok(Buffer.byteLength(JSON.stringify(result)) < 1024 * 1024);
-  const { repos } = JSON.parse(result.content[0]!.text as string);
+  const { invoke } = await start((path) => ok(path.endsWith("/git") ? null : path.includes("/commits/") ? { message: "m", files: files(30_000), truncated: false }
+    : { git: true, truncated: false, files: files(path.includes(other) ? 900 : 30_000) }));
+  // O tamanho de cada linha é conferido em `programa.ts`.
+  const { repos } = await invoke("status", { projects: [PROJECT, other] });
   assert.deepEqual([repos[0].project, repos[0].truncated, repos[1].truncated, repos[1].files.length], [PROJECT, true, false, 900]);
   assert.ok(repos[0].files.length > 5_000);
+  const detail = await invoke("commit", { project: PROJECT, id: "a".repeat(40) });
+  assert.deepEqual([detail.truncated, detail.files.length > 5_000], [true, true]);
+});
+
+test("as preferências voltam ao reabrir, também as da versão em Node", async () => {
+  const dir = temp(), space = `ws:${PROJECT}`;
+  const denied: Answer = () => ({ status: 403, body: {} });
+  // O que a 0.1 gravava.
+  writeFileSync(join(dir, "view.json"), JSON.stringify({ fixed: space, all: true, closed: ["graph"], split: 0.4, graphs: { [space]: PROJECT } }));
+  const first = await start(denied, { refresh_secs: "0" }, dir);
+  assert.deepEqual(await first.invoke("state"), { projects: [], workspaces: [], refresh: 0, view: { fixed: space, all: true, closed: ["graph"], split: 0.4, graphs: { [space]: PROJECT } } });
+  await first.invoke("save_view", { fixed: null, all: false, closed: ["changes", "outra", PROJECT], split: 7, graphs: { [space]: PROJECT, x: "y" } });
+  assert.match((await first.invoke("save_view", { fixed: "../x" })).error, /inválido/);
+  await first.stop();
+  const state = await (await start(denied, { refresh_secs: "15" }, dir)).invoke("state");
+  assert.deepEqual([state.refresh, state.view], [15, { fixed: null, all: false, closed: ["changes", PROJECT], split: null, graphs: { [space]: PROJECT } }]);
+  assert.equal((await (await start(denied)).invoke("state")).refresh, 5);
+});
+
+test("a tela compila e tem os mesmos textos nas duas línguas", () => {
+  const html = readFileSync(new URL("ui/git.html", FOLDER), "utf8");
+  const script = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
+  new Script(script);
+  const keys = (name: string) => {
+    const block = new RegExp(`const ${name} = (\\{[\\s\\S]*?\\n  \\});`).exec(script)![1]!;
+    return Object.keys(new Script(`(${block})`).runInNewContext()).sort();
+  };
+  assert.deepEqual(keys("PT"), keys("EN"));
+  for (const [, key] of script.matchAll(/\bT\.(\w+)/g)) assert.ok(keys("PT").includes(key!), key);
 });
