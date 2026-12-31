@@ -1,0 +1,14 @@
+schema: agent-vision/package@1
+id: dify-kit
+version: 0.1.0
+name: { pt: "Kit do Dify", en: "Dify kit" }
+summary:
+  pt: "Duas skills e um preset para instalar o Dify, criar fluxos nele e testá-los, com o navegador embutido para ver o resultado"
+  en: "Two skills and a preset to install Dify, create flows in it and test them, with the built-in browser to see the result"
+author: Patrickaalves
+license: MIT
+min_app: 0.42.0
+items:
+  - { type: skill, id: dify-setup, path: dify-setup, name: { pt: "Instalar e configurar o Dify", en: "Install and set up Dify" } }
+  - { type: skill, id: dify-flows, path: dify-flows, name: { pt: "Criar e usar fluxos do Dify", en: "Create and use Dify flows" } }
+  - { type: preset, id: dify-builder, path: dify-builder.yaml, name: { pt: "Construtor Dify", en: "Dify builder" } }

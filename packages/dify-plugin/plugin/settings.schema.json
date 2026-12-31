@@ -1,0 +1,25 @@
+{
+  "fields": [
+    {
+      "key": "url",
+      "label": "Endereço do Dify",
+      "type": "text",
+      "default": "http://localhost",
+      "description": "O mesmo endereço que você abre no navegador. Libere-o também em Acessos e extensões, com o token do Cofre."
+    },
+    {
+      "key": "workspace",
+      "label": "Workspace",
+      "type": "text",
+      "default": "",
+      "description": "O nome ou o id. Vazio, usa o primeiro que o token alcança."
+    },
+    {
+      "key": "watch",
+      "label": "Apps acompanhados",
+      "type": "text",
+      "default": "",
+      "description": "Nomes ou ids, separados por vírgula, até 10. Quando um deles termina ou falha no Dify, o plugin avisa os seus bots. Precisa de um intervalo em Acessos e extensões."
+    }
+  ]
+}
