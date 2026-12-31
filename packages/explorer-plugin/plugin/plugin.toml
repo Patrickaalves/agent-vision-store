@@ -1,6 +1,6 @@
 id = "explorer"
 name = "Explorador de arquivos"
-version = "0.1.0"
+version = "0.1.1"
 description = "Árvore dos arquivos do projeto, com ícones por tipo, cores do git, busca, e criar, renomear e excluir para a lixeira."
 api = 1
 command = ["/usr/bin/node", "../main.ts"]

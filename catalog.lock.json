@@ -32,11 +32,21 @@
       "sha256": "9b6113fe5dede8695a3df2177a0f19193865258aac545d7d83972718a33192ad",
       "size": 1433728,
       "min_app": "0.41.0"
+    },
+    "0.1.1": {
+      "sha256": "6415d19be8e65b8a715b6881ed9b33d5c3191dde953d81e8b01c459a1fe098c5",
+      "size": 1433728,
+      "min_app": "0.41.0"
     }
   },
   "git-plugin": {
     "0.1.0": {
       "sha256": "04320de19e35bf5b120a9da21bac5646e94ab0a3e55ad5f7d768a0350af7d3d4",
+      "size": 112668,
+      "min_app": "0.41.0"
+    },
+    "0.1.1": {
+      "sha256": "19d5dd902cbcdf74d337d23d1ef79b3f5dc657cbbb645f966ec1ed6e0f7093b6",
       "size": 112668,
       "min_app": "0.41.0"
     }
@@ -51,6 +61,11 @@
   "search-plugin": {
     "0.1.0": {
       "sha256": "930b51f6795ca62ebe63f89573ad447b8ed10e8cf40b406149fd2103cf6d2a8b",
+      "size": 102428,
+      "min_app": "0.41.0"
+    },
+    "0.1.1": {
+      "sha256": "566e5363e36a38f46966c8f4040bf2782c542950177fc4d5aa950e441e27f398",
       "size": 102428,
       "min_app": "0.41.0"
     }
