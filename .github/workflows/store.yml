@@ -67,6 +67,17 @@ jobs:
         run: |
           if [[ "$BASE" =~ ^0*$ ]]; then BASE=""; fi
           python scripts/store.py check ${BASE:+--base "$BASE"}
+      # Só o app sabe dizer se um workflow roda. Quando um pacote usar algo de uma versão mais nova dele, suba a daqui.
+      - name: Conferir os workflows com o agent-vision
+        env:
+          AV_VERSION: 0.41.0
+          AV_SHA256: 5d33017528c0bc72316132d89082f506cfed544114804b2837e21242de1f13bc
+        run: |
+          curl -fsSL --retry 3 --max-time 60 -o "$RUNNER_TEMP/av.tar.gz" \
+            "https://github.com/pedroluizmossi/agent-vision/releases/download/v$AV_VERSION/av-v$AV_VERSION-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$AV_SHA256  $RUNNER_TEMP/av.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/av" && tar -xzf "$RUNNER_TEMP/av.tar.gz" -C "$RUNNER_TEMP/av"
+          python scripts/check_workflows.py "$(find "$RUNNER_TEMP/av" -type f -name av)"
       - name: Montar o catálogo
         run: python scripts/store.py build dist
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

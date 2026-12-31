@@ -1,0 +1,59 @@
+version: 3
+name: bug-hunt
+title: Caça a bugs com conferência
+description: Dois agents procuram bugs por caminhos diferentes, sem ver um ao outro, e um terceiro só mantém o que consegue provar no código. Ninguém edita nada.
+inputs:
+  - { id: onde, prompt: "Que parte do projeto olhar: uma pasta, uma tela ou uma funcionalidade", type: text, required: true }
+limits: { max_duration: 60m, max_parallel: 2 }
+steps:
+  - id: caminhos
+    name: Seguir os caminhos
+    level: standard
+    permission: read-only
+    timeout: 20m
+    needs: []
+    prompt: |
+      Procure bugs nesta parte do projeto. Você só lê.
+
+      Siga o que acontece do começo ao fim: de onde vem cada dado, por onde passa e quem usa o resultado. Olhe com calma os erros que ninguém trata, o
+      que roda duas vezes ou fora de ordem, e o que fica pela metade quando algo falha.
+
+      Para cada suspeita, diga `arquivo:linha`, o que a pessoa faria para vê-la e o que daria errado. Estilo e preferência não contam.
+
+      Onde olhar:
+      {{ inputs.onde }}
+  - id: limites
+    name: Testar os limites
+    level: standard
+    permission: read-only
+    timeout: 20m
+    needs: []
+    prompt: |
+      Procure bugs nesta parte do projeto. Você só lê.
+
+      Pense nos valores que ninguém testou: vazio, zero, negativo, enorme, repetido, com acento, de outro fuso, de alguém sem permissão. Compare o que o
+      código faz com o que o nome, o comentário e os testes prometem.
+
+      Para cada suspeita, diga `arquivo:linha`, o valor que a provoca e o que daria errado. Estilo e preferência não contam.
+
+      Onde olhar:
+      {{ inputs.onde }}
+  - id: conferir
+    name: Conferir cada suspeita
+    level: strong
+    permission: read-only
+    timeout: 20m
+    needs: [caminhos, limites]
+    prompt: |
+      Dois agents procuraram bugs neste projeto. Tente derrubar cada suspeita: leia o código em volta, quem chama e os testes. Você só lê.
+
+      Junte as repetidas. Mantenha só a que você consegue explicar passo a passo, e diga em uma linha por que cada uma das outras caiu.
+
+      Responda com os bugs confirmados, do mais grave ao menos grave. Em cada um: `arquivo:linha`, como reproduzir, o que acontece e o conserto mais
+      simples. Se nenhum sobrou, diga isso.
+
+      Primeira busca:
+      {{ steps.caminhos.output }}
+
+      Segunda busca:
+      {{ steps.limites.output }}

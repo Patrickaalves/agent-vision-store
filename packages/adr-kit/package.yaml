@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: adr-kit
+version: 1.0.0
+name: { pt: "Decisões de arquitetura", en: "Architecture decisions" }
+summary:
+  pt: "Uma skill e um preset para registrar por que o projeto é como é, em ADRs curtas"
+  en: "A skill and a preset to record why the project is the way it is, in short ADRs"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - { type: skill, id: write-adr, path: write-adr, name: { pt: "Escrever uma ADR", en: "Write an ADR" } }
+  - { type: preset, id: adr-writer, path: adr-writer.yaml, name: { pt: "Autor de ADR", en: "ADR writer" } }

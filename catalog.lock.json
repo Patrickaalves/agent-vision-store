@@ -1,4 +1,18 @@
 {
+  "accessibility-kit": {
+    "1.0.0": {
+      "sha256": "c4574f87f0e8df987cf8e91444f22fcfc0a483db9d03e7629b2f5a61dfe515ce",
+      "size": 10263,
+      "min_app": "0.42.0"
+    }
+  },
+  "adr-kit": {
+    "1.0.0": {
+      "sha256": "3640d39ae1c91174aa3024e316cde5274451091e74d1285f7aceb4d713944ba7",
+      "size": 10263,
+      "min_app": "0.42.0"
+    }
+  },
   "ai-memory-plugin": {
     "3.0.0": {
       "sha256": "4d86dae14acf50d931289e0c16c439e86e032020da11cee902fff82fb335397c",
@@ -18,6 +32,34 @@
       "sha256": "04db05635a51f3d1dbb9930c494b9ccf7b848853f1929931647dcf90863b9634",
       "size": 327728,
       "min_app": "0.41.0"
+    }
+  },
+  "bug-hunt-workflow": {
+    "1.0.0": {
+      "sha256": "9ec6a5ea89889d9e09c7e93064ab9f2eb308c97b1953d76822381c6a39cf5cc7",
+      "size": 10263,
+      "min_app": "0.42.0"
+    }
+  },
+  "context7-mcp": {
+    "1.0.0": {
+      "sha256": "a0599943b8b05c0e8a95acbff9bbe0a496222615c303e337a57df4448c1eff4b",
+      "size": 10263,
+      "min_app": "0.42.0"
+    }
+  },
+  "conventional-commits-skill": {
+    "1.0.0": {
+      "sha256": "eb14b493bec913defe2beb5f656bef302527ec767bb595240ad37b57175dd170",
+      "size": 10263,
+      "min_app": "0.42.0"
+    }
+  },
+  "deepwiki-mcp": {
+    "1.0.0": {
+      "sha256": "db517a600f0ad9d07fdae7802fb3883eea1be84125274b1302e9c825546ade14",
+      "size": 10263,
+      "min_app": "0.42.0"
     }
   },
   "desert-theme": {
@@ -63,6 +105,13 @@
       "sha256": "27f4660e0a0ea1c6f6222d2f19257068a160867fb69731352d96ef4ec42f8d22",
       "size": 10263,
       "min_app": "0.41.0"
+    }
+  },
+  "release-notes-workflow": {
+    "1.0.0": {
+      "sha256": "5be75199c887d8876c8cacda52ed628aa20051be08d1e0b1b7d2c62d5713514d",
+      "size": 10263,
+      "min_app": "0.42.0"
     }
   },
   "search-plugin": {

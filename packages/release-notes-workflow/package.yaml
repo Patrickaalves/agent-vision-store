@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: release-notes-workflow
+version: 1.0.0
+name: { pt: "Notas da versão", en: "Release notes" }
+summary:
+  pt: "Lê o que mudou desde a última versão, escreve as notas para quem usa e espera o seu sim para gravar"
+  en: "Reads what changed since the last version, writes notes for users and waits for your yes to save them"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - { type: workflow, id: release-notes, path: release-notes.yaml }

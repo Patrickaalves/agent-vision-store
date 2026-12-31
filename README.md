@@ -17,6 +17,10 @@ Um plugin executa código, então a loja mostra o que ele pede antes de baixar, 
 
 ![O que o My TODO pede: Node.js, sem rede e nenhuma permissão na API](docs/imagens/loja-plugin-pede.webp)
 
+Uma skill, um preset ou um workflow é um texto que os agents vão seguir, então você lê tudo antes de instalar:
+
+![A leitura antes de instalar o pacote de acessibilidade, com o texto da skill e o do preset](docs/imagens/loja-ler-antes.webp)
+
 ## O que já tem
 
 ![Os temas Pinheiros, Deserto e Neve no agent-vision, no modo claro em cima e no escuro embaixo](docs/imagens/temas.webp)
@@ -33,11 +37,18 @@ Um plugin executa código, então a loja mostra o que ele pede antes de baixar, 
 | [Explorador de arquivos](packages/explorer-plugin) | plugin com a árvore dos arquivos dos projetos |
 | [Git](packages/git-plugin) | plugin com as mudanças do projeto e o grafo dos commits |
 | [Pesquisar](packages/search-plugin) | plugin que pesquisa e substitui texto nos projetos |
+| [Context7](packages/context7-mcp) | servidor MCP com a documentação atual das bibliotecas; funciona sem chave |
+| [DeepWiki](packages/deepwiki-mcp) | servidor MCP que responde sobre repositórios públicos do GitHub |
+| [Conventional Commits](packages/conventional-commits-skill) | skill para escrever mensagens de commit no padrão |
+| [Decisões de arquitetura](packages/adr-kit) | uma skill e um preset para registrar por que o projeto é como é |
+| [Revisão de acessibilidade](packages/accessibility-kit) | uma skill e um revisor que só lê |
+| [Caça a bugs com conferência](packages/bug-hunt-workflow) | workflow em que dois agents procuram bugs e um terceiro confere |
+| [Notas da versão](packages/release-notes-workflow) | workflow que escreve as notas e espera o seu sim para gravar |
 
 ![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
 
 O Mundo é uma tela do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
-está fazendo. Skills e servidores MCP ficam para as fases seguintes.
+está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem a partir do agent-vision 0.42.0.
 
 ## Como funciona
 

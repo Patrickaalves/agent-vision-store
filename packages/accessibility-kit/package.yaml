@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: accessibility-kit
+version: 1.0.0
+name: { pt: "Revisão de acessibilidade", en: "Accessibility review" }
+summary:
+  pt: "Um revisor que só lê e uma lista do que conferir em telas, teclado e leitor de tela"
+  en: "A read-only reviewer and a checklist for screens, keyboard and screen readers"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - { type: skill, id: accessibility-review, path: accessibility-review, name: { pt: "Conferir acessibilidade", en: "Check accessibility" } }
+  - { type: preset, id: accessibility-reviewer, path: accessibility-reviewer.yaml, name: { pt: "Revisor de acessibilidade", en: "Accessibility reviewer" } }

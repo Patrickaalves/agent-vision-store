@@ -1,0 +1,17 @@
+{
+  "transport": {
+    "kind": "http",
+    "url": "https://mcp.context7.com/mcp"
+  },
+  "credential": {
+    "var": "CONTEXT7_API_KEY",
+    "target": {
+      "to": "bearer"
+    },
+    "optional": true,
+    "help": {
+      "pt": "Uma chave gratuita, de context7.com/dashboard, aumenta o limite de consultas.",
+      "en": "A free key, from context7.com/dashboard, raises the request limit."
+    }
+  }
+}

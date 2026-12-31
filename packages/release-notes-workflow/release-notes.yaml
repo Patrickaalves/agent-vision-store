@@ -1,0 +1,49 @@
+version: 3
+name: release-notes
+title: Notas da versão
+description: Lê o que mudou desde a última versão, escreve as notas para quem usa e só grava o arquivo depois que você aprova.
+inputs:
+  - { id: versao, prompt: O número da versão nova, type: text, required: true }
+limits: { max_duration: 60m }
+steps:
+  - id: levantar
+    name: Levantar o que mudou
+    level: standard
+    permission: read-only
+    timeout: 15m
+    prompt: |
+      Descubra o que mudou neste projeto desde a última versão publicada. Você só lê.
+
+      Use a tag mais recente do git; sem tag, use o registro de mudanças. Leia os commits e, quando a mensagem não bastar, o diff.
+
+      Liste cada mudança que quem usa o projeto percebe, com o commit ou o PR. À parte, o que quebra a compatibilidade e o que é só interno.
+  - id: escrever
+    name: Escrever as notas
+    level: strong
+    permission: read-only
+    timeout: 15m
+    prompt: |
+      Escreva as notas da versão {{ inputs.versao }} para quem usa o projeto, no idioma e no formato das versões anteriores dele. Você só lê: responda
+      com o texto, sem gravar.
+
+      Comece pelo que exige alguma ação de quem atualiza. Depois, o que há de novo, dizendo o que a pessoa passa a poder fazer, e as correções. Deixe de
+      fora o que é só interno. Só afirme o que está no levantamento.
+
+      Levantamento:
+      {{ steps.levantar.output }}
+  - id: aprovar
+    name: Você aprova
+    type: confirm
+    message: Leia as notas. Aprovar grava no projeto; refazer pede outro texto com o seu comentário.
+    reviews: escrever
+  - id: gravar
+    name: Gravar no projeto
+    level: standard
+    permission: full
+    timeout: 10m
+    prompt: |
+      Grave as notas aprovadas abaixo no lugar em que este projeto guarda as dele (o `CHANGELOG.md`, ou uma pasta de versões). Sem nenhum, crie um
+      `CHANGELOG.md`. Não mude o texto, não faça commit e não crie tag.
+
+      Notas:
+      {{ steps.escrever.output }}
