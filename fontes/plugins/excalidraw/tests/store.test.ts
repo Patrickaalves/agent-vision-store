@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { moveTo, rowAt } from "../ui-src/src/order.ts";
 import { BoardStore, type ExcalidrawElement } from "../../../../packages/excalidraw-plugin/plugin/store.ts";
 import { edgePoint, imageSize } from "../../../../packages/excalidraw-plugin/plugin/layout.ts";
 import { catalog, invoke } from "../../../../packages/excalidraw-plugin/plugin/tools.ts";
@@ -361,4 +362,52 @@ test("a visão geral de um quadro grande deixa a aparência de fora e diz como p
   assert.ok(/`ids`/.test(all.note) && !("strokeColor" in all.scene.elements[0]));
   const one = read({ ids: ["e7"] });
   assert.deepEqual([one.note, one.scene.elements[0].strokeColor], [undefined, "#1971c2"]);
+});
+
+test("a lista fica na ordem que o usuário deu: editar não muda o lugar, e o novo entra no fim", (t) => {
+  const { dir, store } = setup(t);
+  const [a, b, c] = ["A", "B", "C"].map((title) => store.create(title, [box("x")]).meta);
+  const titles = (from = store) => from.list().map((board) => board.title).join("");
+  assert.equal(titles(), "ABC");
+  assert.deepEqual(store.reorder([c.id, a.id, b.id, "sumiu", c.id]).ignored, ["sumiu"]);
+  assert.equal(titles(), "CAB");
+  assert.equal(store.get(c.id)?.meta.updated_at, c.updated_at);
+  store.updateElements(b.id, { add: [box("y")] });
+  store.rename(a.id, "a");
+  store.duplicate(c.id, "D");
+  store.create("E");
+  assert.equal(titles(new BoardStore(dir)), "CaBDE");
+  // Só os citados trocam de lugar entre si, e apagar um não mexe nos outros.
+  store.reorder([b.id, c.id]);
+  assert.equal(titles(), "BaCDE");
+  store.delete(a.id);
+  store.create("F");
+  assert.equal(titles(), "BCDEF");
+});
+
+test("quem vem da versão sem posição mantém a ordem que via, também depois de editar", (t) => {
+  const { dir } = setup(t);
+  const old = (id: string, updated_at: string) => ({ id, title: id, project_id: null, created_at: updated_at, updated_at, element_count: 0 });
+  writeFileSync(join(dir, "index.json"), JSON.stringify([old("velho", "2026-01-01"), old("novo", "2026-03-01"), old("meio", "2026-02-01")]));
+  assert.deepEqual(new BoardStore(dir).list().map((board) => board.id), ["novo", "meio", "velho"]);
+  const store = new BoardStore(dir);
+  store.saveScene("velho", { elements: [] });
+  assert.deepEqual(store.list().map((board) => board.id), ["novo", "meio", "velho"]);
+});
+
+test("o agent reordena os quadros do projeto sem mexer nos dos outros", (t) => {
+  const { store } = setup(t);
+  const make = (title: string, project: string | null) => store.create(title, [], project).meta.id;
+  const [a, , b] = [make("A", "p1"), make("X", "p2"), make("B", "p1")];
+  const reply = invoke(store, {}, "reorder_boards", { ids: [b, a] }, { project_id: "p1" } as never);
+  assert.deepEqual(JSON.parse((reply.content?.[0] as { text: string }).text).boards.map((board: { title: string }) => board.title), ["B", "A"]);
+  assert.equal(store.list().map((board) => board.title).join(""), "BXA");
+  assert.equal(invoke(store, {}, "reorder_boards", {}, {} as never).isError, true);
+});
+
+test("arrastar leva o quadro à linha do ponteiro, e fora da lista vale a ponta", () => {
+  const items = ["a", "b", "c"].map((id) => ({ id }));
+  const order = (id: string, to: number) => moveTo(items, id, to).map((item) => item.id).join("");
+  assert.deepEqual([order("a", 2), order("c", 0), order("b", 1), order("z", 0)], ["bca", "cab", "abc", "abc"]);
+  assert.deepEqual([rowAt(-30, 34, 3), rowAt(40, 34, 3), rowAt(900, 34, 3)], [0, 1, 2]);
 });

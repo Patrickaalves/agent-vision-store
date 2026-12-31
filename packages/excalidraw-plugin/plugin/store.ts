@@ -19,6 +19,8 @@ export interface BoardMeta {
   created_at: string;
   updated_at: string;
   element_count: number;
+  /** O lugar na lista, do menor para o maior. Editar não o muda. */
+  position: number;
   /** O `updated_at` da cena que a imagem PNG guardada mostra. */
   snapshot_at?: string;
 }
@@ -281,6 +283,8 @@ export function mergeElements(saved: ExcalidrawElement[], incoming: ExcalidrawEl
   return [...merged.values()];
 }
 
+const lastPosition = (index: BoardMeta[]) => Math.max(-1, ...index.map((b) => b.position));
+
 export class BoardStore {
   #dir: string;
   #boardsDir: string;
@@ -295,6 +299,22 @@ export class BoardStore {
     this.#boardsDir = join(dataDir, "boards");
     this.#indexPath = join(dataDir, "index.json");
     mkdirSync(this.#boardsDir, { recursive: true });
+    this.#migratePositions();
+  }
+
+  /** Até a 0.2.4 a lista vinha do mais novo para o mais antigo: essa ordem vira a inicial, e o que o usuário via não muda. */
+  #migratePositions(): void {
+    let index: BoardMeta[];
+    try {
+      index = this.#readIndex();
+    } catch {
+      // Quem lê a lista recebe o erro: aqui ele impediria o plugin de abrir.
+      return;
+    }
+    if (index.every((b) => Number.isFinite(b.position))) return;
+    const place = (b: BoardMeta) => (Number.isFinite(b.position) ? b.position : Infinity);
+    index.sort((a, b) => (place(a) === place(b) ? b.updated_at.localeCompare(a.updated_at) : place(a) - place(b)));
+    this.#writeIndex(index.map((b, position) => ({ ...b, position })));
   }
 
   #readIndex(): BoardMeta[] {
@@ -353,9 +373,25 @@ export class BoardStore {
   }
 
   list(projectId?: string | null): BoardMeta[] {
-    const all = this.#readIndex().sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    const all = this.#readIndex().sort((a, b) => a.position - b.position);
     if (!projectId) return all;
     return all.filter((b) => !b.project_id || b.project_id === projectId);
+  }
+
+  /**
+   * Põe os quadros de `ids` nesta ordem, nos lugares que eles já ocupam entre si. Os que não estão na lista ficam onde estão: quem vê
+   * só os quadros de um projeto não mexe nos outros. `ignored`: os ids que não existem.
+   */
+  reorder(ids: string[]): { ignored: string[] } {
+    const index = this.#readIndex();
+    const byId = new Map(index.map((b) => [b.id, b]));
+    const wanted = [...new Set(ids)];
+    const moving = wanted.flatMap((id) => byId.get(id) ?? []);
+    const places = moving.map((b) => b.position).sort((a, b) => a - b);
+    const changed = moving.some((b, i) => b.position !== places[i]);
+    moving.forEach((b, i) => { b.position = places[i]; });
+    if (changed) this.#writeIndex(index);
+    return { ignored: wanted.filter((id) => !byId.has(id)) };
   }
 
   get(id: string): { meta: BoardMeta; scene: ExcalidrawScene } | null {
@@ -449,6 +485,7 @@ export class BoardStore {
       appState: { viewBackgroundColor: "#ffffff", gridSize: 20 },
       files: {},
     };
+    const index = this.#readIndex();
     const meta: BoardMeta = {
       id,
       title: title.trim().slice(0, 120) || "Quadro sem título",
@@ -456,8 +493,8 @@ export class BoardStore {
       created_at: now,
       updated_at: now,
       element_count: normalized.filter((e) => !e.isDeleted).length,
+      position: lastPosition(index) + 1,
     };
-    const index = this.#readIndex();
     this.#writeScene(id, scene);
     index.push(meta);
     this.#writeIndex(index);
@@ -585,10 +622,11 @@ export class BoardStore {
     const now = new Date().toISOString();
     const png = snapshot_at === meta.updated_at ? this.getSnapshot(id) : null;
     const name = title?.trim() || `${meta.title.slice(0, 112)} (cópia)`;
-    const copy: BoardMeta = { ...meta, id: makeId(), title: name.slice(0, 120), created_at: now, updated_at: now, ...(png && { snapshot_at: now }) };
+    const index = this.#readIndex();
+    const copy: BoardMeta = { ...meta, position: lastPosition(index) + 1, id: makeId(), title: name.slice(0, 120), created_at: now, updated_at: now, ...(png && { snapshot_at: now }) };
     this.#writeScene(copy.id, found.scene);
     if (png) replaceFile(this.#snapshotPath(copy.id), Buffer.from(png, "base64"));
-    this.#writeIndex([...this.#readIndex(), copy]);
+    this.#writeIndex([...index, copy]);
     return copy;
   }
 

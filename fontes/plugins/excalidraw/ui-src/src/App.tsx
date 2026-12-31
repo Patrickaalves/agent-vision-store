@@ -6,6 +6,7 @@ import type { ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excal
 import {
   BoardSession, fileParts, isGone, loadScene, ONE_CALL_BYTES, sceneParts, UnsavedError, type BoardMeta, type SaveReply,
 } from "./session.ts";
+import { useReorder } from "./reorder.ts";
 import { closestLanguage, textsFor } from "./texts.ts";
 
 type Elements = Parameters<NonNullable<ExcalidrawProps["onChange"]>>[0];
@@ -322,7 +323,8 @@ export function App() {
     // O cartão da conversa, ou o painel aberto a partir dele, já disse que quadro mostrar.
     if (card.current && wanted) return;
     if (wanted && list.some((b) => b.id === wanted)) return;
-    if (list.length) return openBoard(list[0].id);
+    // O último em que se mexeu, onde quer que ele esteja na lista.
+    if (list.length) return openBoard(list.reduce((last, b) => (b.updated_at > last.updated_at ? b : last)).id);
     const created = await callTool<{ meta: BoardMeta }>("create_board", { title: texts.current.mainBoard, elements: [] });
     setBoards([created.meta]);
     await openBoard(created.meta.id);
@@ -474,7 +476,7 @@ export function App() {
   const createNewBoard = async () => {
     try {
       const created = await callTool<{ meta: BoardMeta }>("create_board", { title: `${t.board} ${boards.length + 1}`, elements: [] });
-      setBoards((prev) => [created.meta, ...prev]);
+      setBoards((prev) => [...prev.filter((b) => b.id !== created.meta.id), created.meta]);
       await openBoard(created.meta.id);
     } catch (error) {
       fail(error);
@@ -490,6 +492,20 @@ export function App() {
       fail(error);
     }
   };
+
+  const reorder = useReorder(boards, (next) => {
+    setBoards(next);
+    callTool<{ boards: BoardMeta[] }>("reorder_boards", { ids: next.map((b) => b.id) }).then((res) => setBoards(res.boards), (error) => {
+      fail(error);
+      // A ordem que vale é a gravada.
+      callTool<{ boards?: BoardMeta[] }>("list_boards", {}).then((res) => setBoards(res.boards ?? []), () => {});
+    });
+  });
+  // O quadro novo entra no fim, que pode estar fora da vista.
+  const boardList = reorder.list;
+  useEffect(() => {
+    boardList.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+  }, [activeId, sidebarOpen, boardList]);
 
   const renameActive = () => {
     // Só passar pelo campo não renomeia: o nome dele pode ser mais velho que o do agent.
@@ -509,10 +525,11 @@ export function App() {
               {t.newBoard}
             </button>
           </div>
-          <div className="av-board-list">
-            {boards.map((b) => (
-              <div className="av-board-row" key={b.id}>
+          <div className="av-board-list" ref={reorder.list}>
+            {reorder.shown.map((b) => (
+              <div className={`av-board-row ${b.id === reorder.dragging ? "dragging" : ""}`} key={b.id}>
                 <button
+                  {...(boards.length > 1 ? { ...reorder.rowProps(b.id), title: `${b.title}\n${t.moveHint}`, "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown" } : {})}
                   className={`av-board-item ${b.id === activeId ? "active" : ""}`}
                   onClick={() => {
                     if (window.innerWidth < NARROW) setSidebarOpen(false);

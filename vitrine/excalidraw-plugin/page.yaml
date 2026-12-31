@@ -27,6 +27,13 @@ shots:
       pt: "O quadro inteiro, com as ferramentas de desenho em cima"
       en: "The whole board, with the drawing tools on top"
 changes:
+  - version: 0.3.0
+    date: 2026-12-31
+    notes:
+      - pt: "Arraste os quadros na lista para deixá-los na sua ordem. Editar um quadro não o muda mais de lugar, e um novo entra no fim."
+        en: "Drag boards in the list to put them in your order. Editing a board no longer moves it, and a new one goes to the end."
+      - pt: "Os agents também podem reordenar os quadros."
+        en: "Agents can reorder boards too."
   - version: 0.2.4
     date: 2026-12-31
     notes:
