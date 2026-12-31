@@ -103,7 +103,7 @@ class Dify(BaseHTTPRequestHandler):
             return self.reply(self.state(job))
         if parts[0] == "apps" and parts[1] in NAMES:
             if len(parts) == 2:
-                return self.reply({"info": app(parts[1]), "input_schema": {"type": "object", "properties": {"n": {"type": "number"}}, "required": ["n"]}})
+                return self.reply({"info": app(parts[1]), "input_schema": {"type": "object", "properties": {"inputs": {"type": "object", "properties": {"n": {"type": "number"}}, "required": ["n"]}}, "required": ["inputs"]}})
             if parts[2] == "versions":
                 return self.reply(page([{"id": "v", "current": True}]))
             if parts[2] == "runs" and len(parts) == 3:

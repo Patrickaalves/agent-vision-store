@@ -22,6 +22,13 @@ const APPS = [
 ];
 const job = (status: string, extra = {}) => ({ hints: [], id: JOB, status, run_id: RUN, message_id: null, conversation_id: null, answer: null, outputs: {}, error: null, note: null, ...extra });
 
+/** Como no Dify 1.21: as entradas ficam dentro de `inputs`, e um app sem publicar vem sem nenhuma. */
+const schemaOf = (app: { id: string; mode: string }) => {
+  if (app.id === DRAFT) return { type: "object", properties: {}, required: [] };
+  const inputs = app.id === FLOW ? { type: "object", properties: { texto: { type: "string", maxLength: 100 } }, required: ["texto"] } : { type: "object", properties: {}, required: [] };
+  return app.mode === "workflow" ? { type: "object", properties: { inputs }, required: ["inputs"] } : { type: "object", properties: { query: { type: "string" }, inputs }, required: ["query", "inputs"] };
+};
+
 type Answer = { status?: number; body?: unknown; text?: string };
 type Handler = (url: URL, body: any) => Answer | undefined;
 
@@ -37,7 +44,7 @@ function setup(extra: Handler = () => undefined, config: Record<string, unknown>
     if (path === "/workspaces") return { body: page([{ id: WS, name: "Fulano's Workspace", role: "owner" }]) };
     if (path === "/apps") return { body: page(APPS.filter((a) => a.name.toLowerCase().includes((url.searchParams.get("name") ?? "").toLowerCase()))) };
     if (app && path.endsWith("/versions")) return { body: { page: 1, limit: 1, has_more: false, data: app.id === DRAFT ? [] : [{ id: "v1", current: true }] } };
-    if (app && path === `/apps/${app.id}`) return { body: { info: app, input_schema: app.id === FLOW ? { type: "object", properties: { texto: { type: "string" } }, required: ["texto"] } : { type: "object", properties: {}, required: [] } } };
+    if (app && path === `/apps/${app.id}`) return { body: { info: app, input_schema: schemaOf(app) } };
     return undefined;
   };
   const http = async (method: string, address: string, options: any = {}) => {
@@ -97,6 +104,7 @@ test("um app sai pelo nome exato, sem diferenciar maiúsculas; nome repetido ou 
   const app = await call("apps", { app: "resumo" });
   assert.equal(app.id, FLOW);
   assert.equal(app.published, true);
+  assert.deepEqual(app.input_schema, { type: "object", properties: { texto: { type: "string", maxLength: 100 } }, required: ["texto"] });
   assert.equal(app.url, `http://localhost/app/${FLOW}/workflow`);
   assert.match((await call("apps", { app: "Resu" })).error, /Nenhum app.*Parecidos: `Resumo`/);
   const twins = setup((url) => url.pathname.endsWith("/apps") ? { body: { page: 1, limit: 100, total: 2, has_more: false, data: [APPS[0], { ...APPS[2], name: "Resumo" }] } } : undefined);

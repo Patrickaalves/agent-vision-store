@@ -101,7 +101,7 @@ function checkRunnable(app: AppDetail, inputs: Record<string, unknown>, query: u
   if (!GRAPH_MODES.includes(app.mode)) throw new DifyError(`\`${app.name}\` é do tipo \`${app.mode}\`, e o Dify só deixa rodar daqui workflow e chatflow.`);
   if (app.published === false) throw new DifyError(`\`${app.name}\` ainda não foi publicado. Peça à pessoa para publicar no Dify e tente de novo.`);
   if (app.mode === "advanced-chat" && !(typeof query === "string" && query.trim())) throw new DifyError(`\`${app.name}\` é um chatflow: mande a mensagem em \`query\`.`);
-  const missing = (app.input_schema.required ?? []).filter((name) => name !== "query" && inputs[name] === undefined);
+  const missing = (app.input_schema.required ?? []).filter((name) => inputs[name] === undefined);
   if (missing.length) throw new DifyError(`Falta em \`inputs\`: ${missing.join(", ")}. O app aceita: ${Object.keys(app.input_schema.properties ?? {}).join(", ")}.`);
 }
 

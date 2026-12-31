@@ -144,7 +144,7 @@
 
   /** O passo `tool` deste app, com uma linha JSON das entradas dele. */
   function stepOf(app) {
-    const fields = Object.entries(app.input_schema.properties).filter(([name]) => name !== "query");
+    const fields = Object.entries(app.input_schema.properties);
     const example = Object.fromEntries(fields.map(([name, field]) => [name, field.type === "number" || field.type === "integer" ? 0 : field.type === "boolean" ? false : "..."]));
     const quoted = "'" + JSON.stringify(example).replaceAll("'", "''") + "'";
     return ["  - id: dify", "    name: Rodar no Dify", "    tool: dify__run", "    inputs:", `      app: ${app.id}`, `      inputs: ${quoted}`,

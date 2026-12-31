@@ -141,10 +141,11 @@ export class Dify {
     throw new DifyError(`Nenhum app do Dify se chama \`${wanted}\`.${near ? ` Parecidos: ${near}` : ""}`);
   }
 
+  /** Só as entradas do app. O Dify manda o corpo inteiro do pedido, com elas em `inputs` e, num chatflow, a mensagem ao lado. */
   async describe(ctx: Context, config: Config, idOrName: string): Promise<AppDetail> {
     const { id } = await this.find(ctx, config, idOrName);
-    const { info, input_schema } = await this.get<{ info: App; input_schema?: AppDetail["input_schema"] }>(ctx, config, `/apps/${id}`);
-    return { ...info, input_schema: input_schema ?? {}, published: await this.#published(ctx, config, info) };
+    const { info, input_schema } = await this.get<{ info: App; input_schema?: { properties?: { inputs?: AppDetail["input_schema"] } } }>(ctx, config, `/apps/${id}`);
+    return { ...info, input_schema: input_schema?.properties?.inputs ?? {}, published: await this.#published(ctx, config, info) };
   }
 
   /** `null`: este token não pode ver as versões, ou o modo do app não tem versão. */
