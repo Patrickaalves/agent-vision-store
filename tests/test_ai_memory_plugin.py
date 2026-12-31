@@ -10,6 +10,8 @@ PLUGIN_DIR = Path(__file__).resolve().parents[1] / "packages" / "ai-memory-plugi
 
 
 def load_plugin():
+    prev = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
     sys.path.insert(0, str(PLUGIN_DIR))
     try:
         spec = importlib.util.spec_from_file_location("ai_memory_plugin_main", PLUGIN_DIR / "main.py")
@@ -18,6 +20,7 @@ def load_plugin():
         return module
     finally:
         sys.path.remove(str(PLUGIN_DIR))
+        sys.dont_write_bytecode = prev
 
 
 class FakeCtx:
