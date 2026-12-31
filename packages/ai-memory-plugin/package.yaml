@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: ai-memory-plugin
+version: 3.0.0
+name: { pt: ai-memory, en: ai-memory }
+summary:
+  pt: Consulta e grava a memória de longo prazo do projeto pelo servidor MCP do ai-memory
+  en: Query and write long-term project memory through the ai-memory MCP server
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - type: plugin
+    id: ai-memory
+    path: plugin
+    needs: { pt: Python 3.9 ou mais novo, en: Python 3.9 or newer }
