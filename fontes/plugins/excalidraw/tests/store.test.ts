@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -410,4 +410,34 @@ test("arrastar leva o quadro à linha do ponteiro, e fora da lista vale a ponta"
   const order = (id: string, to: number) => moveTo(items, id, to).map((item) => item.id).join("");
   assert.deepEqual([order("a", 2), order("c", 0), order("b", 1), order("z", 0)], ["bca", "cab", "abc", "abc"]);
   assert.deepEqual([rowAt(-30, 34, 3), rowAt(40, 34, 3), rowAt(900, 34, 3)], [0, 1, 2]);
+});
+
+test("quem voltou à 0.2.4 e duplicou um quadro recebe posições sem repetição, na ordem em que a lista estava", (t) => {
+  const { dir, store } = setup(t);
+  const [a, , c] = ["A", "B", "C"].map((title) => store.create(title).meta);
+  // A 0.2.4 copia todos os campos, também a posição que ela não conhece, e cria sem posição.
+  const index = store.list();
+  const copy = { ...a, id: "copia", title: "a", updated_at: "2099-01-01" };
+  const { position: _, ...created } = { ...a, id: "criado", title: "D" };
+  writeFileSync(join(dir, "index.json"), JSON.stringify([...index, copy]));
+  const titles = (from: BoardStore) => from.list().map((board) => board.title).join("");
+  const back = new BoardStore(dir);
+  assert.equal(titles(back), "AaBC");
+  assert.deepEqual(back.list().map((board) => board.position), [0, 1, 2, 3]);
+  back.reorder(["copia", a.id, c.id]);
+  assert.equal(titles(back), "aABC");
+  writeFileSync(join(dir, "index.json"), JSON.stringify([...index, copy, created]));
+  assert.equal(titles(new BoardStore(dir)), "AaBCD");
+});
+
+test("um índice que a migração não entende não impede o plugin de abrir, e fica como está", (t) => {
+  const { dir } = setup(t);
+  const path = join(dir, "index.json");
+  const board = (id: string) => ({ id, title: id, project_id: null, created_at: "2026-01-01", element_count: 0 });
+  for (const index of [[null, board("a")], [{ ...board("a"), position: 0 }, 5], [board("a"), board("b")]]) {
+    const saved = JSON.stringify(index);
+    writeFileSync(path, saved);
+    assert.doesNotThrow(() => new BoardStore(dir));
+    assert.equal(readFileSync(path, "utf8"), saved);
+  }
 });

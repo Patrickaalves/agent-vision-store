@@ -302,19 +302,26 @@ export class BoardStore {
     this.#migratePositions();
   }
 
-  /** Até a 0.2.4 a lista vinha do mais novo para o mais antigo: essa ordem vira a inicial, e o que o usuário via não muda. */
+  /**
+   * Até a 0.2.4 a lista vinha do mais novo para o mais antigo: essa ordem vira a inicial, e o que o usuário via não muda. Quem voltou a
+   * ela e duplicou um quadro tem dois na mesma posição: eles ficam na ordem da lista, cada um com a sua.
+   */
   #migratePositions(): void {
-    let index: BoardMeta[];
     try {
-      index = this.#readIndex();
+      const index = this.#readIndex();
+      // Regravar o que não é um quadro o perderia.
+      if (!index.every((b) => typeof b?.id === "string")) return;
+      const place = (b: BoardMeta) => (Number.isFinite(b.position) ? b.position : Infinity);
+      const places = new Set(index.map(place));
+      if (places.size === index.length && !places.has(Infinity)) return;
+      index.sort((a, b) => {
+        if (place(a) !== place(b)) return place(a) - place(b);
+        return place(a) === Infinity ? b.updated_at.localeCompare(a.updated_at) : 0;
+      });
+      this.#writeIndex(index.map((b, position) => ({ ...b, position })));
     } catch {
-      // Quem lê a lista recebe o erro: aqui ele impediria o plugin de abrir.
-      return;
+      // O índice fica como está. Quem lê a lista recebe o erro: aqui ele impediria o plugin de abrir.
     }
-    if (index.every((b) => Number.isFinite(b.position))) return;
-    const place = (b: BoardMeta) => (Number.isFinite(b.position) ? b.position : Infinity);
-    index.sort((a, b) => (place(a) === place(b) ? b.updated_at.localeCompare(a.updated_at) : place(a) - place(b)));
-    this.#writeIndex(index.map((b, position) => ({ ...b, position })));
   }
 
   #readIndex(): BoardMeta[] {
