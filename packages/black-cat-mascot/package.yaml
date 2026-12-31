@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: black-cat-mascot
+version: 1.0.0
+name: { pt: Gato preto, en: Black cat }
+summary:
+  pt: "Um gato preto de olhos âmbar, com os doze gestos do companheiro"
+  en: "A black cat with amber eyes and all twelve companion moods"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: black-cat, path: mascot.json }
