@@ -58,6 +58,16 @@ jobs:
               cmp -s "$copy" "$RUNNER_TEMP/$name" || echo "::warning file=$copy::O SDK do agent-vision mudou. Leve a cópia nova na próxima versão deste plugin."
             done
           done
+      # Também só avisa. A skill é o que os agents leem antes de mexer num plugin.
+      - name: Comparar a skill dos plugins com a documentação do agent-vision
+        run: |
+          docs=https://raw.githubusercontent.com/pedroluizmossi/agent-vision/master/docs/referencia
+          if curl -fsSL --retry 3 --max-time 30 -o "$RUNNER_TEMP/extensoes.md" "$docs/extensoes.md" \
+            && curl -fsSL --retry 3 --max-time 30 -o "$RUNNER_TEMP/plugins.md" "$docs/plugins.md"; then
+            python scripts/skill.py "$RUNNER_TEMP/extensoes.md" "$RUNNER_TEMP/plugins.md"
+          else
+            echo "::warning::Não deu para baixar a documentação do agent-vision: a skill dos plugins não foi comparada."
+          fi
       - name: Testar as regras
         run: python -m unittest discover -s tests
       - name: Conferir os desenhos gerados
