@@ -1,6 +1,6 @@
 schema: agent-vision/package@1
 id: black-cat-mascot
-version: 1.0.0
+version: 1.0.1
 name: { pt: Gato preto, en: Black cat }
 summary:
   pt: "Um gato preto de olhos âmbar, com os doze gestos do companheiro"
