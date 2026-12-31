@@ -7,11 +7,15 @@ máquina. Cada pasta de `packages/` é um pacote que o app vai poder instalar co
 app. Por enquanto só entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o que chega e tirar do ar o que der
 problema.
 
-![A tela da loja no app, com os cinco pacotes e os botões Experimentar e Instalar](docs/imagens/loja-descobrir.webp)
+![A tela da loja no app, com os pacotes e os botões Experimentar e Instalar](docs/imagens/loja-descobrir.webp)
 
 **Experimentar** mostra o pacote no app inteiro, sem instalar nada. Aqui, o Espaço em prévia, com o Axolote já instalado:
 
 ![O Mundo no visual Espaço, com um axolote em cada lua e a faixa que diz que nada foi instalado](docs/imagens/loja-mundo.webp)
+
+Um plugin executa código, então a loja mostra o que ele pede antes de baixar, e ele só liga depois que você aprova:
+
+![O que o My TODO pede: Node.js, sem rede e nenhuma permissão na API](docs/imagens/loja-plugin-pede.webp)
 
 ## O que já tem
 
