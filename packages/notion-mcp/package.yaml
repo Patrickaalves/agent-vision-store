@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: notion-mcp
+version: 1.0.0
+name: { pt: "Notion", en: "Notion" }
+summary:
+  pt: "Páginas e bancos de dados do Notion que você compartilhar com a integração"
+  en: "The Notion pages and databases you share with the integration"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - type: connection
+    id: notion
+    path: server.json
+    needs: { pt: "Node.js", en: "Node.js" }

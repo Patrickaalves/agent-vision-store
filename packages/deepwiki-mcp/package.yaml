@@ -1,0 +1,14 @@
+schema: agent-vision/package@1
+id: deepwiki-mcp
+version: 1.0.0
+name: { pt: "DeepWiki", en: "DeepWiki" }
+summary:
+  pt: "Perguntas sobre repositórios públicos do GitHub, respondidas a partir da documentação que o DeepWiki gera"
+  en: "Questions about public GitHub repositories, answered from the docs DeepWiki generates"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - type: connection
+    id: deepwiki
+    path: server.json

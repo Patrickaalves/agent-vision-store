@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: conventional-commits-skill
+version: 1.0.0
+name: { pt: "Conventional Commits", en: "Conventional Commits" }
+summary:
+  pt: "Mensagens de commit no padrão, com o tipo certo e o porquê da mudança"
+  en: "Commit messages in the standard format, with the right type and the reason for the change"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - { type: skill, id: conventional-commits, path: conventional-commits }

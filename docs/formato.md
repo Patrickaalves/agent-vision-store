@@ -48,9 +48,18 @@ Todos os campos são obrigatórios.
 | `author` | um usuário do GitHub |
 | `license` | `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `0BSD`, `CC0-1.0` ou `CC-BY-4.0` |
 | `min_app` | a menor versão do agent-vision que entende o pacote |
-| `items` | de 1 a 20 itens, cada um com `type` (`theme`, `skin`, `mascot` ou `plugin`), `id` e `path`, o caminho do arquivo dele (num plugin, da pasta). Com mais de um item, cada um precisa também de `name`, em `pt` e `en` |
+| `items` | de 1 a 20 itens, cada um com `type` (`theme`, `skin`, `mascot`, `plugin`, `connection`, `skill`, `preset` ou `workflow`), `id` e `path`, o caminho do arquivo dele (num plugin e numa skill, da pasta). Com mais de um item, cada um precisa também de `name`, em `pt` e `en` |
 
 O YAML não aceita âncora, tag nem campo repetido, e todo valor é lido como texto.
+
+**Um pacote tem uma classe só**, porque o app pergunta coisas diferentes de cada uma:
+
+| Classe | Tipos | O que o app faz antes de instalar |
+| --- | --- | --- |
+| Aparência | `theme`, `skin`, `mascot` | mostra o resultado, com **Experimentar** |
+| O que instrui os agents | `skill`, `preset`, `workflow` | mostra o texto inteiro |
+| Servidor MCP | `connection`, sozinho | mostra o comando ou o endereço e a chave que ele pede |
+| Plugin | `plugin`, sozinho | mostra o que ele pede; a aprovação vem depois |
 
 ### Tema
 
@@ -163,6 +172,67 @@ no Linux. No Windows, onde não há sandbox, cada versão pede a confiança de n
 O código fica em `packages/<id>-plugin/plugin/`, e os testes, em `fontes/plugins/<id>/`. A tela do Excalidraw (`ui/board.html`) é gerada: mude
 `fontes/plugins/excalidraw/ui-src/` e rode lá `pnpm install --frozen-lockfile && pnpm build`. Os ícones do Explorador (`icons/material.json`) também são:
 rode `python3 fontes/plugins/explorer/icones.py <pasta do material-icon-theme>`.
+
+### Servidor MCP
+
+Um `connection` vem sozinho no pacote. O `id` é o nome que a conexão recebe no app, e o `server.json` diz como falar com o servidor:
+
+```json
+{
+  "transport": { "kind": "stdio", "command": ["npx", "-y", "@notionhq/notion-mcp-server@2.7.0"] },
+  "credential": {
+    "var": "NOTION_TOKEN",
+    "target": { "to": "env", "var": "NOTION_TOKEN" },
+    "help": { "pt": "Onde conseguir a chave.", "en": "Where to get the key." }
+  }
+}
+```
+
+| Campo | Regra |
+| --- | --- |
+| `transport` | `{ "kind": "http", "url": "https://..." }` ou `stdio`, com `command` e, se preciso, `env`, sem segredo |
+| `credential` | o nome da variável e para onde ela vai: `bearer`, `header` (com `name`) ou, num `stdio`, `env` (com `var`). `optional` diz que o servidor funciona sem. **O valor nunca vai no pacote** |
+| `tools`, `read_tools` | só estas ferramentas, e as que só leem. Sem as listas, vale o que o servidor diz |
+
+- O `command` é `npx -y <pacote>@<versão exata>` ou `uvx <pacote>==<versão exata>`. Com `latest`, o que roda mudaria sem a loja saber.
+- `needs`, no item, diz o que precisa estar instalado no computador, como num plugin.
+
+A conexão entra desligada. Numa versão nova que só muda a versão do pacote npm ou PyPI, ela continua como a pessoa deixou; se mudar o comando, o endereço
+ou para onde vai a chave, volta desligada.
+
+### Skill
+
+O item aponta para a pasta da skill, que é o formato aberto: um `SKILL.md`, com `description` no cabeçalho, e os outros arquivos de texto ao lado. O `id` é
+o nome dela.
+
+### Preset
+
+```yaml
+description: { pt: Registra decisões de arquitetura, en: Records architecture decisions }
+access: full
+level: strong
+skills: [write-adr]
+instructions: |
+  Você registra decisões de arquitetura deste projeto.
+```
+
+`access` é `read-only` ou `full`. `level` (`light`, `standard` ou `strong`) diz o modelo que o trabalho pede: a CLI e o modelo são os que a pessoa escolheu
+para esse nível. `skills` cita os itens `skill` do mesmo pacote. `isolated: true` faz o trabalho numa cópia do projeto.
+
+### Workflow
+
+O arquivo `.yaml` de um [workflow](https://github.com/pedroluizmossi/agent-vision/blob/master/docs/guias/app/workflows.md), com estes limites:
+
+- Só passos `agent`, `confirm` e `reduce`. Os outros rodariam um comando ou um pedido de rede sem um agent no meio.
+- Cada passo diz o `level`, e não a CLI, e não cita preset nem skill: na máquina de quem instala, o mesmo nome pode ser outra coisa.
+
+A CI também passa o arquivo pelo leitor do próprio app (`scripts/check_workflows.py`), que aponta a linha de um erro. Nenhum passo é executado: para ver o
+resultado, [teste no app antes de publicar](publicacao.md#testar-no-app-antes-de-publicar).
+
+### O texto para os agents
+
+Caractere invisível (espaço de largura zero, controle de direção, letra escondida e o seletor de emoji) é recusado em skill, preset e workflow: ele
+esconderia uma instrução de quem lê. Num emoji, use a forma sem o seletor, ou nenhum.
 
 ## O registro
 

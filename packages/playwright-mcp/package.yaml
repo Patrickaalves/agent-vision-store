@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: playwright-mcp
+version: 1.0.0
+name: { pt: "Playwright", en: "Playwright" }
+summary:
+  pt: "Um navegador que os agents controlam para testar páginas"
+  en: "A browser that agents drive to test pages"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - type: connection
+    id: playwright
+    path: server.json
+    needs: { pt: "Node.js 20 ou mais novo e o Google Chrome", en: "Node.js 20 or newer and Google Chrome" }

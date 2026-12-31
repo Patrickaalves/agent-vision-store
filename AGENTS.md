@@ -12,6 +12,8 @@ revoked.json           versões que o app deve desligar ou avisar
 scripts/store.py       confere, registra e monta o catálogo
 scripts/theme.py       as regras de um tema (formato das cores e contraste)
 scripts/art.py         as regras de visual e mascote (imagens, medidas e lugares)
+scripts/library.py     as regras de servidor MCP, skill, preset e workflow
+scripts/check_workflows.py  confere os workflows com o leitor do app
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
@@ -28,7 +30,10 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 - **Nenhum programa do repositório roda no job que vê a chave** (`publish`, em `.github/workflows/store.yml`).
 - **Um plugin executa código na máquina de quem instala.** Permissão nova (`network`, `scopes`, `max_autonomy`) ou comando diferente faz o
   app pedir aprovação de novo: só peça mais quando precisar. A `version` do `plugin.toml` é a do pacote.
-- **Tipo novo** é uma função em `TYPES` (`scripts/store.py`), com teste e uma seção em `docs/formato.md`. Um pacote de aparência nunca traz código.
+- **O que instrui um agent é lido por gente antes.** Escreva o texto inteiro para ser entendido na tela do app, sem caractere invisível nem pedido de baixar
+  algo. Um preset ou workflow com `full` precisa de um motivo.
+- **Servidor MCP só com versão exata**, conferida na documentação de quem o faz: o nome da variável da chave muda de uma versão para outra.
+- **Tipo novo de aparência** é uma função em `TYPES` (`scripts/store.py`), com teste e uma seção em `docs/formato.md`. Um pacote de aparência nunca traz código.
 - **Mudou o `index.json`?** Só acrescente campos. Tirar ou mudar o sentido de um pede `contract` novo e uma versão do app que o entenda.
 - Pacotes de fora ainda não são aceitos.
 
@@ -37,6 +42,7 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 ```sh
 python3 -m unittest discover -s tests
 python3 scripts/store.py check
+python3 scripts/check_workflows.py "$(command -v av)"
 node fontes/espaco.mjs --check
 (cd fontes/plugins && npm ci --ignore-scripts && npx tsc && npm test)
 ```

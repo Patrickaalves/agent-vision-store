@@ -1,0 +1,14 @@
+schema: agent-vision/package@1
+id: context7-mcp
+version: 1.0.0
+name: { pt: "Context7", en: "Context7" }
+summary:
+  pt: "Documentação e exemplos atuais de bibliotecas, na versão que o projeto usa"
+  en: "Current docs and examples for libraries, in the version your project uses"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - type: connection
+    id: context7
+    path: server.json

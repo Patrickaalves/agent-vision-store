@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: sentry-mcp
+version: 1.0.0
+name: { pt: "Sentry", en: "Sentry" }
+summary:
+  pt: "Erros e desempenho dos seus projetos no Sentry"
+  en: "Errors and performance of your Sentry projects"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - type: connection
+    id: sentry
+    path: server.json
+    needs: { pt: "Node.js 22.15 ou mais novo", en: "Node.js 22.15 or newer" }

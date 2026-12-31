@@ -1,0 +1,10 @@
+{
+  "transport": {
+    "kind": "stdio",
+    "command": [
+      "npx",
+      "-y",
+      "@playwright/mcp@0.0.88"
+    ]
+  }
+}

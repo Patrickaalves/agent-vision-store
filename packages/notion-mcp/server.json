@@ -1,0 +1,21 @@
+{
+  "transport": {
+    "kind": "stdio",
+    "command": [
+      "npx",
+      "-y",
+      "@notionhq/notion-mcp-server@2.7.0"
+    ]
+  },
+  "credential": {
+    "var": "NOTION_TOKEN",
+    "target": {
+      "to": "env",
+      "var": "NOTION_TOKEN"
+    },
+    "help": {
+      "pt": "Crie uma integração interna em notion.so/profile/integrations e, na aba Access, escolha as páginas que ela vê.",
+      "en": "Create an internal integration at notion.so/profile/integrations and, in the Access tab, pick the pages it can see."
+    }
+  }
+}

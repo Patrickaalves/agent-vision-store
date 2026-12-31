@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: bug-hunt-workflow
+version: 1.0.0
+name: { pt: "Caça a bugs com conferência", en: "Bug hunt with a second look" }
+summary:
+  pt: "Dois agents procuram bugs por caminhos diferentes, e um terceiro só mantém o que consegue provar"
+  en: "Two agents look for bugs in different ways, and a third keeps only what it can prove"
+author: pedroluizmossi
+license: MIT
+min_app: 0.42.0
+items:
+  - { type: workflow, id: bug-hunt, path: bug-hunt.yaml }
