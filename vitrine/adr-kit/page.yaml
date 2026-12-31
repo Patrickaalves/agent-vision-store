@@ -1,0 +1,43 @@
+about:
+  pt: "Quando uma escolha difícil de desfazer acontece, o agent escreve o contexto, a decisão e o que ela custa. Quem chega depois não precisa adivinhar."
+  en: "When a hard-to-undo choice is made, the agent writes down the context, the decision and its cost. Whoever comes later does not have to guess."
+uses:
+  - pt: "Uma skill que explica como escrever."
+    en: "A skill that explains how to write it."
+  - pt: "Um preset pronto, que já usa a skill."
+    en: "A ready-made preset that already uses the skill."
+  - pt: "Separa o que foi visto no código do que alguém contou."
+    en: "Keeps what was seen in the code apart from what someone said."
+example:
+  ask:
+    pt: "Registra por que o frete olha o total com desconto."
+    en: "Record why shipping looks at the discounted total."
+  answer:
+    pt: |-
+      0007. O frete grátis olha o total com desconto
+
+      Contexto: com o cupom, o pedido podia cair abaixo do mínimo e mesmo assim sair sem frete.
+    en: |-
+      0007. Free shipping looks at the discounted total
+
+      Context: with a coupon, an order could drop below the minimum and still ship for free.
+cover:
+  kind: document
+  title:
+    pt: "0007. O frete grátis olha o total com desconto"
+    en: "0007. Free shipping looks at the discounted total"
+  note:
+    pt: "31/12/2026 · aceita"
+    en: "2026-12-31 · accepted"
+  heading:
+    pt: "Contexto"
+    en: "Context"
+  text:
+    pt: "Com o cupom, o pedido podia cair abaixo do mínimo e mesmo assim sair sem frete."
+    en: "With a coupon, an order could drop below the minimum and still ship for free."
+changes:
+  - version: 1.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

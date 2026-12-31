@@ -27,6 +27,8 @@ class Base(unittest.TestCase):
         self.root = Path(self.tmp.name)
         # Os plugins têm os testes deles (`test_plugin.py`), e um passa de 8 MB.
         shutil.copytree(ROOT / "packages", self.root / "packages", ignore=shutil.ignore_patterns("*-plugin"))
+        # As coleções citam plugins, que não estão aqui: `test_showcase.py` confere as de verdade.
+        shutil.copytree(ROOT / "vitrine", self.root / "vitrine", ignore=shutil.ignore_patterns("*-plugin", "home.yaml"))
         (self.root / "revoked.json").write_text("[]")
         self.package = self.root / "packages" / "snow-theme"
         self.git("init", "-q")
@@ -53,6 +55,12 @@ class Base(unittest.TestCase):
         text = path.read_text(encoding="utf-8")
         self.assertIn(old, text)
         path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def tell(self, version):
+        """Conta na página o que a versão mudou, como a loja exige."""
+        page = self.root / "vitrine" / self.package.name / "page.yaml"
+        new = f"changes:\n  - {{ version: {version}, date: 2026-12-31, notes: [{{ pt: Mudou, en: Changed }}] }}\n"
+        page.write_text(page.read_text(encoding="utf-8").replace("changes:\n", new), encoding="utf-8")
 
     def refused(self, reason, *args):
         code, error = self.run_store(*(args or ("lock",)))
@@ -133,6 +141,8 @@ class Lock(Base):
         self.change("package.yaml", "version: 1.0.0", "version: 1.1.0")
         self.refused("está desatualizado", "check")
         self.assertEqual(self.run_store("lock")[0], 0)
+        self.refused("conte primeiro o que mudou na 1.1.0", "check")
+        self.tell("1.1.0")
         self.assertEqual(self.run_store("check")[0], 0)
         self.assertEqual(list(json.loads((self.root / "catalog.lock.json").read_text())["snow-theme"]), ["1.0.0", "1.1.0"])
 
@@ -154,6 +164,7 @@ class Lock(Base):
     def test_tirar_o_pacote_mantem_o_registro(self):
         base = self.git("rev-parse", "HEAD")
         shutil.rmtree(self.package)
+        shutil.rmtree(self.root / "vitrine" / self.package.name)
         self.assertEqual(self.run_store("check", "--base", base)[0], 0)
 
 
@@ -192,6 +203,7 @@ class Build(Base):
 
     def test_a_versao_nova_vem_primeiro_e_o_numero_do_catalogo_cresce(self):
         self.change("package.yaml", "version: 1.0.0", "version: 1.10.0")
+        self.tell("1.10.0")
         self.run_store("lock")
         self.commit("segundo")
         index = json.loads((self.build() / "index.json").read_text(encoding="utf-8"))

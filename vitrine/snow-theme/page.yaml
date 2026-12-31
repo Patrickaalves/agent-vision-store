@@ -1,0 +1,12 @@
+about:
+  pt: "Um tema de cores inspirado na terra da neve do Mundo."
+  en: "A color theme inspired by the snow land in the World."
+uses:
+  - pt: "Vale no modo claro e no escuro."
+    en: "Works in light and dark mode."
+changes:
+  - version: 1.0.0
+    date: 2026-12-30
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

@@ -9,7 +9,7 @@ Como o catálogo sai daqui e chega ao app, e o que configurar uma vez. Sem a cha
 | **Conferir os pacotes** | testes, regras, registro, e monta os `.tar.gz` e o `index.json` | não |
 | **Testar os plugins no Windows** | os testes dos plugins, onde eles rodam sem sandbox | não |
 | **Assinar e publicar** | espera a aprovação, assina o índice e cria a release de cada versão nova | sim |
-| **Pôr o catálogo no ar** | publica o `index.json` e a assinatura no GitHub Pages | não |
+| **Pôr o catálogo no ar** | publica o `index.json`, a assinatura e as imagens da vitrine (`media/`) no GitHub Pages | não |
 
 O job que vê a chave não roda nenhum programa do repositório. Se uma release já existe, ele confere que o arquivo dela é idêntico ao
 registro, e para se não for.

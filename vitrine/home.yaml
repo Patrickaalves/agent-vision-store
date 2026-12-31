@@ -1,0 +1,110 @@
+# Os três destaques do topo da loja. O primeiro aparece maior, com título e texto próprios.
+featured:
+  - id: excalidraw-plugin
+    title:
+      pt: "Desenhe junto com os agents"
+      en: "Draw together with the agents"
+    text:
+      pt: "Peça o desenho de um fluxo e arrume a mão no mesmo quadro. Se os dois mexem ao mesmo tempo, fica a versão mais nova de cada forma."
+      en: "Ask for a drawing of a flow and tidy it up by hand on the same board. If you both edit at once, the newest version of each shape stays."
+  - id: bug-hunt-workflow
+  - id: space-skin
+
+# Pacotes que funcionam bem juntos. Uma coleção é só uma lista: cada pacote continua sozinho depois de instalado.
+collections:
+  - id: review-kit
+    name:
+      pt: "Kit de revisão"
+      en: "Review kit"
+    summary:
+      pt: "Para conferir uma mudança antes de ela entrar"
+      en: "To check a change before it goes in"
+    about:
+      pt: "Quatro jeitos de olhar uma mudança antes de ela entrar na branch principal: o que quebrou, quem ficou de fora, o que mudou e como contar isso."
+      en: "Four ways to look at a change before it reaches the main branch: what broke, who was left out, what changed and how to tell it."
+    packages:
+      - id: bug-hunt-workflow
+        why:
+          pt: "Procura o que quebrou e descarta o alarme falso."
+          en: "Finds what broke and drops the false alarms."
+      - id: accessibility-kit
+        why:
+          pt: "Mostra quem não consegue usar a tela nova."
+          en: "Shows who cannot use the new screen."
+      - id: git-plugin
+        why:
+          pt: "Você vê a mudança inteira e de onde ela veio."
+          en: "You see the whole change and where it came from."
+      - id: conventional-commits-skill
+        why:
+          pt: "O histórico explica o motivo, e não só o que mudou."
+          en: "The history explains why, not just what changed."
+  - id: docs-kit
+    name:
+      pt: "Kit de documentação"
+      en: "Documentation kit"
+    summary:
+      pt: "Para escrever o que o projeto decidiu e o que mudou"
+      en: "To write down what the project decided and what changed"
+    about:
+      pt: "Metade serve para escrever o que o seu projeto decidiu, e metade para consultar o que os outros já escreveram."
+      en: "Half of it is for writing down what your project decided, and half for looking up what others already wrote."
+    packages:
+      - id: adr-kit
+        why:
+          pt: "Guarda o porquê das escolhas difíceis de desfazer."
+          en: "Keeps the reason behind hard-to-undo choices."
+      - id: release-notes-workflow
+        why:
+          pt: "Conta a versão nova para quem usa."
+          en: "Tells the new version to the people who use it."
+      - id: context7-mcp
+        why:
+          pt: "Consulta a documentação certa das bibliotecas."
+          en: "Looks up the right docs for your libraries."
+      - id: deepwiki-mcp
+        why:
+          pt: "Explica como um projeto público funciona."
+          en: "Explains how a public project works."
+  - id: editor-kit
+    name:
+      pt: "Cara de editor"
+      en: "Feels like an editor"
+    summary:
+      pt: "Arquivos, Git e pesquisa ao lado da conversa"
+      en: "Files, Git and search next to the conversation"
+    about:
+      pt: "As três janelas que você já conhece do editor, na faixa da esquerda. Elas seguem o projeto que está aberto no app."
+      en: "The three windows you know from your editor, on the left strip. They follow the project that is open in the app."
+    packages:
+      - id: explorer-plugin
+        why:
+          pt: "Abrir, criar e renomear arquivos."
+          en: "Open, create and rename files."
+      - id: git-plugin
+        why:
+          pt: "Ver o que mudou e o grafo dos commits."
+          en: "See what changed and the commit graph."
+      - id: search-plugin
+        why:
+          pt: "Achar e trocar texto em vários projetos."
+          en: "Find and replace text across projects."
+  - id: space-trip
+    name:
+      pt: "Viagem ao espaço"
+      en: "A trip to space"
+    summary:
+      pt: "O Mundo em luas flutuantes, com um axolote a bordo"
+      en: "The World on floating moons, with an axolotl on board"
+    about:
+      pt: "Feitos um para o outro: o Mundo vira um campo de luas, e os agents viram axolotes. Experimente os dois juntos antes de ficar com eles."
+      en: "Made for each other: the World becomes a field of moons, and the agents become axolotls. Try both together before keeping them."
+    packages:
+      - id: space-skin
+        why:
+          pt: "O cenário."
+          en: "The scenery."
+      - id: axolotl-mascot
+        why:
+          pt: "Quem mora nele."
+          en: "Who lives there."

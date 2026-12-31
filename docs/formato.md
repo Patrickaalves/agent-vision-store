@@ -234,6 +234,83 @@ resultado, [teste no app antes de publicar](publicacao.md#testar-no-app-antes-de
 Caractere invisível (espaço de largura zero, controle de direção, letra escondida e o seletor de emoji) é recusado em skill, preset e workflow: ele
 esconderia uma instrução de quem lê. Num emoji, use a forma sem o seletor, ou nenhum.
 
+### Onde um plugin aparece
+
+O app mostra na loja os lugares que o `plugin.toml` cita em `location`, além das telas: uma faixa na conversa, uma página nas Configurações.
+Cada lugar nasceu numa versão do agent-vision, e um app mais antigo recusa o plugin inteiro. Por isso a conferência exige o `min_app` certo:
+
+| Lugares | `min_app` |
+| --- | --- |
+| `palette`, `task`, `screen`, `dashboard`, `chat`, `message`, `project`, `file`, `session` | `0.41.0` |
+| `task_details`, `composer_toolbar`, `composer_chip`, `chat_header`, `chat_banner`, `turn_footer`, `settings_section` | `0.42.0` |
+
+Num plugin em TypeScript que use um lugar da segunda linha, copie também o `av-plugin-sdk.ts` do agent-vision 0.42.0 ou mais novo: o tipo `surface` só
+conhece esses nomes a partir dele. O de Python não muda.
+
+## A vitrine
+
+O que a loja conta de cada pacote fica em `vitrine/`, fora dele. Trocar um texto ou um print não pede versão nova, porque nada disto entra no arquivo
+do pacote. Ela só informa: o que o pacote pede e faz, o app lê dos itens dele.
+
+```text
+vitrine/
+├── home.yaml                os destaques e as coleções
+└── git-plugin/              uma pasta por pacote, obrigatória
+    ├── page.yaml
+    ├── cover-light.webp     a capa, no modo claro e no escuro
+    ├── cover-dark.webp
+    ├── graph-light.webp     um print
+    └── graph-dark.webp
+```
+
+### `page.yaml`
+
+```yaml
+about: { pt: "Para que serve, em até 600 caracteres.", en: "..." }
+uses:
+  - { pt: "O que dá para fazer com ele.", en: "..." }
+example:
+  ask: { pt: "Um pedido.", en: "..." }
+  answer: { pt: "O que sai dele.", en: "..." }
+cover: { kind: image, file: cover, alt: { pt: "O que a imagem mostra", en: "..." } }
+shots:
+  - { file: graph, alt: { pt: "O que o print mostra", en: "..." } }
+changes:
+  - { version: 1.0.0, date: 2026-12-31, notes: [{ pt: "O que mudou para quem usa.", en: "..." }] }
+```
+
+| Campo | Regra |
+| --- | --- |
+| `about` | para que serve, até 600 caracteres |
+| `uses` | até 6 linhas de 160 caracteres |
+| `example` | um pedido (200) e a resposta (600, com quebra de linha). Mostre um resultado que o pacote dá de verdade |
+| `cover` | a capa. Sem ela, o app desenha um tema, um visual ou um mascote com as peças dele, e nos outros mostra o ícone e o nome |
+| `shots` | até 4 prints |
+| `changes` | o que mudou, da versão mais nova para a mais antiga. A primeira é a versão de agora, então **subir a versão pede uma linha nova aqui** |
+
+Só `about` e `changes` são obrigatórios. Todo texto vem em `pt` e `en`, sem caractere invisível.
+
+As imagens são WebP, de 900 a 2000 px de largura e até 200 KiB, sempre em par: `<file>-light.webp` e `<file>-dark.webp`, do mesmo tamanho. Tire os prints num
+projeto de exemplo, sem dado de ninguém.
+
+| `kind` da capa | Campos | Para |
+| --- | --- | --- |
+| `image` | `file`, `alt` | plugins, com um pedaço da tela que dê para ler num cartão |
+| `text` | `before`, `title`, `text` (120) | um texto antes e depois |
+| `document` | `title`, `note`, `heading`, `text` (160) | uma folha |
+| `question` | `ask`, `tool`, `answer` (120) | servidores: a pergunta e a ferramenta que responde |
+| `flow` | `steps`: até 4 colunas com até 3 passos, cada um com `name` (40) e, no que decide, `strong: true` | workflows |
+
+Menos a `image`, o app desenha todas com as cores que a pessoa usa.
+
+### `home.yaml`
+
+`featured` são os três destaques do topo, e o primeiro aparece maior. `title` (60) e `text` (240) são opcionais. `collections` são os pacotes que funcionam bem
+juntos: `id`, `name` (40), `summary` (120), `about` (400) e de 2 a 12 `packages`, cada um com o `why` (160), o motivo de estar ali.
+
+Uma coleção é só uma lista: não tem versão nem se instala como pacote. O que muda a aparência não vai na mesma coleção que o resto, porque o app deixa
+experimentar um e pede para ler o outro.
+
 ## O registro
 
 `catalog.lock.json` guarda, de cada versão, o SHA-256 e o tamanho do arquivo publicado. Ele é gerado por `store.py lock` e só cresce: a CI
@@ -251,8 +328,9 @@ O que o app baixa. `store.py build` o monta só com o que está no repositório.
 | `contract` | a versão deste formato. O app recusa um número maior que o que conhece |
 | `sequence` | cresce a cada publicação. O app recusa um catálogo com número menor que o último que viu |
 | `generated_at` | a hora do commit |
-| `packages` | os dados de cada pacote, as versões (da mais nova para a mais antiga), com endereço, tamanho e SHA-256, e os itens. Um tema traz as cores, para a loja mostrar a prévia sem baixar nada |
+| `packages` | os dados de cada pacote, as versões (da mais nova para a mais antiga), com endereço, tamanho e SHA-256, e os itens. Um tema traz as cores, para a loja mostrar a prévia sem baixar nada. `page` é a página da [vitrine](#a-vitrine), com o SHA-256 e o tamanho de cada imagem, que fica em `media/<sha256>.webp` ao lado do índice |
 | `revoked` | versões com problema |
+| `collections`, `featured` | as coleções e os destaques da [vitrine](#a-vitrine) |
 
 Quem lê o índice deve ignorar um campo ou um tipo de item que não conhece. Assim dá para acrescentar algo sem deixar versões antigas do app
 sem loja. Uma mudança que não caiba nisso sobe o `contract`.

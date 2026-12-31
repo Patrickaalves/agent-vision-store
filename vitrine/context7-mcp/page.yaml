@@ -1,0 +1,28 @@
+about:
+  pt: "O agent consulta a documentação da biblioteca na versão certa, em vez de responder de memória."
+  en: "The agent looks up the library docs in the right version instead of answering from memory."
+uses:
+  - pt: "Funciona sem chave. Uma chave gratuita aumenta o limite de consultas."
+    en: "Works without a key. A free key raises the request limit."
+example:
+  ask:
+    pt: "Como atualizo a lista depois de salvar, no TanStack Query v5?"
+    en: "How do I refresh the list after saving, in TanStack Query v5?"
+  answer:
+    pt: "Chame queryClient.invalidateQueries({ queryKey: ['tarefas'] }) quando a gravação terminar."
+    en: "Call queryClient.invalidateQueries({ queryKey: ['tasks'] }) once the save is done."
+cover:
+  kind: question
+  ask:
+    pt: "Como atualizo a lista no TanStack Query v5?"
+    en: "How do I refresh a list in TanStack Query v5?"
+  tool: "query-docs"
+  answer:
+    pt: "invalidateQueries({ queryKey: ['tarefas'] })"
+    en: "invalidateQueries({ queryKey: ['tasks'] })"
+changes:
+  - version: 1.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

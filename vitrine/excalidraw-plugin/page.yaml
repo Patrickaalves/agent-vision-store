@@ -1,0 +1,34 @@
+about:
+  pt: "Um quadro branco dentro do app, que você e os agents editam. Serve para combinar um fluxo antes de escrever o código, ou para o agent desenhar o que encontrou."
+  en: "A whiteboard inside the app that you and the agents both edit. Use it to agree on a flow before writing code, or to have an agent draw what it found."
+uses:
+  - pt: "Peça o desenho a um agent e arrume a mão no mesmo quadro."
+    en: "Ask an agent for a drawing and tidy it up by hand on the same board."
+  - pt: "As setas acompanham as formas que ligam."
+    en: "Arrows follow the shapes they connect."
+  - pt: "Abre arquivos do Excalidraw e do Obsidian."
+    en: "Opens files from Excalidraw and Obsidian."
+example:
+  ask:
+    pt: "Desenha como o carrinho chega no total, com cupom e frete."
+    en: "Draw how the cart gets to the total, with coupon and shipping."
+  answer:
+    pt: "Criei o quadro “Do carrinho ao total”: o cupom e o frete saem do carrinho e se juntam no total."
+    en: "I created the board “From cart to total”: the coupon and the shipping leave the cart and meet at the total."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "Um fluxo desenhado à mão: do carrinho saem o cupom e o frete, que chegam ao total"
+    en: "A hand-drawn flow: the coupon and the shipping leave the cart and reach the total"
+shots:
+  - file: board
+    alt:
+      pt: "O quadro inteiro, com as ferramentas de desenho em cima"
+      en: "The whole board, with the drawing tools on top"
+changes:
+  - version: 0.2.3
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

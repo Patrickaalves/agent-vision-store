@@ -1,0 +1,21 @@
+about:
+  pt: "Lê o que mudou desde a última versão e conta para quem usa, não para quem programa."
+  en: "Reads what changed since the last version and tells it to the people who use it, not the ones who code it."
+uses:
+  - pt: "Você lê e aprova antes de qualquer arquivo mudar."
+    en: "You read and approve before any file changes."
+  - pt: "Se não gostar, peça outro texto com o seu comentário."
+    en: "If you do not like it, ask for another draft with your comment."
+cover:
+  kind: flow
+  steps:
+    - - { name: { pt: "Ler", en: "Read" } }
+    - - { name: { pt: "Escrever", en: "Write" } }
+    - - { name: { pt: "Você aprova", en: "You approve" }, strong: true }
+    - - { name: { pt: "Gravar", en: "Save" } }
+changes:
+  - version: 1.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

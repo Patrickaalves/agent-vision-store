@@ -1,0 +1,32 @@
+about:
+  pt: "Acha um texto em um projeto, num espaço de trabalho ou em todos de uma vez, e troca o que você escolher."
+  en: "Finds text in one project, in a workspace or in all of them at once, and replaces what you choose."
+uses:
+  - pt: "Os resultados aparecem enquanto você digita."
+    en: "Results show up as you type."
+  - pt: "Clique numa linha para abrir o arquivo nela."
+    en: "Click a line to open the file right there."
+  - pt: "Substituir não tem desfazer: confira pelo Git."
+    en: "Replacing has no undo: check it with Git."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "Cinco resultados em três arquivos, com o texto procurado marcado"
+    en: "Five results in three files, with the searched text highlighted"
+shots:
+  - file: results
+    alt:
+      pt: "A janela do Pesquisar, com os resultados agrupados por arquivo"
+      en: "The Search window, with results grouped by file"
+changes:
+  - version: 0.1.1
+    date: 2026-12-31
+    notes:
+      - pt: "Corrige o autor: é o @Patrickaalves."
+        en: "Fixes the author: it is @Patrickaalves."
+  - version: 0.1.0
+    date: 2026-12-30
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

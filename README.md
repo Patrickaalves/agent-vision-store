@@ -7,15 +7,21 @@ máquina. Cada pasta de `packages/` é um pacote que o app instala com um clique
 abra a **Loja**, no cabeçalho do app. Por enquanto só entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o
 que chega e tirar do ar o que der problema.
 
-![A tela da loja no app, com os pacotes e os botões Experimentar e Instalar](docs/imagens/loja-descobrir.webp)
+![A loja no app: três destaques, as coleções e as novidades](docs/imagens/loja-descobrir.webp)
+
+Cada pacote tem uma página, com prints, um exemplo e o que mudou em cada versão:
+
+![A página do plugin Git, com o print da tela dele e o que ele pede ao lado](docs/imagens/loja-pagina.webp)
+
+Uma **coleção** junta pacotes que funcionam bem juntos. Você lê tudo de uma vez e tira o que não quer:
+
+![A coleção Kit de revisão, com o motivo de cada pacote e o botão para instalar os quatro](docs/imagens/loja-colecao.webp)
 
 **Experimentar** mostra o pacote no app inteiro, sem instalar nada. Aqui, o Espaço em prévia, com o Axolote já instalado:
 
 ![O Mundo no visual Espaço, com um axolote em cada lua e a faixa que diz que nada foi instalado](docs/imagens/loja-mundo.webp)
 
-Um plugin executa código, então a loja mostra o que ele pede antes de baixar, e ele só liga depois que você aprova:
-
-![O que o My TODO pede: Node.js, sem rede e nenhuma permissão na API](docs/imagens/loja-plugin-pede.webp)
+Um plugin executa código, então a página dele mostra o que ele pede antes de baixar, e ele só liga depois que você aprova.
 
 Uma skill, um preset ou um workflow é um texto que os agents vão seguir, então você lê tudo antes de instalar:
 
@@ -48,12 +54,13 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 ![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
 
 O Mundo é uma tela do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
-está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem a partir do agent-vision 0.42.0.
+está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem a partir do agent-vision 0.42.0. As
+páginas, as coleções e os destaques vêm na versão seguinte.
 
 ## Como funciona
 
 1. Um pacote é uma pasta com um `package.yaml`, que diz o que ele é, e os arquivos dele. Um tema, por exemplo, são dez cores, cada uma
-   com a versão clara e a escura.
+   com a versão clara e a escura. O que a loja conta dele (para que serve, os prints, o que mudou) fica à parte, em `vitrine/`.
 2. A cada mudança, o GitHub Actions confere todos os pacotes: o formato, os arquivos que vieram junto e, num tema, se dá para ler o
    texto sobre cada fundo.
 3. Na `main`, cada versão vira um arquivo nas [releases](https://github.com/pedroluizmossi/agent-vision-store/releases), e a lista de
@@ -70,7 +77,7 @@ Você precisa do Python 3.12 ou mais novo.
 python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt
 ```
 
-1. Copie `packages/snow-theme` para `packages/<id>` e mude o `package.yaml` e as cores do `theme.json`. Para partir das cores que você já
+1. Copie `packages/snow-theme` para `packages/<id>` e `vitrine/snow-theme` para `vitrine/<id>`. Mude o `package.yaml`, as cores do `theme.json` e o `page.yaml`. Para partir das cores que você já
    usa, vá em **Configurações → Aparência → Tema e cor**, no app, e clique em **Exportar estas cores**.
 2. Rode `.venv/bin/python scripts/store.py check`. Se um texto ficar apagado, ele diz qual cor, em qual fundo e quanto falta.
 3. Rode `.venv/bin/python scripts/store.py lock`, que registra a versão, e commite tudo junto.

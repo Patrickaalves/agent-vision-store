@@ -1,0 +1,14 @@
+about:
+  pt: "Traz as notas e os preços do Artificial Analysis para a tela Uso e para o seletor de modelos."
+  en: "Brings the scores and prices from Artificial Analysis to the Usage screen and the model picker."
+uses:
+  - pt: "Compare nota e preço antes de escolher o modelo de uma tarefa."
+    en: "Compare score and price before choosing the model for a task."
+  - pt: "Os dados só mudam quando você pede."
+    en: "The data only changes when you ask for it."
+changes:
+  - version: 2.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Sai de dentro do app e passa a vir da loja."
+        en: "Leaves the app itself and now comes from the store."

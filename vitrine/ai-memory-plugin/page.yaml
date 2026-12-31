@@ -1,0 +1,25 @@
+about:
+  pt: "Leva para os agents o que o projeto já aprendeu, guardado num servidor do ai-memory, que você instala à parte."
+  en: "Brings the agents what the project has already learned, kept in an ai-memory server that you install separately."
+uses:
+  - pt: "Os agents consultam o que foi feito e decidido antes, por qualquer CLI."
+    en: "Agents look up what was done and decided before, from any CLI."
+  - pt: "Cada projeto tem a sua memória, separada das outras."
+    en: "Each project has its own memory, separate from the others."
+  - pt: "Uma página nova só é gravada se você pedir."
+    en: "A new page is only written if you ask for it."
+cover:
+  kind: question
+  ask:
+    pt: "O que já decidimos sobre o frete?"
+    en: "What did we already decide about shipping?"
+  tool: "memory_query"
+  answer:
+    pt: "Grátis acima de R$ 249, já com o desconto"
+    en: "Free above $50, after the discount"
+changes:
+  - version: 3.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Sai de dentro do app e passa a vir da loja."
+        en: "Leaves the app itself and now comes from the store."

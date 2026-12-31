@@ -192,7 +192,7 @@ jobs:
               gh release create "$tag" "$file" --target "$GITHUB_SHA" --latest=false --title "$tag" --notes "Pacote da loja do agent-vision. O app instala por aqui; não precisa baixar."
             fi
           done
-          mkdir site && cp dist/index.json dist/index.json.minisig site/
+          mkdir site && cp -r dist/index.json dist/index.json.minisig dist/media site/
       - if: steps.key.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
