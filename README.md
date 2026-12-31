@@ -1,11 +1,11 @@
 # Loja do agent-vision
 
 O catálogo de pacotes do [agent-vision](https://github.com/pedroluizmossi/agent-vision), o app que orquestra agents de IA na sua
-máquina. Cada pasta de `packages/` é um pacote que o app vai poder instalar com um clique, sem esperar uma versão nova dele.
+máquina. Cada pasta de `packages/` é um pacote que o app instala com um clique, sem esperar uma versão nova dele.
 
-**A loja ainda não está no ar.** O catálogo está pronto, mas falta assiná-lo e publicá-lo, e a tela que o usa sai numa próxima versão do
-app. Por enquanto só entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o que chega e tirar do ar o que der
-problema.
+**Para usar, atualize o agent-vision para a [0.41.0](https://github.com/pedroluizmossi/agent-vision/releases/tag/v0.41.0) ou mais nova** e
+abra a **Loja**, no cabeçalho do app. Por enquanto só entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o
+que chega e tirar do ar o que der problema.
 
 ![A tela da loja no app, com os pacotes e os botões Experimentar e Instalar](docs/imagens/loja-descobrir.webp)
 
@@ -36,7 +36,7 @@ Um plugin executa código, então a loja mostra o que ele pede antes de baixar, 
 
 ![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
 
-O Mundo é uma tela a caminho do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
+O Mundo é uma tela do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
 está fazendo. Skills e servidores MCP ficam para as fases seguintes.
 
 ## Como funciona
