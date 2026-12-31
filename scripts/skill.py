@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-PIECES = Path(__file__).resolve().parents[1] / ".claude/skills/plugin-da-loja/references/pecas.md"
+PIECES = Path(__file__).resolve().parents[1] / ".agents/skills/plugin-da-loja/references/pecas.md"
 NAME = re.compile(r"`([a-z][a-z_:-]*)`")
 
 

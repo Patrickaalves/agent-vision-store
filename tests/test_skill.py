@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import plugin  # noqa: E402
 import skill  # noqa: E402
 
-FOLDERS = [ROOT / home / "skills/plugin-da-loja" for home in (".claude", ".agents")]
+FOLDER = ROOT / ".agents/skills/plugin-da-loja"
 
 EXTENSIONS = """
 ## Ações
@@ -33,16 +33,18 @@ def read(folder):
 
 
 class Skill(unittest.TestCase):
-    def test_as_duas_copias_sao_iguais(self):
-        self.assertEqual(*map(read, FOLDERS), "copie .claude/skills/plugin-da-loja para .agents/skills")
+    def test_o_claude_code_le_a_mesma_pasta(self):
+        link = ROOT / ".claude/skills/plugin-da-loja"
+        self.assertTrue(link.is_symlink(), "o Claude Code só lê .claude/skills: ali vai um link, e não uma cópia")
+        self.assertEqual(link.resolve(), FOLDER)
 
     def test_cita_todo_lugar_que_a_conferencia_aceita(self):
         cited = set(skill.NAME.findall(skill.PIECES.read_text("utf-8")))
         self.assertEqual(set(plugin.LOCATIONS) - cited, set())
-        self.assertIn(f"{len(plugin.LOCATIONS)} lugares", read(FOLDERS[0])["SKILL.md"])
+        self.assertIn(f"{len(plugin.LOCATIONS)} lugares", read(FOLDER)["SKILL.md"])
 
     def test_os_caminhos_citados_existem(self):
-        for name, text in read(FOLDERS[0]).items():
+        for name, text in read(FOLDER).items():
             for path in re.findall(r"`((?:packages|fontes|scripts|docs)/[\w./-]+)`", text):
                 # `docs/` sozinho, na lista de páginas, é a pasta do agent-vision.
                 if "notas" not in path and path != "docs/":
