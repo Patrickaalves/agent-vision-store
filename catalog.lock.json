@@ -100,32 +100,11 @@
       "min_app": "0.41.0"
     }
   },
-  "linear-mcp": {
-    "1.0.0": {
-      "sha256": "71c7f5e2c5c7a252b04f99f6dd5ed8643b03aad86b783dc9e207b928de79b903",
-      "size": 10263,
-      "min_app": "0.42.0"
-    }
-  },
-  "notion-mcp": {
-    "1.0.0": {
-      "sha256": "902ac107c7bfa346fb146b1cfc38b60e055f620618a62846888f984704e19ba5",
-      "size": 10263,
-      "min_app": "0.42.0"
-    }
-  },
   "pines-theme": {
     "1.0.0": {
       "sha256": "27f4660e0a0ea1c6f6222d2f19257068a160867fb69731352d96ef4ec42f8d22",
       "size": 10263,
       "min_app": "0.41.0"
-    }
-  },
-  "playwright-mcp": {
-    "1.0.0": {
-      "sha256": "8bf9704a1aac00c1a8370fcee6d68c9943a7e56887b7369bdbbd270514e3c7e5",
-      "size": 10263,
-      "min_app": "0.42.0"
     }
   },
   "release-notes-workflow": {
@@ -145,13 +124,6 @@
       "sha256": "566e5363e36a38f46966c8f4040bf2782c542950177fc4d5aa950e441e27f398",
       "size": 102428,
       "min_app": "0.41.0"
-    }
-  },
-  "sentry-mcp": {
-    "1.0.0": {
-      "sha256": "2a9db5436511d162661a5f662dea6dd0a4a095bf0afb4b1ca08b1ef83e2b3671",
-      "size": 10263,
-      "min_app": "0.42.0"
     }
   },
   "snow-theme": {

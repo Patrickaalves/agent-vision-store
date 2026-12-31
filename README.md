@@ -37,7 +37,8 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [Explorador de arquivos](packages/explorer-plugin) | plugin com a árvore dos arquivos dos projetos |
 | [Git](packages/git-plugin) | plugin com as mudanças do projeto e o grafo dos commits |
 | [Pesquisar](packages/search-plugin) | plugin que pesquisa e substitui texto nos projetos |
-| [Context7](packages/context7-mcp), [DeepWiki](packages/deepwiki-mcp), [Linear](packages/linear-mcp), [Notion](packages/notion-mcp), [Playwright](packages/playwright-mcp) e [Sentry](packages/sentry-mcp) | servidores MCP, já configurados: falta só a sua chave, nos que pedem |
+| [Context7](packages/context7-mcp) | servidor MCP com a documentação atual das bibliotecas; funciona sem chave |
+| [DeepWiki](packages/deepwiki-mcp) | servidor MCP que responde sobre repositórios públicos do GitHub |
 | [Conventional Commits](packages/conventional-commits-skill) | skill para escrever mensagens de commit no padrão |
 | [Decisões de arquitetura](packages/adr-kit) | uma skill e um preset para registrar por que o projeto é como é |
 | [Revisão de acessibilidade](packages/accessibility-kit) | uma skill e um revisor que só lê |

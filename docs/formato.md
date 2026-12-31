@@ -179,10 +179,10 @@ Um `connection` vem sozinho no pacote. O `id` é o nome que a conexão recebe no
 
 ```json
 {
-  "transport": { "kind": "stdio", "command": ["npx", "-y", "@notionhq/notion-mcp-server@2.7.0"] },
+  "transport": { "kind": "stdio", "command": ["npx", "-y", "@exemplo/servidor-mcp@1.2.3"] },
   "credential": {
-    "var": "NOTION_TOKEN",
-    "target": { "to": "env", "var": "NOTION_TOKEN" },
+    "var": "EXEMPLO_TOKEN",
+    "target": { "to": "env", "var": "EXEMPLO_TOKEN" },
     "help": { "pt": "Onde conseguir a chave.", "en": "Where to get the key." }
   }
 }
