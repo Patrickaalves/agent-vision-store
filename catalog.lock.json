@@ -20,6 +20,13 @@
       "min_app": "0.41.0"
     }
   },
+  "artificial-analysis-plugin": {
+    "2.0.0": {
+      "sha256": "540799835ff1da5fc870340ceefb6e00d61375205cb0e9189b96debfdce990c3",
+      "size": 30743,
+      "min_app": "0.41.0"
+    }
+  },
   "axolotl-mascot": {
     "1.0.0": {
       "sha256": "04db05635a51f3d1dbb9930c494b9ccf7b848853f1929931647dcf90863b9634",
