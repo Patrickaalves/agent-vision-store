@@ -3,8 +3,8 @@ id: tuxedo-cat-mascot
 version: 1.0.0
 name: { pt: Frajola, en: Tuxedo cat }
 summary:
-  pt: "Um gato preto e branco gordinho e peludo, de gravata, com os doze gestos do companheiro"
-  en: "A chubby, fluffy tuxedo cat in a bow tie, with all twelve companion moods"
+  pt: "Um gato preto e branco gordinho de gravata, com os doze gestos do companheiro"
+  en: "A chubby tuxedo cat in a bow tie, with all twelve companion moods"
 author: pedroluizmossi
 license: MIT
 min_app: 0.41.0
