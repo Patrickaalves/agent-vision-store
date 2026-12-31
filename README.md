@@ -39,7 +39,7 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [Espaço](packages/space-skin) | visual do Mundo em luas flutuantes, com um foguete no lugar do farol |
 | [Axolote](packages/axolotl-mascot) | mascote com os doze gestos do companheiro |
 | [Gato preto](packages/black-cat-mascot) | mascote de olhos âmbar, com os doze gestos do companheiro |
-| [Frajola](packages/tuxedo-cat-mascot) | mascote preto e branco gordinho, com os doze gestos do companheiro |
+| [Frajola](packages/tuxedo-cat-mascot) | mascote preto e branco gordinho e peludo, com os doze gestos do companheiro |
 | [My TODO](packages/todo-plugin) | plugin com as suas pendências por prazo, prioridade e projeto |
 | [Excalidraw](packages/excalidraw-plugin) | plugin de quadros para desenhar junto com os agents |
 | [Explorador de arquivos](packages/explorer-plugin) | plugin com a árvore dos arquivos dos projetos |

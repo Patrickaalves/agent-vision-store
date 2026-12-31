@@ -171,8 +171,8 @@
   },
   "tuxedo-cat-mascot": {
     "1.0.0": {
-      "sha256": "f8d4b18605109c3628a55a37ba1de6834a950d5e704fb23cd5b9b87048d1d0fa",
-      "size": 522298,
+      "sha256": "259edb339101fa4ab8aebd4640a8e75b87f90f9588a8cb3b6c5127bb63fdaea6",
+      "size": 542783,
       "min_app": "0.41.0"
     }
   }

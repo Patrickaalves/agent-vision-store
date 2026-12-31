@@ -1,6 +1,6 @@
 about:
-  pt: "Um gato frajola barrigudo, de gravata-borboleta vermelha e patas brancas, que mostra o que o agent está fazendo: pensa, escreve, lê, pergunta e comemora."
-  en: "A round-bellied tuxedo cat with a red bow tie and white paws that shows what the agent is doing: it thinks, writes, reads, asks and celebrates."
+  pt: "Um gato frajola barrigudo e peludo, de gravata-borboleta vermelha e patas brancas, que mostra o que o agent está fazendo: pensa, escreve, lê, pergunta e comemora."
+  en: "A fluffy, round-bellied tuxedo cat with a red bow tie and white paws that shows what the agent is doing: it thinks, writes, reads, asks and celebrates."
 changes:
   - version: 1.0.0
     date: 2026-12-31
