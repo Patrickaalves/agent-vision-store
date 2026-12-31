@@ -1,0 +1,23 @@
+about:
+  pt: "O agent pergunta como um projeto público funciona e recebe a resposta tirada da documentação que o DeepWiki gera."
+  en: "The agent asks how a public project works and gets an answer drawn from the docs DeepWiki generates."
+uses:
+  - pt: "Funciona sem chave."
+    en: "Works without a key."
+  - pt: "Só enxerga repositórios públicos."
+    en: "Only sees public repositories."
+cover:
+  kind: question
+  ask:
+    pt: "Como o axum junta dois Routers?"
+    en: "How does axum combine two Routers?"
+  tool: "ask_question"
+  answer:
+    pt: "Com Router::merge, na mesma raiz"
+    en: "With Router::merge, at the same root"
+changes:
+  - version: 1.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

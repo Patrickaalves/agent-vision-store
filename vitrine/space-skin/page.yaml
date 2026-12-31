@@ -1,0 +1,12 @@
+about:
+  pt: "Troca as ilhas do Ao vivo por luas flutuantes. Cada projeto vira um pedaço de rocha com os agents trabalhando em cima."
+  en: "Swaps the islands in Live for floating moons. Each project becomes a piece of rock with the agents working on it."
+uses:
+  - pt: "Tem versão de dia e de noite."
+    en: "Comes in day and night versions."
+changes:
+  - version: 1.0.0
+    date: 2026-12-30
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

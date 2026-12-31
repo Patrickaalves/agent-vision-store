@@ -3,7 +3,7 @@
 
     python3 scripts/store.py check          confere tudo, sem gravar
     python3 scripts/store.py lock           registra em catalog.lock.json as versões novas
-    python3 scripts/store.py build <pasta>  grava os .tar.gz e o index.json
+    python3 scripts/store.py build <pasta>  grava os .tar.gz, as imagens da vitrine e o index.json
 
 Regras:
 
@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import art  # noqa: E402
 import library  # noqa: E402
 import plugin  # noqa: E402
+import showcase  # noqa: E402
 import theme  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,7 +143,7 @@ def read_item(item, files):
     return [f"{path}: {problem}" for problem in found], extra, {path} | {prefix + name for name in used}
 
 
-def read_plugin(item, files, version):
+def read_plugin(item, files, version, min_app):
     """A pasta de um plugin, conferida por `plugin.py`. Todos os arquivos dela vão para o app."""
     if not {"type", "id", "path"} <= set(item) <= {"type", "id", "path", "needs"}:
         return ["o item `plugin` tem os campos `type`, `id` e `path`, e `needs` se ele precisa de algo instalado"], {}, set()
@@ -152,7 +153,7 @@ def read_plugin(item, files, version):
     if "needs" in item and not _both(item["needs"], 80):
         return ["`needs`: `pt` e `en`, até 80 caracteres"], {}, set()
     own = {name[len(path) + 1:]: data for name, data in files.items() if name.startswith(path + "/")}
-    found, extra = plugin.plugin(own, item["id"], version)
+    found, extra = plugin.plugin(own, item["id"], version, min_app)
     if "needs" in item:
         extra["needs"] = item["needs"]
     return [f"{path}: {problem}" for problem in found], {"path": path, **extra}, {f"{path}/{name}" for name in own}
@@ -222,7 +223,7 @@ def load(folder):
             found.append("package.yaml: cada item precisa de um `id` próprio, com minúsculas, números e hífens")
         else:
             if item["type"] == PLUGIN:
-                wrong, extra, paths = read_plugin(item, by_name, manifest["version"])
+                wrong, extra, paths = read_plugin(item, by_name, manifest["version"], manifest["min_app"])
             else:
                 wrong, extra, paths = read_item(item, by_name) if item["type"] in TYPES else read_owned(item, by_name)
             found += wrong
@@ -292,6 +293,43 @@ def scan(root):
     return packages
 
 
+def read_yaml(path):
+    data = path.read_bytes()
+    if len(data) > MAX_TEXT:
+        raise StoreError(f"{path.name}: passa de 64 KiB")
+    try:
+        return yaml.load(data.decode("utf-8"), Loader=_Loader)  # noqa: S506 - só devolve texto, lista e mapa
+    except (yaml.YAMLError, UnicodeDecodeError) as error:
+        raise StoreError(f"{path.name}: {error}") from error
+
+
+def read_showcase(root, packages):
+    """A vitrine (`vitrine/`): a página de cada pacote, as coleções, os destaques e as imagens, pelo SHA-256."""
+    base, pages, media, found = root / "vitrine", {}, {}, []
+    for name, (manifest, _, _, _) in packages.items():
+        folder = base / name
+        if not (folder / "page.yaml").is_file():
+            found.append(f"{name}: falta a página dele, em `vitrine/{name}/page.yaml`")
+            continue
+        try:
+            files = dict(files_of(folder))
+            files.pop("page.yaml")
+            wrong, pages[name], images = showcase.page(read_yaml(folder / "page.yaml"), files, manifest["version"])
+            found += [f"vitrine/{name}: {line}" for line in wrong]
+            media |= images
+        except StoreError as error:
+            found += [f"vitrine/{name}: {line}" for line in str(error).splitlines()]
+    found += [f"vitrine/{path.name}: não é de nenhum pacote" for path in sorted(base.iterdir()) if path.name not in {*packages, "home.yaml"}] if base.is_dir() else []
+    collections, featured = [], []
+    if (base / "home.yaml").is_file():
+        looks = {name: kind(items[0]["type"]) == "look" for name, (_, items, _, _) in packages.items()}
+        wrong, collections, featured = showcase.home(read_yaml(base / "home.yaml"), looks)
+        found += [f"vitrine/home.yaml: {line}" for line in wrong]
+    if found:
+        raise StoreError("\n".join(found))
+    return pages, collections, featured, media
+
+
 def locked(packages, lock):
     """O registro com as versões de agora. Recusa mudar uma versão registrada ou voltar para uma menor."""
     lock, found = {name: dict(versions) for name, versions in lock.items()}, []
@@ -315,9 +353,9 @@ def kept(before, lock):
         raise StoreError("catalog.lock.json: versão registrada não some nem muda: " + ", ".join(gone))
 
 
-def index(packages, lock, revoked, sequence, moment, local=None):
+def index(packages, lock, revoked, shown, sequence, moment, local=None):
     """O `index.json`. Com `local`, os pacotes saem desse endereço e servem em qualquer versão do app: é só para testar."""
-    out = []
+    out, (pages, collections, featured, _) = [], shown
     for name, (manifest, items, _, _) in packages.items():
         versions = [
             {
@@ -328,8 +366,8 @@ def index(packages, lock, revoked, sequence, moment, local=None):
             for version, entry in sorted(lock[name].items(), key=lambda pair: number(pair[0]), reverse=True)
         ]
         about = {key: manifest[key] for key in ("id", "name", "summary", "author", "license")}
-        out.append({**about, "types": sorted({item["type"] for item in items}), "latest": manifest["version"], "versions": versions, "items": items})
-    return {"contract": 1, "sequence": sequence, "generated_at": moment, "packages": out, "revoked": revoked}
+        out.append({**about, "types": sorted({item["type"] for item in items}), "latest": manifest["version"], "versions": versions, "items": items, "page": pages[name]})
+    return {"contract": 1, "sequence": sequence, "generated_at": moment, "packages": out, "revoked": revoked, "collections": collections, "featured": featured}
 
 
 def dump(value):
@@ -359,6 +397,7 @@ def main(argv=None, root=ROOT):
             return 0
         if fresh != lock or path.read_text(encoding="utf-8") != dump(fresh):
             raise StoreError("catalog.lock.json está desatualizado: rode `python3 scripts/store.py lock` e commite o resultado")
+        shown = read_showcase(root, packages)
         if args.command == "check":
             if args.base:
                 there = subprocess.run(["git", "-C", str(root), "show", f"{args.base}:catalog.lock.json"], capture_output=True, text=True)
@@ -373,7 +412,10 @@ def main(argv=None, root=ROOT):
         args.output.mkdir(parents=True, exist_ok=True)
         for name, (manifest, _, data, _) in packages.items():
             (args.output / f"{name}-{manifest['version']}.tar.gz").write_bytes(data)
-        text = dump(index(packages, lock, revoked, int(git(root, "rev-list", "--count", "HEAD")), moment, args.local))
+        for sha256, data in shown[3].items():
+            (args.output / "media").mkdir(exist_ok=True)
+            (args.output / "media" / f"{sha256}.webp").write_bytes(data)
+        text = dump(index(packages, lock, revoked, shown, int(git(root, "rev-list", "--count", "HEAD")), moment, args.local))
         (args.output / "index.json").write_text(text, encoding="utf-8")
         print(f"{len(packages)} pacotes e o index.json em {args.output}")
         return 0

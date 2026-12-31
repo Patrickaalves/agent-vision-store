@@ -37,10 +37,20 @@ def files(manifest=MANIFEST, **more):
 
 class Plugin(unittest.TestCase):
     def test_o_indice_diz_o_que_ele_pede_e_o_que_acrescenta(self):
-        found, extra = plugin.plugin(files(), "notas", "1.0.0")
+        found, extra = plugin.plugin(files(), "notas", "1.0.0", "0.41.0")
         self.assertEqual(found, [])
         self.assertEqual(extra["asks"], {"network": False, "scopes": ["events:read", "tasks:read"], "max_autonomy": None, "command": ["/usr/bin/node", "../main.ts"]})
-        self.assertEqual(extra["offers"], {"tools": True, "events": False, "screens": ["Minhas notas"], "icon": "notebook"})
+        self.assertEqual(extra["offers"], {"tools": True, "events": False, "screens": ["Minhas notas"], "places": ["palette"], "icon": "notebook"})
+
+    def test_o_lugar_novo_pede_o_app_que_o_conhece(self):
+        """Um app mais antigo recusa o `plugin.toml` inteiro: sem o `min_app` certo, a loja oferece o que não instala."""
+        manifest = MANIFEST.replace('location = "palette"', 'location = "chat_banner"')
+        self.assertIn("chat_banner só existe a partir do agent-vision 0.42.0: suba o `min_app`", "\n".join(plugin.plugin(files(manifest), "notas", "1.0.0", "0.41.9")[0]))
+        found, extra = plugin.plugin(files(manifest), "notas", "1.0.0", "0.42.0")
+        self.assertEqual((found, extra["offers"]["places"]), ([], ["chat_banner"]))
+        for wrong in ('location = "tela"', 'icon = "bell"'):
+            other = MANIFEST.replace('location = "palette"', wrong)
+            self.assertIn("que o app não conhece", "\n".join(plugin.plugin(files(other), "notas", "1.0.0", "0.42.0")[0]))
 
     def test_recusa_dizendo_o_que_mudar(self):
         cases = {
@@ -55,12 +65,12 @@ class Plugin(unittest.TestCase):
         }
         for message, manifest in cases.items():
             with self.subTest(message):
-                self.assertIn(message, "\n".join(plugin.plugin(files(manifest), "notas", "1.0.0")[0]))
+                self.assertIn(message, "\n".join(plugin.plugin(files(manifest), "notas", "1.0.0", "0.41.0")[0]))
         without = files()
         del without["main.ts"]
-        self.assertIn("arquivo que não está no pacote: ../main.ts", plugin.plugin(without, "notas", "1.0.0")[0][0])
-        self.assertIn("falta o `plugin.toml`", plugin.plugin({}, "notas", "1.0.0")[0][0])
-        self.assertIn("`data/`", "\n".join(plugin.plugin(files(**{"data/x.db": b""}), "notas", "1.0.0")[0]))
+        self.assertIn("arquivo que não está no pacote: ../main.ts", plugin.plugin(without, "notas", "1.0.0", "0.41.0")[0][0])
+        self.assertIn("falta o `plugin.toml`", plugin.plugin({}, "notas", "1.0.0", "0.41.0")[0][0])
+        self.assertIn("`data/`", "\n".join(plugin.plugin(files(**{"data/x.db": b""}), "notas", "1.0.0", "0.41.0")[0]))
 
 
 class Pacotes(unittest.TestCase):

@@ -1,0 +1,27 @@
+about:
+  pt: "Um agent sozinho aponta muita coisa que não é bug. Aqui dois procuram por caminhos diferentes, sem ver um ao outro, e o terceiro tenta derrubar cada suspeita."
+  en: "A single agent reports a lot that is not a bug. Here two of them search in different ways, without seeing each other, and a third tries to knock down every suspicion."
+uses:
+  - pt: "Diga a pasta, a tela ou a funcionalidade para olhar."
+    en: "Name the folder, screen or feature to look at."
+  - pt: "No fim sobra só o que dá para reproduzir."
+    en: "In the end, only what can be reproduced is left."
+example:
+  ask:
+    pt: "Onde olhar: o cálculo do carrinho"
+    en: "Where to look: the cart math"
+  answer:
+    pt: "src/carrinho/total.ts:6: um cupom de 120% deixa o total negativo. Para ver, chame total(itens, 120)."
+    en: "src/cart/total.ts:6: a 120% coupon makes the total negative. To see it, call total(items, 120)."
+cover:
+  kind: flow
+  steps:
+    - - { name: { pt: "Seguir os caminhos", en: "Follow the paths" } }
+      - { name: { pt: "Testar os limites", en: "Test the limits" } }
+    - - { name: { pt: "Conferir cada suspeita", en: "Check each suspicion" }, strong: true }
+changes:
+  - version: 1.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

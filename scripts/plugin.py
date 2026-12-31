@@ -11,13 +11,23 @@ API = 1
 # O sandbox só enxerga o interpretador do sistema. Plugin com binário próprio pediria um pacote por sistema, que a loja ainda não tem.
 INTERPRETER = re.compile(r"/usr/bin/[a-z0-9.]+")
 ASKS = {"network", "scopes", "max_autonomy"}
+# Onde um plugin pode aparecer, e a versão do agent-vision em que cada lugar nasceu. Um app mais antigo recusa o `plugin.toml` inteiro que
+# cite um lugar que ele não conhece, então o `min_app` do pacote precisa ser pelo menos a maior delas.
+LOCATIONS = {
+    **dict.fromkeys(("palette", "task", "screen", "dashboard", "chat", "message", "project", "file", "session"), "0.41.0"),
+    **dict.fromkeys(("task_details", "composer_toolbar", "composer_chip", "chat_header", "chat_banner", "turn_footer", "settings_section"), "0.42.0"),
+}
 
 
 def _line(value, most):
     return isinstance(value, str) and 0 < len(value) <= most and value.isprintable()
 
 
-def plugin(files, wanted_id, version):
+def _number(version):
+    return tuple(int(part) for part in str(version).split(".") if part.isdigit())
+
+
+def plugin(files, wanted_id, version, min_app):
     """`files` são os da pasta do plugin, pelo caminho dentro dela. Devolve os problemas e o que vai para o índice."""
     text = files.get("plugin.toml")
     if text is None:
@@ -37,6 +47,10 @@ def plugin(files, wanted_id, version):
     if not isinstance(actions, list) or not all(isinstance(action, dict) and _line(action.get("label"), 80) for action in actions):
         return ["plugin.toml: cada item de `actions` tem um `label` de até 80 caracteres"], {}
     screens = [action for action in actions if action.get("location") == "screen"]
+    places = {str(action.get("location")) for action in actions}
+    unknown = sorted(places - set(LOCATIONS))
+    newest = max((LOCATIONS[place] for place in places & set(LOCATIONS)), key=_number, default="0.0.0")
+    late = sorted(place for place in places & set(LOCATIONS) if _number(LOCATIONS[place]) > _number(min_app))
     # O processo começa na `data/`, então `../main.ts` é um arquivo do pacote.
     missing = [part for part in command if part.startswith("../") and part[3:] not in files]
     settings = gives.get("settings")
@@ -51,6 +65,8 @@ def plugin(files, wanted_id, version):
         (asks.get("max_autonomy") in (None, "read_only", "full"), "`max_autonomy` é `read_only` ou `full`"),
         (settings is None or settings in files, "`settings` aponta para um arquivo que não está no pacote"),
         (len(screens) <= 20, "até 20 telas"),
+        (not unknown, f"`location` que o app não conhece: {', '.join(unknown)}; os lugares são {', '.join(LOCATIONS)}"),
+        (not late, f"{', '.join(late)} só existe a partir do agent-vision {newest}: suba o `min_app` do package.yaml"),
     )
     found = [f"plugin.toml: {message}" for good, message in checks if not good]
     if any(name.split("/")[0] == "data" for name in files):
@@ -58,5 +74,5 @@ def plugin(files, wanted_id, version):
     icon = next((action["icon"] for action in screens + actions if _line(action.get("icon"), 40)), None)
     return found, {
         "asks": {"network": asks.get("network", False), "scopes": sorted(set(scopes)), "max_autonomy": asks.get("max_autonomy"), "command": command},
-        "offers": {"tools": gives.get("tools") is True, "events": gives.get("events") is True, "screens": [action["label"] for action in screens], "icon": icon},
+        "offers": {"tools": gives.get("tools") is True, "events": gives.get("events") is True, "screens": [action["label"] for action in screens], "places": sorted(places - {"screen"}), "icon": icon},
     }

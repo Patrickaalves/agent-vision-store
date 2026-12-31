@@ -53,7 +53,7 @@ está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem 
 ## Como funciona
 
 1. Um pacote é uma pasta com um `package.yaml`, que diz o que ele é, e os arquivos dele. Um tema, por exemplo, são dez cores, cada uma
-   com a versão clara e a escura.
+   com a versão clara e a escura. O que a loja conta dele (para que serve, os prints, o que mudou) fica à parte, em `vitrine/`.
 2. A cada mudança, o GitHub Actions confere todos os pacotes: o formato, os arquivos que vieram junto e, num tema, se dá para ler o
    texto sobre cada fundo.
 3. Na `main`, cada versão vira um arquivo nas [releases](https://github.com/pedroluizmossi/agent-vision-store/releases), e a lista de
@@ -70,7 +70,7 @@ Você precisa do Python 3.12 ou mais novo.
 python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt
 ```
 
-1. Copie `packages/snow-theme` para `packages/<id>` e mude o `package.yaml` e as cores do `theme.json`. Para partir das cores que você já
+1. Copie `packages/snow-theme` para `packages/<id>` e `vitrine/snow-theme` para `vitrine/<id>`. Mude o `package.yaml`, as cores do `theme.json` e o `page.yaml`. Para partir das cores que você já
    usa, vá em **Configurações → Aparência → Tema e cor**, no app, e clique em **Exportar estas cores**.
 2. Rode `.venv/bin/python scripts/store.py check`. Se um texto ficar apagado, ele diz qual cor, em qual fundo e quanto falta.
 3. Rode `.venv/bin/python scripts/store.py lock`, que registra a versão, e commite tudo junto.

@@ -1,0 +1,32 @@
+about:
+  pt: "A árvore de pastas que você já conhece do editor, dentro do app. Dá para abrir, criar, renomear e excluir sem sair da conversa."
+  en: "The folder tree you know from your editor, inside the app. Open, create, rename and delete without leaving the conversation."
+uses:
+  - pt: "Procure um arquivo pelo nome em todos os projetos do espaço."
+    en: "Find a file by name across every project in the workspace."
+  - pt: "As cores mostram o que é novo e o que mudou."
+    en: "Colors show what is new and what changed."
+  - pt: "Excluir manda para a lixeira do sistema."
+    en: "Deleting sends files to the system trash."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "A árvore do projeto, com um arquivo novo em verde e um mudado em amarelo"
+    en: "The project tree, with a new file in green and a changed one in yellow"
+shots:
+  - file: tree
+    alt:
+      pt: "A janela do Explorador, com a busca por nome e a árvore aberta"
+      en: "The Explorer window, with search by name and the tree open"
+changes:
+  - version: 0.1.1
+    date: 2026-12-31
+    notes:
+      - pt: "Corrige o autor: é o @Patrickaalves."
+        en: "Fixes the author: it is @Patrickaalves."
+  - version: 0.1.0
+    date: 2026-12-30
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

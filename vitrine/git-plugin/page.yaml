@@ -1,0 +1,32 @@
+about:
+  pt: "Mostra o que os agents mudaram e como as branches se juntam, sem abrir o terminal. É uma janela na faixa da esquerda, ao lado da conversa."
+  en: "Shows what the agents changed and how the branches come together, without opening a terminal. It is a window on the left strip, next to the conversation."
+uses:
+  - pt: "Clique num arquivo mudado para ver a diferença no editor."
+    en: "Click a changed file to see the diff in the editor."
+  - pt: "Clique num commit para ler a mensagem inteira e os arquivos dele."
+    en: "Click a commit to read the full message and its files."
+  - pt: "Num espaço de trabalho, cada projeto aparece como um grupo."
+    en: "In a workspace, each project shows up as a group."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "Dois arquivos mudados e, embaixo, o grafo dos commits"
+    en: "Two changed files and, below them, the commit graph"
+shots:
+  - file: graph
+    alt:
+      pt: "As mudanças do projeto e o grafo, com a branch atual marcada"
+      en: "The project changes and the graph, with the current branch marked"
+changes:
+  - version: 0.1.1
+    date: 2026-12-31
+    notes:
+      - pt: "Corrige o autor: é o @Patrickaalves."
+        en: "Fixes the author: it is @Patrickaalves."
+  - version: 0.1.0
+    date: 2026-12-30
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

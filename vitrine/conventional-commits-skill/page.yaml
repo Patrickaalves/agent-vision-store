@@ -1,0 +1,38 @@
+about:
+  pt: "Ensina os agents a escrever commits que alguém entende meses depois. As regras do seu projeto valem mais que as dela."
+  en: "Teaches agents to write commits someone will still understand months later. Your project rules win over it."
+uses:
+  - pt: "Olha as mensagens recentes e segue o idioma e os escopos em uso."
+    en: "Reads recent messages and follows the language and scopes in use."
+  - pt: "Explica o motivo quando o código não explica."
+    en: "Explains the reason when the code does not."
+example:
+  ask:
+    pt: "Faz o commit."
+    en: "Commit this."
+  answer:
+    pt: |-
+      fix(carrinho): limita o cupom a 100%
+
+      Um cupom de 120% deixava o total negativo.
+    en: |-
+      fix(cart): cap the coupon at 100%
+
+      A 120% coupon made the total negative.
+cover:
+  kind: text
+  before:
+    pt: "ajustes no cupom"
+    en: "coupon tweaks"
+  title:
+    pt: "fix(carrinho): limita o cupom a 100%"
+    en: "fix(cart): cap the coupon at 100%"
+  text:
+    pt: "Um cupom de 120% deixava o total negativo."
+    en: "A 120% coupon made the total negative."
+changes:
+  - version: 1.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

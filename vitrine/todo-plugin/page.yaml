@@ -1,0 +1,27 @@
+about:
+  pt: "Uma agenda sua, que fica do lado da conversa. O que surge no meio de uma tarefa vira pendência sem você sair dela."
+  en: "Your own agenda, right next to the conversation. What comes up in the middle of a task becomes a to-do without leaving it."
+uses:
+  - pt: "Crie uma pendência a partir de uma mensagem."
+    en: "Create a to-do from a message."
+  - pt: "Veja o que vence hoje na tela de início."
+    en: "See what is due today on the home screen."
+  - pt: "Ligue uma pendência a uma tarefa para acompanhar o andamento."
+    en: "Link a to-do to a task to follow its progress."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "Três pendências para hoje"
+    en: "Three to-dos for today"
+shots:
+  - file: agenda
+    alt:
+      pt: "A agenda com as abas de prazo, a busca e três pendências para hoje"
+      en: "The agenda with due-date tabs, search and three to-dos for today"
+changes:
+  - version: 0.3.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

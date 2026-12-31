@@ -9,11 +9,13 @@ pacotes. O formato está em `docs/formato.md`; a publicação, em `docs/publicac
 packages/<id>/         um pacote por pasta: package.yaml e os arquivos dele
 catalog.lock.json      o SHA-256 de cada versão; gerado, e só cresce
 revoked.json           versões que o app deve desligar ou avisar
+vitrine/<id>/          a página de cada pacote: textos, prints e o que mudou; `home.yaml` tem as coleções e os destaques
 scripts/store.py       confere, registra e monta o catálogo
 scripts/theme.py       as regras de um tema (formato das cores e contraste)
 scripts/art.py         as regras de visual e mascote (imagens, medidas e lugares)
 scripts/library.py     as regras de servidor MCP, skill, preset e workflow
 scripts/check_workflows.py  confere os workflows com o leitor do app
+scripts/showcase.py    as regras da vitrine
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
@@ -34,6 +36,8 @@ rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
   algo. Um preset ou workflow com `full` precisa de um motivo.
 - **Servidor MCP só com versão exata**, conferida na documentação de quem o faz: o nome da variável da chave muda de uma versão para outra.
 - **Tipo novo de aparência** é uma função em `TYPES` (`scripts/store.py`), com teste e uma seção em `docs/formato.md`. Um pacote de aparência nunca traz código.
+- **Subiu a versão? Conte o que mudou** em `vitrine/<id>/page.yaml`, para quem usa. É o que a pessoa lê antes de atualizar.
+- **A vitrine não promete o que o pacote não faz.** O texto e o exemplo saem do que ele faz hoje, e o print é da tela de verdade.
 - **Mudou o `index.json`?** Só acrescente campos. Tirar ou mudar o sentido de um pede `contract` novo e uma versão do app que o entenda.
 - Pacotes de fora ainda não são aceitos.
 

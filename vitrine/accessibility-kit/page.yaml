@@ -1,0 +1,37 @@
+about:
+  pt: "Confere teclado, leitor de tela e contraste, e diz quem fica de fora em cada problema."
+  en: "Checks keyboard, screen reader and contrast, and says who is left out by each problem."
+uses:
+  - pt: "Uma skill com o que conferir."
+    en: "A skill with what to check."
+  - pt: "Um preset de revisor, que não edita nada."
+    en: "A reviewer preset that edits nothing."
+  - pt: "Ordena pelo que impede alguém de usar a tela."
+    en: "Sorts by what keeps someone from using the screen."
+example:
+  ask:
+    pt: "Revisa a tela do carrinho."
+    en: "Review the cart screen."
+  answer:
+    pt: "O botão de fechar não tem nome (src/carrinho/Resumo.tsx:42). Quem usa leitor de tela ouve só “botão”."
+    en: "The close button has no name (src/cart/Summary.tsx:42). Screen reader users only hear “button”."
+cover:
+  kind: document
+  title:
+    pt: "O botão de fechar não tem nome"
+    en: "The close button has no name"
+  note:
+    pt: "src/carrinho/Resumo.tsx:42 · WCAG 4.1.2"
+    en: "src/cart/Summary.tsx:42 · WCAG 4.1.2"
+  heading:
+    pt: "Quem fica sem"
+    en: "Who is left out"
+  text:
+    pt: "Quem usa leitor de tela ouve só “botão” e não sabe que ele fecha o carrinho."
+    en: "Screen reader users only hear “button” and cannot tell it closes the cart."
+changes:
+  - version: 1.0.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."
