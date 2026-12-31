@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: git-plugin
+version: 0.1.0
+name: { pt: Git, en: Git }
+summary:
+  pt: As mudanças do projeto e o grafo dos commits e branches, só para leitura
+  en: "Project changes and the graph of commits and branches, read-only"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - type: plugin
+    id: git
+    path: plugin
+    needs: { pt: Node.js 22.18 ou mais novo, en: Node.js 22.18 or newer }

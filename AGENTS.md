@@ -14,7 +14,8 @@ scripts/theme.py       as regras de um tema (formato das cores e contraste)
 scripts/art.py         as regras de visual e mascote (imagens, medidas e lugares)
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
-fontes/plugins/<id>/   os testes de cada plugin e a fonte da tela do Excalidraw; o código fica em packages/<id>-plugin/plugin/
+fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
+fontes/plugins/telas/  os testes das telas do Explorador, do Git e do Pesquisar, com o app simulado
 rules/app-colors.json  as cores de estado e de marca do app, usadas no contraste
 ```
 

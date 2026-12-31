@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: search-plugin
+version: 0.1.0
+name: { pt: Pesquisar, en: Search }
+summary:
+  pt: Pesquisa e substitui texto nos arquivos de um ou de vários projetos
+  en: "Search and replace text in the files of one or many projects"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - type: plugin
+    id: search
+    path: plugin
+    needs: { pt: Node.js 22.18 ou mais novo, en: Node.js 22.18 or newer }

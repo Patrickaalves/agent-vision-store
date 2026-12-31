@@ -68,7 +68,7 @@ class Pacotes(unittest.TestCase):
 
     def test_o_item_do_indice_vem_do_manifesto(self):
         packages = store.scan(ROOT)
-        for name in ("todo-plugin", "excalidraw-plugin"):
+        for name in ("todo-plugin", "excalidraw-plugin", "explorer-plugin", "git-plugin", "search-plugin"):
             with self.subTest(name):
                 manifest, items, _, _ = packages[name]
                 source = tomllib.loads((ROOT / "packages" / name / "plugin" / "plugin.toml").read_text(encoding="utf-8"))
