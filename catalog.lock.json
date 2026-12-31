@@ -36,8 +36,8 @@
   },
   "black-cat-mascot": {
     "1.0.0": {
-      "sha256": "77bd8b4bb15f8d77548b547e5d2b820f8bebc2fbffaa9292f714911a8dcf4d64",
-      "size": 491578,
+      "sha256": "1da5f93ade6f8dd01b8671ccc3688b4171b0ccf7df47143cba5c4dc0933be05c",
+      "size": 471098,
       "min_app": "0.41.0"
     }
   },
@@ -171,7 +171,7 @@
   },
   "tuxedo-cat-mascot": {
     "1.0.0": {
-      "sha256": "f8d4b18605109c3628a55a37ba1de6834a950d5e704fb23cd5b9b87048d1d0fa",
+      "sha256": "ac554ebe8d97d4d1c00444742d5ffb47be43bd3d14ed2e3591fd286baa9704b0",
       "size": 522298,
       "min_app": "0.41.0"
     }

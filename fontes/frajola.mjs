@@ -30,8 +30,8 @@ export default {
   mouth: [32, 48.8],
   shoulders: [[11, 62], [53, 62]],
   limb: { color: LIGHT, width: 7.5, hand: WHITE },
-  // Íris verde com a pupila escura; a boca fica na mancha branca, e segue escura.
-  css: `.av-companion-face { color: #A9DB7C; }
-.av-companion-face > g:nth-child(-n+2) > circle[fill="currentColor"] { fill: #14161F; stroke: #A9DB7C; stroke-width: 3.2; }
+  // Íris amarela com a pupila escura; a boca fica na mancha branca, e segue escura.
+  css: `.av-companion-face { color: #FFD84A; }
+.av-companion-face > g:nth-child(-n+2) > circle[fill="currentColor"] { fill: #14161F; stroke: #FFD84A; stroke-width: 3.2; }
 .av-companion-face > g:nth-child(3) { color: #1d2130; stroke: #1d2130; }`,
 };

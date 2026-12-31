@@ -21,7 +21,6 @@ export default {
     + `<g fill="${FUR}" stroke="${RIM}" stroke-width="2.200" stroke-linejoin="round">${HEAD}</g><g fill="${FUR}">${HEAD}</g>`
     + '<path d="M13 23C12 18.500 12 15 12.700 13L21.500 19Z" fill="#8C6FC4"/><path d="M51 23C52 18.500 52 15 51.300 13L42.500 19Z" fill="#8C6FC4"/>'
     + `<path d="M17 24C21 19.500 26 18 32 18C38 18 43 19.500 47 24C42 22.500 37 22 32 22C27 22 22 22.500 17 24Z" fill="${LIGHT}"/>`
-    + `<ellipse cx="32" cy="46.500" rx="9.500" ry="6.500" fill="${LIGHT}"/>`
     + `<path d="M15 43L4.500 40.500M15 47L5.500 49M49 43L59.500 40.500M49 47L58.500 49" stroke="#A9B1CB" stroke-width="1.500" stroke-linecap="round"/>`
     + '<path d="M29.800 41H34.200L32 43.800Z" fill="#E58AA5" stroke="#E58AA5" stroke-linejoin="round"/>'
     + '<path d="M21 56Q32 61.500 43 56" fill="none" stroke="#8C6FC4" stroke-width="4.200" stroke-linecap="round"/>'
