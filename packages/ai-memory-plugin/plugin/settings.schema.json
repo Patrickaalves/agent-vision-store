@@ -1,0 +1,26 @@
+{
+  "fields": [
+    {
+      "key": "url",
+      "label": "Servidor MCP",
+      "type": "text",
+      "default": "http://127.0.0.1:49374/mcp",
+      "description": "Endereço do endpoint MCP do ai-memory (ex.: http://127.0.0.1:49374/mcp ou https://memoria.empresa.com/mcp). Libere a origem em Acessos e extensões → http."
+    },
+    {
+      "key": "workspace",
+      "label": "Workspace no servidor",
+      "type": "text",
+      "default": "default",
+      "project_only": true
+    },
+    {
+      "key": "project",
+      "label": "Projeto no servidor",
+      "type": "text",
+      "default": "",
+      "project_only": true,
+      "description": "Nome do projeto no ai-memory. Se vazio, usa o nome da pasta do projeto."
+    }
+  ]
+}
