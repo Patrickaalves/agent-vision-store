@@ -1,8 +1,9 @@
 // O corpo do Frajola, o gato preto e branco gordinho, no desenho de 64 de largura com os pés em y = 84. Os campos são os de `Body`, em
 // `app/src/components/companion/mascots.tsx`, no agent-vision, mais o `css` do rosto (`fontes/mascote.mjs`).
-const FUR = "#2F3342";
-const LIGHT = "#454B61";
-const RIM = "#69718F";
+const FUR = "#3A3F54";
+// O corpo é um tom mais escuro: é o que o separa da cabeça e do rabo, sem contorno.
+const DARK = "#2C3040";
+const LIGHT = "#4C536D";
 const WHITE = "#FBF8F3";
 const SHADE = "#DAD6DF";
 const TAIL = "M14 78C4 80-2.500 73-.5 63";
@@ -12,13 +13,13 @@ const HEAD = '<path d="M7 34C5.500 24 6 13.500 8 10C8.700 8.200 10.500 8 11.900 
 export default {
   id: "tuxedo-cat",
   back:
-    `<g class="av-companion-tail" fill="none" stroke-linecap="round"><path d="${TAIL}" stroke="${RIM}" stroke-width="10.200"/><path d="${TAIL}" stroke="${FUR}" stroke-width="8"/><path d="M-1 66L-.5 63" stroke="${WHITE}" stroke-width="8"/></g>`,
+    `<g class="av-companion-tail" fill="none" stroke-linecap="round"><path d="${TAIL}" stroke="${FUR}" stroke-width="9"/><path d="M-1 66L-.5 63" stroke="${WHITE}" stroke-width="9.800"/></g>`,
   front:
-    `<g fill="${FUR}" stroke="${RIM}" stroke-width="2.200" stroke-linejoin="round">${BODY}</g>`
-    + `<path d="M32 53C40 53 46.500 60 46.500 68.500C46.500 76.500 41 80 32 80C23 80 17.500 76.500 17.500 68.500C17.500 60 24 53 32 53Z" fill="${WHITE}"/>`
-    + `<path d="M23.500 73.500Q32 78 40.500 73.500" fill="none" stroke="${SHADE}" stroke-width="2" stroke-linecap="round"/>`
-    + `<g stroke-linecap="round"><path d="M18 81H25M39 81H46" stroke="${RIM}" stroke-width="7.800"/><path d="M18 81H25M39 81H46" stroke="${WHITE}" stroke-width="5.800"/></g>`
-    + `<g fill="${FUR}" stroke="${RIM}" stroke-width="2.200" stroke-linejoin="round">${HEAD}</g><g fill="${FUR}">${HEAD}</g>`
+    `<g fill="${DARK}">${BODY}</g>`
+    + `<path d="M32 53C40 53 46.500 60 46.500 68.500C46.500 73 41 75 32 75C23 75 17.500 73 17.500 68.500C17.500 60 24 53 32 53Z" fill="${WHITE}"/>`
+    + `<path d="M24.500 70.500Q32 74.500 39.500 70.500" fill="none" stroke="${SHADE}" stroke-width="2" stroke-linecap="round"/>`
+    + `<g stroke-linecap="round"><path d="M18 79.500H25M39 79.500H46" stroke="${WHITE}" stroke-width="5.800"/></g>`
+    + `<g fill="${FUR}">${HEAD}</g>`
     + '<path d="M11 22.500C10.300 17.500 10.500 15.500 11.200 13.500L20.500 18.500Z" fill="#F4A7B9"/><path d="M53 22.500C53.700 17.500 53.500 15.500 52.800 13.500L43.500 18.500Z" fill="#F4A7B9"/>'
     // A mancha do rosto: sobe em ponta pela testa e abre nas bochechas.
     + `<path d="M32 20.500C33.500 28 34.500 34 38 38.500C44 39.500 52.500 41 52 47.500C51 53 42 55.500 32 55.500C22 55.500 13 53 12 47.500C11.500 41 20 39.500 26 38.500C29.500 34 30.500 28 32 20.500Z" fill="${WHITE}"/>`

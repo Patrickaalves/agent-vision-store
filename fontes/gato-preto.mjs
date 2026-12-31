@@ -1,9 +1,9 @@
 // O corpo do Gato preto, no desenho de 64 de largura com os pés em y = 84. Os campos são os de `Body`, em
 // `app/src/components/companion/mascots.tsx`, no agent-vision, mais o `css` do rosto (`fontes/mascote.mjs`).
-const FUR = "#2A2D3B";
-const LIGHT = "#3E4358";
-// O contorno claro separa o pelo do fundo no tema escuro.
-const RIM = "#69718F";
+const FUR = "#3A3F54";
+// O corpo é um tom mais escuro: é o que o separa da cabeça e do rabo, sem contorno.
+const DARK = "#2C3040";
+const LIGHT = "#4C536D";
 const TAIL = "M22 77C8 80-2 70-.5 57C.5 49.500 7.500 49 7.500 54.500";
 const LEGS = "M26 74V80M38 74V80";
 const FEET = "M23.500 81.500H28M36 81.500H40.500";
@@ -13,12 +13,12 @@ const HEAD = '<path d="M10.500 34C8 24 7.500 15 9.500 9.500C10.200 7.700 12 7.50
 export default {
   id: "black-cat",
   back:
-    `<g class="av-companion-tail" fill="none" stroke-linecap="round"><path d="${TAIL}" stroke="${RIM}" stroke-width="8"/><path d="${TAIL}" stroke="${FUR}" stroke-width="5.800"/></g>`
-    + `<g fill="none" stroke-linecap="round"><path d="${LEGS}" stroke="${RIM}" stroke-width="9.600"/><path d="${FEET}" stroke="${RIM}" stroke-width="7"/><path d="${LEGS}" stroke="${FUR}" stroke-width="7.400"/><path d="${FEET}" stroke="${LIGHT}" stroke-width="4.800"/></g>`,
+    `<g class="av-companion-tail" fill="none" stroke-linecap="round"><path d="${TAIL}" stroke="${FUR}" stroke-width="7"/></g>`
+    + `<g fill="none" stroke-linecap="round"><path d="${LEGS}" stroke="${DARK}" stroke-width="8.500"/><path d="${FEET}" stroke="${LIGHT}" stroke-width="5.400"/></g>`,
   front:
-    `<g fill="${FUR}" stroke="${RIM}" stroke-width="2.200" stroke-linejoin="round">${BODY}</g>`
+    `<g fill="${DARK}">${BODY}</g>`
     + `<path d="M28 66l4 3 4-3M28.500 71l3.500 2.600 3.500-2.600" fill="none" stroke="${LIGHT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
-    + `<g fill="${FUR}" stroke="${RIM}" stroke-width="2.200" stroke-linejoin="round">${HEAD}</g><g fill="${FUR}">${HEAD}</g>`
+    + `<g fill="${FUR}">${HEAD}</g>`
     + '<path d="M13 23C12 18.500 12 15 12.700 13L21.500 19Z" fill="#8C6FC4"/><path d="M51 23C52 18.500 52 15 51.300 13L42.500 19Z" fill="#8C6FC4"/>'
     + `<path d="M17 24C21 19.500 26 18 32 18C38 18 43 19.500 47 24C42 22.500 37 22 32 22C27 22 22 22.500 17 24Z" fill="${LIGHT}"/>`
     + `<path d="M15 43L4.500 40.500M15 47L5.500 49M49 43L59.500 40.500M49 47L58.500 49" stroke="#A9B1CB" stroke-width="1.500" stroke-linecap="round"/>`

@@ -1,6 +1,6 @@
 schema: agent-vision/package@1
 id: tuxedo-cat-mascot
-version: 1.0.0
+version: 1.0.1
 name: { pt: Frajola, en: Tuxedo cat }
 summary:
   pt: "Um gato preto e branco gordinho de gravata, com os doze gestos do companheiro"

@@ -39,6 +39,11 @@
       "sha256": "1da5f93ade6f8dd01b8671ccc3688b4171b0ccf7df47143cba5c4dc0933be05c",
       "size": 471098,
       "min_app": "0.41.0"
+    },
+    "1.0.1": {
+      "sha256": "9c4449cc24c41bbedb2c568c11461d9cbff633accfdc0969933718c5699d9620",
+      "size": 409653,
+      "min_app": "0.41.0"
     }
   },
   "bug-hunt-workflow": {
@@ -173,6 +178,11 @@
     "1.0.0": {
       "sha256": "ac554ebe8d97d4d1c00444742d5ffb47be43bd3d14ed2e3591fd286baa9704b0",
       "size": 522298,
+      "min_app": "0.41.0"
+    },
+    "1.0.1": {
+      "sha256": "e27a08e6bf01be5d5543db1de8bb3fe5fccba3866b4a0746364a2ce949cac841",
+      "size": 450613,
       "min_app": "0.41.0"
     }
   }

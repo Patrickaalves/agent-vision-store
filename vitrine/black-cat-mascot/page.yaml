@@ -1,7 +1,12 @@
 about:
-  pt: "Um gato preto de coleira roxa com uma lua, que mostra o que o agent está fazendo: pensa, escreve, lê, pergunta e comemora. O contorno claro separa o pelo do fundo no tema escuro."
-  en: "A black cat with a moon on its purple collar that shows what the agent is doing: it thinks, writes, reads, asks and celebrates. A light outline sets the fur apart from the background in the dark theme."
+  pt: "Um gato preto de coleira roxa com uma lua, que mostra o que o agent está fazendo: pensa, escreve, lê, pergunta e comemora."
+  en: "A black cat with a moon on its purple collar that shows what the agent is doing: it thinks, writes, reads, asks and celebrates."
 changes:
+  - version: 1.0.1
+    date: 2026-12-31
+    notes:
+      - pt: "Sem a linha clara em volta. O corpo ficou um tom mais escuro que a cabeça e o rabo."
+        en: "No more light line around the cat. The body is now a shade darker than the head and tail."
   - version: 1.0.0
     date: 2026-12-31
     notes:
