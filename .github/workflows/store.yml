@@ -102,7 +102,16 @@ jobs:
           path: dist
       - if: steps.key.outputs.ready == 'true'
         name: Instalar o minisign
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+        # O pacote do Ubuntu é de antes das chaves de agora (SLH-DSA, as que começam por `U0`). O programa sai do código-fonte, preso ao
+        # commit: buscar pelo hash já confere o conteúdo.
+        env:
+          MINISIGN_COMMIT: b9f8a1081cf14b19db99268af3a03288a9bd3f63 # 2.0.1
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libsodium-dev cmake pkg-config
+          git init -q "$RUNNER_TEMP/minisign" && cd "$RUNNER_TEMP/minisign"
+          git fetch -q --depth 1 https://github.com/jedisct1/minisign.git "$MINISIGN_COMMIT" && git checkout -q FETCH_HEAD
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
+          echo "$RUNNER_TEMP/minisign/build" >> "$GITHUB_PATH"
       - if: steps.key.outputs.ready == 'true'
         name: Assinar o índice
         env:
@@ -112,9 +121,9 @@ jobs:
           umask 077
           trap 'rm -f "$RUNNER_TEMP/store.key"' EXIT
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/store.key"
-          printf '%s\n' "$PASSWORD" | minisign -S -s "$RUNNER_TEMP/store.key" -m dist/index.json -t "sequence:$(jq .sequence dist/index.json)"
+          printf '%s\n' "$PASSWORD" | minisign -S -s "$RUNNER_TEMP/store.key" -m dist/index.json -x dist/index.json.minisig -t "sequence:$(jq .sequence dist/index.json)"
           # Uma chave trocada por engano para aqui, antes de chegar a alguém.
-          minisign -V -p store.pub -m dist/index.json
+          minisign -V -p store.pub -m dist/index.json -x dist/index.json.minisig
       - if: steps.key.outputs.ready == 'true'
         name: Publicar os pacotes novos
         run: |

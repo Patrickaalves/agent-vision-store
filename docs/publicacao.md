@@ -1,7 +1,6 @@
 # Publicação
 
-Como o catálogo sai daqui e chega ao app, e o que configurar uma vez. **Hoje nada é publicado**: falta a chave, e sem ela o workflow só
-confere os pacotes.
+Como o catálogo sai daqui e chega ao app, e o que configurar uma vez. Sem a chave, o workflow só confere os pacotes.
 
 ## O que acontece na `main`
 
@@ -16,10 +15,11 @@ registro, e para se não for.
 
 ## Configurar
 
-Precisa do [minisign](https://jedisct1.github.io/minisign/) e da CLI `gh`, e é para fazer na sua máquina: a chave privada não deve passar por
+Precisa do [minisign](https://jedisct1.github.io/minisign/) 2 ou mais novo e da CLI `gh`, e é para fazer na sua máquina: a chave privada não deve passar por
 outro lugar.
 
-1. Crie dois pares de chaves, um para usar e um de reserva. Use senhas diferentes.
+1. Crie dois pares de chaves, um para usar e um de reserva. Use senhas diferentes. As públicas começam por `U0`: é o formato do minisign 2,
+   que resiste a computador quântico. O app também aceita as antigas, que começam por `RW`.
 
    ```sh
    minisign -G -p store.pub -s store.key
@@ -58,7 +58,7 @@ O app aceita um catálogo servido na sua máquina, assinado com uma chave de tes
    ```
 
    ```sh
-   minisign -S -s /tmp/teste.key -m dist/index.json
+   minisign -S -s /tmp/teste.key -m dist/index.json -x dist/index.json.minisig
    ```
 
 3. Sirva a pasta:
