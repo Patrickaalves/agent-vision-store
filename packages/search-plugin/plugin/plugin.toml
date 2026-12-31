@@ -1,6 +1,6 @@
 id = "search"
 name = "Pesquisar"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pesquisa e substitui texto nos arquivos do projeto, como o Search do VS Code."
 api = 1
 command = ["/usr/bin/node", "../main.ts"]

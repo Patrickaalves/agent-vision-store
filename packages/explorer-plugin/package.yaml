@@ -1,11 +1,11 @@
 schema: agent-vision/package@1
 id: explorer-plugin
-version: 0.1.0
+version: 0.1.1
 name: { pt: Explorador de arquivos, en: File explorer }
 summary:
   pt: A árvore dos arquivos do projeto, com ícones por tipo e as cores do git
   en: "Your project file tree, with icons by type and git colors"
-author: pedroluizmossi
+author: Patrickaalves
 license: MIT
 min_app: 0.41.0
 items:
