@@ -3,7 +3,8 @@
 //   node fontes/mascote.mjs <nome> <pasta do agent-vision>
 //
 // Precisa do checkout do agent-vision com as dependências de `app/` instaladas, e do Playwright. O corpo é desenhado pelo mesmo
-// componente do app, e cada animação é parada em quatro momentos do ciclo dela.
+// componente do app, e cada animação é parada em quatro momentos do ciclo dela. O campo `css` do corpo, opcional, muda as cores do
+// rosto: o app desenha os olhos com tinta escura, que some num pelo preto.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
@@ -39,6 +40,7 @@ const page = `<!doctype html><style>${css}
 :root { --ui-muted-foreground: #8790a6; --ui-background: #fff; --ui-foreground: #39415a; --ui-muted: #e4e7ef; --color-waiting: #2f9fb5; --color-running: #3f8fd6; --color-completed: #37a873; --color-failed: #d9544a; --brand: #2f9fb5; --av-ease-out: ease-out; --av-companion-spark: #e9a83a; }
 body { margin: 0; display: flex; width: ${WIDTH * figures.length}px; }
 .av-companion { width: ${WIDTH}px; height: ${HEIGHT}px; flex: none; overflow: hidden; --av-companion-spark: #e9a83a; }
+${body.css ?? ""}
 </style>${figures.join("")}`;
 
 const { chromium } = await import("playwright").catch(() => createRequire("/")("playwright"));

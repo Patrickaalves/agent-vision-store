@@ -34,6 +34,13 @@
       "min_app": "0.41.0"
     }
   },
+  "black-cat-mascot": {
+    "1.0.0": {
+      "sha256": "77bd8b4bb15f8d77548b547e5d2b820f8bebc2fbffaa9292f714911a8dcf4d64",
+      "size": 491578,
+      "min_app": "0.41.0"
+    }
+  },
   "bug-hunt-workflow": {
     "1.0.0": {
       "sha256": "9ec6a5ea89889d9e09c7e93064ab9f2eb308c97b1953d76822381c6a39cf5cc7",
@@ -159,6 +166,13 @@
     "0.3.0": {
       "sha256": "c7dd22c596dd4da3b3f2ca3087e43a40a25288b9f9de5f92bab2788e5afb7455",
       "size": 81948,
+      "min_app": "0.41.0"
+    }
+  },
+  "tuxedo-cat-mascot": {
+    "1.0.0": {
+      "sha256": "f8d4b18605109c3628a55a37ba1de6834a950d5e704fb23cd5b9b87048d1d0fa",
+      "size": 522298,
       "min_app": "0.41.0"
     }
   }

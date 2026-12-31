@@ -99,10 +99,12 @@ class Skin(unittest.TestCase):
 
 
 class Mascot(unittest.TestCase):
-    def test_o_axolote_passa(self):
-        folder = ROOT / "packages" / "axolotl-mascot"
-        spec = json.loads((folder / "mascot.json").read_text())
-        self.assertEqual(art.mascot(spec, images(folder))[0], [])
+    def test_os_mascotes_da_loja_passam(self):
+        for name in ("axolotl", "black-cat", "tuxedo-cat"):
+            with self.subTest(name):
+                folder = ROOT / "packages" / f"{name}-mascot"
+                spec = json.loads((folder / "mascot.json").read_text())
+                self.assertEqual(art.mascot(spec, images(folder))[0], [])
 
     def test_a_folha_tem_a_largura_dos_gestos(self):
         spec = {"art": "a.png", "size": [10, 8], "frames": 2, "density": 3, "moods": ["resting", "working"]}
