@@ -7,11 +7,19 @@ Como o catálogo sai daqui e chega ao app, e o que configurar uma vez. Sem a cha
 | Job | O que faz | Vê a chave? |
 | --- | --- | --- |
 | **Conferir os pacotes** | testes, regras, registro, e monta os `.tar.gz` e o `index.json` | não |
-| **Assinar e publicar** | assina o índice e cria a release de cada versão nova | sim |
+| **Testar os plugins no Windows** | os testes dos plugins, onde eles rodam sem sandbox | não |
+| **Assinar e publicar** | espera a aprovação, assina o índice e cria a release de cada versão nova | sim |
 | **Pôr o catálogo no ar** | publica o `index.json` e a assinatura no GitHub Pages | não |
 
 O job que vê a chave não roda nenhum programa do repositório. Se uma release já existe, ele confere que o arquivo dela é idêntico ao
 registro, e para se não for.
+
+**Todo merge espera uma aprovação.** Abra a execução em **Actions**, clique em **Review deployments** e aprove o `catalogo`. Se outro commit
+entrar na `main` durante a espera, quem publica é a execução dele, que pede a própria aprovação. Um commit com `[skip ci]` não tem execução:
+nesse caso o job falha e mostra o comando que publica, `gh workflow run store.yml --ref main`.
+
+A conferência também avisa quando a cópia do SDK de um plugin ficou diferente da do agent-vision. É só um aviso: leve a cópia nova na próxima
+versão do plugin.
 
 ## Configurar
 

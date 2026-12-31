@@ -41,6 +41,22 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx tsc
           npm test
+      # Só avisa: levar o SDK novo a um plugin pede uma versão nova dele, e isso não pode travar a loja.
+      - name: Comparar a cópia do SDK com a do agent-vision
+        run: |
+          sdk=https://raw.githubusercontent.com/pedroluizmossi/agent-vision/master/crates/plugin-sdk
+          for pair in ts/av-plugin-sdk.ts python/av_plugin_sdk.py; do
+            name="$(basename "$pair")"
+            copies=(packages/*/plugin/"$name")
+            [[ -e "${copies[0]}" ]] || continue
+            if ! curl -fsSL --retry 3 --max-time 30 -o "$RUNNER_TEMP/$name" "$sdk/$pair"; then
+              echo "::warning::Não deu para baixar o $name do agent-vision: a cópia dos plugins não foi comparada."
+              continue
+            fi
+            for copy in "${copies[@]}"; do
+              cmp -s "$copy" "$RUNNER_TEMP/$name" || echo "::warning file=$copy::O SDK do agent-vision mudou. Leve a cópia nova na próxima versão deste plugin."
+            done
+          done
       - name: Testar as regras
         run: python -m unittest discover -s tests
       - name: Conferir os desenhos gerados
@@ -61,16 +77,36 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # No Windows os plugins rodam sem sandbox, com outros caminhos e outro fim de linha.
+  plugins-windows:
+    name: Testar os plugins no Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Testar os plugins
+        working-directory: fontes/plugins
+        shell: bash
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+
   # O único job que vê a chave. Ele não roda nenhum programa do repositório: só lê o que o anterior montou.
   publish:
     name: Assinar e publicar
-    needs: check
+    needs: [check, plugins-windows]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: catalogo
     permissions:
       contents: write
+      actions: read
     outputs:
       ready: ${{ steps.key.outputs.ready }}
     env:
@@ -86,9 +122,18 @@ jobs:
           if [[ -z "$KEY" ]]; then
             echo "::notice::Sem a chave do catálogo (STORE_SIGNING_KEY): os pacotes foram conferidos, e nada foi publicado."
             ready=false
-          elif [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
-            echo "::notice::A main já andou: quem publica é a execução do commit mais novo."
-            ready=false
+          else
+            newest="$(gh api "repos/$GH_REPO/commits/main" --jq .sha)"
+            if [[ "$newest" != "$GITHUB_SHA" ]]; then
+              # Um commit com `[skip ci]` não tem execução: sem este erro, a publicação se perderia em silêncio.
+              runs="$(gh api "repos/$GH_REPO/actions/workflows/store.yml/runs?head_sha=$newest&branch=main" --jq '[.workflow_runs[] | select(.conclusion != "cancelled")] | length')"
+              if [[ "$runs" == 0 ]]; then
+                echo "::error::Nada foi publicado: a main já andou, e o commit mais novo não tem execução. Rode: gh workflow run store.yml --repo $GH_REPO --ref main"
+                exit 1
+              fi
+              echo "::notice::A main já andou: quem publica é a execução do commit mais novo."
+              ready=false
+            fi
           fi
           echo "ready=$ready" >> "$GITHUB_OUTPUT"
       - if: steps.key.outputs.ready == 'true'
