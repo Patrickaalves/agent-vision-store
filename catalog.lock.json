@@ -20,10 +20,31 @@
       "min_app": "0.41.0"
     }
   },
+  "explorer-plugin": {
+    "0.1.0": {
+      "sha256": "9b6113fe5dede8695a3df2177a0f19193865258aac545d7d83972718a33192ad",
+      "size": 1433728,
+      "min_app": "0.41.0"
+    }
+  },
+  "git-plugin": {
+    "0.1.0": {
+      "sha256": "04320de19e35bf5b120a9da21bac5646e94ab0a3e55ad5f7d768a0350af7d3d4",
+      "size": 112668,
+      "min_app": "0.41.0"
+    }
+  },
   "pines-theme": {
     "1.0.0": {
       "sha256": "27f4660e0a0ea1c6f6222d2f19257068a160867fb69731352d96ef4ec42f8d22",
       "size": 10263,
+      "min_app": "0.41.0"
+    }
+  },
+  "search-plugin": {
+    "0.1.0": {
+      "sha256": "930b51f6795ca62ebe63f89573ad447b8ed10e8cf40b406149fd2103cf6d2a8b",
+      "size": 102428,
       "min_app": "0.41.0"
     }
   },

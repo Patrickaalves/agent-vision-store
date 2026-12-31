@@ -30,6 +30,9 @@ Um plugin executa código, então a loja mostra o que ele pede antes de baixar, 
 | [Axolote](packages/axolotl-mascot) | mascote com os doze gestos do companheiro |
 | [My TODO](packages/todo-plugin) | plugin com as suas pendências por prazo, prioridade e projeto |
 | [Excalidraw](packages/excalidraw-plugin) | plugin de quadros para desenhar junto com os agents |
+| [Explorador de arquivos](packages/explorer-plugin) | plugin com a árvore dos arquivos dos projetos |
+| [Git](packages/git-plugin) | plugin com as mudanças do projeto e o grafo dos commits |
+| [Pesquisar](packages/search-plugin) | plugin que pesquisa e substitui texto nos projetos |
 
 ![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
 

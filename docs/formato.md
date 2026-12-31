@@ -161,7 +161,8 @@ app mostra antes de instalar. Ao receber o pacote, ele confere que o manifesto p
 no Linux. No Windows, onde não há sandbox, cada versão pede a confiança de novo.
 
 O código fica em `packages/<id>-plugin/plugin/`, e os testes, em `fontes/plugins/<id>/`. A tela do Excalidraw (`ui/board.html`) é gerada: mude
-`fontes/plugins/excalidraw/ui-src/` e rode lá `pnpm install --frozen-lockfile && pnpm build`.
+`fontes/plugins/excalidraw/ui-src/` e rode lá `pnpm install --frozen-lockfile && pnpm build`. Os ícones do Explorador (`icons/material.json`) também são:
+rode `python3 fontes/plugins/explorer/icones.py <pasta do material-icon-theme>`.
 
 ## O registro
 
