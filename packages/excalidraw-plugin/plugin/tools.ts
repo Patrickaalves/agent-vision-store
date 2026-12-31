@@ -1,5 +1,5 @@
 import { text, toolError, type Config, type Tool, type ToolContext, type ToolResult } from "./av-plugin-sdk.ts";
-import type { BoardStore } from "./store.ts";
+import type { BoardStore, ExcalidrawElement } from "./store.ts";
 
 export const BOARD_UI_URI = "ui://excalidraw/board.html";
 
@@ -60,12 +60,16 @@ export function catalog(): Tool[] {
     },
     {
       name: "get_board",
-      description: "Lê os metadados e os elementos de um quadro Excalidraw pelo id. As imagens coladas vêm só como elemento, sem o conteúdo.",
+      description: "Lê os metadados e os elementos de um quadro Excalidraw pelo id, só com o que serve para entender e mudar o desenho. Num quadro grande, peça só alguns elementos com `ids`. As imagens coladas vêm sem o conteúdo.",
       annotations: { readOnlyHint: true },
       _meta: { ui: { resourceUri: BOARD_UI_URI } },
       inputSchema: {
         type: "object",
-        properties: { id: { type: "string", description: "ID do quadro." } },
+        properties: {
+          id: { type: "string", description: "ID do quadro." },
+          ids: { type: "array", items: { type: "string" }, description: "Só estes elementos, com o que está dentro deles (rótulo, conteúdo da moldura) e as setas presas a eles." },
+          full: { type: "boolean", description: "Todos os campos do arquivo `.excalidraw`, como o editor os guarda. Fica muitas vezes maior." },
+        },
         required: ["id"],
       },
     },
@@ -235,10 +239,69 @@ export function catalog(): Tool[] {
   ];
 }
 
+/** Acima disto a visão geral deixa de fora a aparência: a CLI guarda num arquivo uma resposta perto de 100 mil caracteres, e o agent não a lê. */
+const OVERVIEW_CHARS = 60_000;
+const LOOKS = ["strokeColor", "backgroundColor", "strokeStyle", "opacity", "fontSize", "groupIds", "points", "angle"];
+
+const round = (n: number) => Math.round(n * 10) / 10;
+const boundTo = (binding: unknown) => (binding as { elementId?: string } | null | undefined)?.elementId;
+
+/** O elemento com o que um agent usa: os campos que `update_board` aceita, fora os que estão no valor padrão. */
+function briefElement(e: ExcalidrawElement): Record<string, unknown> {
+  const out: Record<string, unknown> = { id: e.id, type: e.type, x: round(e.x), y: round(e.y), width: round(e.width), height: round(e.height) };
+  const from = boundTo(e.startBinding), to = boundTo(e.endBinding);
+  const optional: Record<string, unknown> = {
+    // A quebra de linha automática é do editor: o texto do agent é o original.
+    text: e.type === "text" ? (e.originalText ?? e.text) : undefined,
+    fontSize: e.type === "text" ? e.fontSize : undefined,
+    name: e.name ?? undefined,
+    containerId: e.containerId ?? undefined,
+    frameId: e.frameId ?? undefined,
+    from, to,
+    groupIds: e.groupIds?.length ? e.groupIds : undefined,
+    link: e.link ?? undefined,
+    strokeColor: e.strokeColor === "#1e1e1e" ? undefined : e.strokeColor,
+    backgroundColor: e.backgroundColor === "transparent" ? undefined : e.backgroundColor,
+    strokeStyle: e.strokeStyle === "solid" ? undefined : e.strokeStyle,
+    opacity: e.opacity === 100 ? undefined : e.opacity,
+    angle: e.angle ? Math.round(e.angle * 1000) / 1000 : undefined,
+  };
+  // A seta presa dos dois lados se refaz pelas formas; o traço à mão não se edita ponto a ponto.
+  if (e.type === "freedraw") optional.points_omitted = e.points?.length ?? 0;
+  else if (e.points && !(from && to)) optional.points = e.points.map((point) => point.map(round));
+  for (const [key, value] of Object.entries(optional)) if (value !== undefined) out[key] = value;
+  return out;
+}
+
+/** Os elementos pedidos, o que está dentro deles e as setas presas a eles. */
+function pick(elements: ExcalidrawElement[], ids: string[]): ExcalidrawElement[] {
+  const wanted = new Set(ids);
+  const near = new Set(elements.filter((e) =>
+    [e.id, e.containerId, e.frameId, boundTo(e.startBinding), boundTo(e.endBinding)].some((id) => typeof id === "string" && wanted.has(id))).map((e) => e.id));
+  // O rótulo do que a moldura ou a seta trouxe.
+  return elements.filter((e) => near.has(e.id) || (typeof e.containerId === "string" && near.has(e.containerId)));
+}
+
 /** O quadro como um agent o lê: sem o apagado e sem as imagens em base64. Se ainda não couber, sem os pontos dos traços à mão. */
-function boardForAgent(found: NonNullable<ReturnType<BoardStore["get"]>>): ToolResult {
+function boardForAgent(found: NonNullable<ReturnType<BoardStore["get"]>>, ids: string[] | null, whole: boolean): ToolResult {
   const { files: _files, ...scene } = found.scene;
-  const elements = scene.elements.filter((e) => !e.isDeleted);
+  const drawn = scene.elements.filter((e) => !e.isDeleted);
+  const elements = ids ? pick(drawn, ids) : drawn;
+  const missing = ids?.filter((id) => !drawn.some((e) => e.id === id)) ?? [];
+  if (!whole) {
+    const answer = (shown: unknown[], note?: string) => JSON.stringify({
+      meta: found.meta, ...(note ? { note } : {}), ...(missing.length ? { missing } : {}), scene: { elements: shown }, _meta: { ui: { resourceUri: BOARD_UI_URI } },
+    });
+    const brief = elements.map(briefElement);
+    let reply = answer(brief);
+    if (!ids && reply.length > OVERVIEW_CHARS) {
+      const overview = brief.map((e) => Object.fromEntries(Object.entries(e).filter(([key]) => !LOOKS.includes(key))));
+      reply = answer(overview, `Quadro grande: sem ${LOOKS.join(", ")}. Para ver esses campos, peça os elementos com \`ids\`.`);
+    }
+    const short = text(reply);
+    return Buffer.byteLength(JSON.stringify(short)) <= MAX_AGENT_BYTES ? short
+      : toolError(`O quadro tem ${elements.length} elementos e não cabe numa resposta. Peça alguns com \`ids\` ou use \`get_board_image\` para vê-lo.`);
+  }
   const reply = (shown: unknown[]) => text(JSON.stringify({ meta: found.meta, scene: { ...scene, elements: shown }, _meta: { ui: { resourceUri: BOARD_UI_URI } } }));
   const fits = (result: ToolResult) => Buffer.byteLength(JSON.stringify(result)) <= MAX_AGENT_BYTES;
   const full = reply(elements);
@@ -268,7 +331,8 @@ export function invoke(
         const id = String(args.id ?? "");
         const found = store.get(id);
         if (!found) return toolError(`Quadro não encontrado: ${id}`);
-        return boardForAgent(found);
+        const ids = Array.isArray(args.ids) ? args.ids.filter((one): one is string => typeof one === "string") : [];
+        return boardForAgent(found, ids.length ? ids : null, args.full === true);
       }
       case "create_board": {
         const title = String(args.title ?? "Quadro sem título");

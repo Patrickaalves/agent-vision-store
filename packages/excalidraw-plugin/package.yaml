@@ -1,6 +1,6 @@
 schema: agent-vision/package@1
 id: excalidraw-plugin
-version: 0.2.3
+version: 0.2.4
 name: { pt: Excalidraw, en: Excalidraw }
 summary:
   pt: Quadros para desenhar junto com os agents, no formato .excalidraw

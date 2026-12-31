@@ -27,6 +27,11 @@ shots:
       pt: "O quadro inteiro, com as ferramentas de desenho em cima"
       en: "The whole board, with the drawing tools on top"
 changes:
+  - version: 0.2.4
+    date: 2026-12-31
+    notes:
+      - pt: "Os agents leem um quadro grande muito mais rápido, e podem pedir só uma parte dele."
+        en: "Agents read a large board much faster, and can ask for just part of it."
   - version: 0.2.3
     date: 2026-12-31
     notes:

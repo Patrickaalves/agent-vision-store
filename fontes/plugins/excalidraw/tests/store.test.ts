@@ -321,3 +321,44 @@ test("a cópia leva as imagens e muda sem mexer no original", (t) => {
   assert.equal(Object.keys(store.get(copy.id)!.scene.files).length, 1);
   assert.equal(store.list().length, 2);
 });
+
+test("o agent recebe só o que serve para mudar o desenho, e pode pedir uma parte", (t) => {
+  const { store } = setup(t);
+  const { meta } = store.create("A", [
+    { ...box("a"), text: "Início" }, box("b", 400), box("solta", 900),
+    { id: "s", type: "arrow", from: "a", to: "b", text: "vai" },
+    { id: "m", type: "frame", name: "Etapa", children: ["b"] },
+  ]);
+  const read = (args = {}) => {
+    const { missing, scene } = JSON.parse((invoke(store, {}, "get_board", { id: meta.id, ...args }, {}).content[0] as { text: string }).text);
+    return { missing, elements: scene.elements as Record<string, unknown>[] };
+  };
+  const { elements } = read();
+  const of = (id: string) => elements.find((e) => e.id === id)!;
+  assert.deepEqual(of("solta"), { id: "solta", type: "rectangle", x: 900, y: 0, width: 180, height: 90 });
+  const { from, to, points } = of("s");
+  assert.deepEqual([from, to, points], ["a", "b", undefined]);
+  assert.deepEqual([of("m").name, of("b").frameId], ["Etapa", "m"]);
+  assert.equal(elements.find((e) => e.containerId === "a")!.text, "Início");
+  // O que ele leu serve para mudar: os ids são os mesmos.
+  assert.deepEqual(store.updateElements(meta.id, { update: [{ id: "solta", x: 950 }] }).ignored, []);
+
+  // Um elemento vem com o rótulo e com as setas presas a ele (e o rótulo delas).
+  const part = read({ ids: ["a", "sumiu"] });
+  assert.deepEqual(part.missing, ["sumiu"]);
+  assert.deepEqual(part.elements.map((e) => e.text ?? e.id).sort(), ["Início", "a", "s", "vai"]);
+
+  const full = read({ full: true }).elements;
+  assert.ok("versionNonce" in full[0]! && JSON.stringify(elements).length * 3 < JSON.stringify(full).length);
+});
+
+test("a visão geral de um quadro grande deixa a aparência de fora e diz como pedi-la", (t) => {
+  const { store } = setup(t);
+  const { meta } = store.create("A", Array.from({ length: 600 }, (_, i) => ({ ...box(`e${i}`, i * 200), strokeColor: "#1971c2", backgroundColor: "#e7f5ff", groupIds: ["g"] })));
+  const read = (args = {}) => JSON.parse((invoke(store, {}, "get_board", { id: meta.id, ...args }, {}).content[0] as { text: string }).text);
+  const all = read();
+  assert.equal(all.scene.elements.length, 600);
+  assert.ok(/`ids`/.test(all.note) && !("strokeColor" in all.scene.elements[0]));
+  const one = read({ ids: ["e7"] });
+  assert.deepEqual([one.note, one.scene.elements[0].strokeColor], [undefined, "#1971c2"]);
+});
