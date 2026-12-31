@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: artificial-analysis-plugin
+version: 2.0.0
+name: { pt: Artificial Analysis, en: Artificial Analysis }
+summary:
+  pt: Benchmarks e preços de modelos pela API do Artificial Analysis
+  en: Model benchmarks and pricing from the Artificial Analysis API
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - type: plugin
+    id: artificial-analysis
+    path: plugin
+    needs: { pt: Python 3.9 ou mais novo, en: Python 3.9 or newer }
