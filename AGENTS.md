@@ -16,7 +16,7 @@ scripts/art.py         as regras de visual e mascote (imagens, medidas e lugares
 scripts/library.py     as regras de servidor MCP, skill, preset e workflow
 scripts/check_workflows.py  confere os workflows com o leitor do app
 scripts/showcase.py    as regras da vitrine
-scripts/pr_labels.py   põe em cada PR as labels de tamanho e de área; as faixas e as pastas ficam no topo dele
+scripts/pr_labels.py   põe em cada PR as labels de tamanho, de área e de tipo (este sai do título); as faixas e as pastas ficam no topo dele
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e do Axolote; não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
