@@ -7,15 +7,21 @@ máquina. Cada pasta de `packages/` é um pacote que o app instala com um clique
 abra a **Loja**, no cabeçalho do app. Por enquanto só entram pacotes nossos: vamos abrir para outras pessoas quando houver como revisar o
 que chega e tirar do ar o que der problema.
 
-![A tela da loja no app, com os pacotes e os botões Experimentar e Instalar](docs/imagens/loja-descobrir.webp)
+![A loja no app: três destaques, as coleções e as novidades](docs/imagens/loja-descobrir.webp)
+
+Cada pacote tem uma página, com prints, um exemplo e o que mudou em cada versão:
+
+![A página do plugin Git, com o print da tela dele e o que ele pede ao lado](docs/imagens/loja-pagina.webp)
+
+Uma **coleção** junta pacotes que funcionam bem juntos. Você lê tudo de uma vez e tira o que não quer:
+
+![A coleção Kit de revisão, com o motivo de cada pacote e o botão para instalar os quatro](docs/imagens/loja-colecao.webp)
 
 **Experimentar** mostra o pacote no app inteiro, sem instalar nada. Aqui, o Espaço em prévia, com o Axolote já instalado:
 
 ![O Mundo no visual Espaço, com um axolote em cada lua e a faixa que diz que nada foi instalado](docs/imagens/loja-mundo.webp)
 
-Um plugin executa código, então a loja mostra o que ele pede antes de baixar, e ele só liga depois que você aprova:
-
-![O que o My TODO pede: Node.js, sem rede e nenhuma permissão na API](docs/imagens/loja-plugin-pede.webp)
+Um plugin executa código, então a página dele mostra o que ele pede antes de baixar, e ele só liga depois que você aprova.
 
 Uma skill, um preset ou um workflow é um texto que os agents vão seguir, então você lê tudo antes de instalar:
 
@@ -48,7 +54,7 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 ![O visual Espaço, com o Axolote em duas luas](docs/imagens/espaco.webp)
 
 O Mundo é uma tela do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
-está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem a partir do agent-vision 0.42.0.
+está fazendo. Os servidores MCP, as skills, os presets, os workflows, as páginas e as coleções aparecem a partir do agent-vision 0.42.0.
 
 ## Como funciona
 
