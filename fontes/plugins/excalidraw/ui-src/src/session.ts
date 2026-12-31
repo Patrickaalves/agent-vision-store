@@ -13,6 +13,8 @@ export interface BoardMeta {
   id: string;
   title: string;
   element_count: number;
+  /** O lugar na lista. */
+  position: number;
   updated_at: string;
   snapshot_at?: string;
 }

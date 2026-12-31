@@ -6,6 +6,8 @@ import type { ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excal
 import {
   BoardSession, fileParts, isGone, loadScene, ONE_CALL_BYTES, sceneParts, UnsavedError, type BoardMeta, type SaveReply,
 } from "./session.ts";
+import { orderSaver } from "./order.ts";
+import { useReorder } from "./reorder.ts";
 import { closestLanguage, textsFor } from "./texts.ts";
 
 type Elements = Parameters<NonNullable<ExcalidrawProps["onChange"]>>[0];
@@ -193,6 +195,21 @@ export function App() {
 
   const fail = useCallback((error: unknown) => setStatus(texts.current.error(message(error))), []);
 
+  /** O último quadro que mudou de lugar, e o que o leitor de tela diz dele. */
+  const [moved, setMoved] = useState({ id: "", text: "" });
+  /** A gravação da ordem em curso: fechar a tela espera por ela. */
+  const ordering = useRef<Promise<void>>(undefined);
+  const saveOrder = useMemo(() => orderSaver<{ boards?: BoardMeta[] }>({
+    send: (ids) => callTool("reorder_boards", { ids }),
+    // A ordem que vale é a gravada.
+    reload: () => callTool("list_boards", {}),
+    show: (reply) => setBoards(reply.boards ?? []),
+    fail: (error) => {
+      fail(error);
+      setMoved({ id: "", text: texts.current.error(message(error)) });
+    },
+  }), [fail]);
+
   // Uma sessão por tela. O que ela usa daqui é referência ou `setState`, que não mudam.
   const session = useMemo(() => {
     const snapshot = async () => {
@@ -322,7 +339,8 @@ export function App() {
     // O cartão da conversa, ou o painel aberto a partir dele, já disse que quadro mostrar.
     if (card.current && wanted) return;
     if (wanted && list.some((b) => b.id === wanted)) return;
-    if (list.length) return openBoard(list[0].id);
+    // O último em que se mexeu, onde quer que ele esteja na lista.
+    if (list.length) return openBoard(list.reduce((last, b) => (b.updated_at > last.updated_at ? b : last)).id);
     const created = await callTool<{ meta: BoardMeta }>("create_board", { title: texts.current.mainBoard, elements: [] });
     setBoards([created.meta]);
     await openBoard(created.meta.id);
@@ -363,7 +381,7 @@ export function App() {
       }
       if (msg.method === "ui/resource-teardown") {
         // O host vai fechar o iframe e espera um instante pelo que falta gravar.
-        void session.flush().finally(() => window.parent.postMessage({ jsonrpc: "2.0", id: msg.id, result: {} }, "*"));
+        void Promise.allSettled([session.flush(), ordering.current]).then(() => window.parent.postMessage({ jsonrpc: "2.0", id: msg.id, result: {} }, "*"));
         return;
       }
       if (msg.method === "ui/notifications/host-context-changed") {
@@ -474,7 +492,7 @@ export function App() {
   const createNewBoard = async () => {
     try {
       const created = await callTool<{ meta: BoardMeta }>("create_board", { title: `${t.board} ${boards.length + 1}`, elements: [] });
-      setBoards((prev) => [created.meta, ...prev]);
+      setBoards((prev) => [...prev.filter((b) => b.id !== created.meta.id), created.meta]);
       await openBoard(created.meta.id);
     } catch (error) {
       fail(error);
@@ -490,6 +508,22 @@ export function App() {
       fail(error);
     }
   };
+
+  const reorder = useReorder(boards, (next, id) => {
+    setBoards(next);
+    const place = next.findIndex((b) => b.id === id);
+    setMoved({ id, text: t.moved(next[place].title, place + 1, next.length) });
+    ordering.current = saveOrder(next.map((b) => b.id));
+  });
+  // O quadro novo entra no fim, que pode estar fora da vista.
+  const boardList = reorder.list;
+  useEffect(() => {
+    boardList.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+  }, [activeId, sidebarOpen, boardList]);
+  // Levado pelo teclado, ele também pode sair da vista. Só ao mudar de lugar: a lista muda por outros motivos.
+  useEffect(() => {
+    boardList.current?.children[boards.findIndex((b) => b.id === moved.id)]?.scrollIntoView({ block: "nearest" });
+  }, [moved, boardList]);
 
   const renameActive = () => {
     // Só passar pelo campo não renomeia: o nome dele pode ser mais velho que o do agent.
@@ -509,10 +543,11 @@ export function App() {
               {t.newBoard}
             </button>
           </div>
-          <div className="av-board-list">
-            {boards.map((b) => (
-              <div className="av-board-row" key={b.id}>
+          <div className="av-board-list" ref={reorder.list}>
+            {reorder.shown.map((b) => (
+              <div className={`av-board-row ${b.id === reorder.dragging ? "dragging" : ""}`} key={b.id}>
                 <button
+                  {...(boards.length > 1 ? { ...reorder.rowProps(b.id), title: `${b.title}\n${t.moveHint}`, "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown" } : {})}
                   className={`av-board-item ${b.id === activeId ? "active" : ""}`}
                   onClick={() => {
                     if (window.innerWidth < NARROW) setSidebarOpen(false);
@@ -536,6 +571,7 @@ export function App() {
               </div>
             ))}
           </div>
+          <div className="av-sr-only" role="status" aria-live="polite">{moved.text}</div>
         </aside>
       )}
       <main className="av-main">

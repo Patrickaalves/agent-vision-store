@@ -54,7 +54,7 @@ export function catalog(): Tool[] {
   return [
     {
       name: "list_boards",
-      description: "Lista os quadros Excalidraw salvos (com id, título, contagem de elementos e data).",
+      description: "Lista os quadros Excalidraw salvos, na ordem em que aparecem no app (com id, título, contagem de elementos e data).",
       annotations: { readOnlyHint: true },
       inputSchema: { type: "object", properties: {} },
     },
@@ -142,6 +142,16 @@ export function catalog(): Tool[] {
         type: "object",
         properties: { id: { type: "string" }, title: { type: "string" } },
         required: ["id", "title"],
+      },
+    },
+    {
+      name: "reorder_boards",
+      description: "Muda a ordem dos quadros na lista do app. Mande os ids na ordem desejada, do primeiro ao último: os quadros que ficarem de fora não saem do lugar, então, para levar um ao começo, mande todos os de `list_boards`. Devolve a lista nova; `ignored` tem os ids que não existem.",
+      annotations: { readOnlyHint: false },
+      inputSchema: {
+        type: "object",
+        properties: { ids: { type: "array", items: { type: "string" }, minItems: 1, description: "Os ids dos quadros, na ordem nova." } },
+        required: ["ids"],
       },
     },
     {
@@ -369,6 +379,12 @@ export function invoke(
       case "duplicate_board": {
         const copy = store.duplicate(String(args.id ?? ""), typeof args.title === "string" ? args.title : undefined);
         return text(JSON.stringify({ meta: copy, _meta: { ui: { resourceUri: BOARD_UI_URI } } }));
+      }
+      case "reorder_boards": {
+        const ids = Array.isArray(args.ids) ? args.ids.filter((one): one is string => typeof one === "string") : [];
+        if (!ids.length) return toolError("Diga em `ids` a ordem dos quadros.");
+        const { ignored } = store.reorder(ids);
+        return text(JSON.stringify({ boards: store.list(projectId), ...(ignored.length ? { ignored } : {}) }));
       }
       case "delete_board": {
         const id = String(args.id ?? "");

@@ -91,6 +91,11 @@
       "sha256": "0ffbe23c45fac808b219676c3741dca5f1f31ca32519334fa474e93175b3286e",
       "size": 8786613,
       "min_app": "0.41.0"
+    },
+    "0.3.0": {
+      "sha256": "8bccacb951d73916ec160e55d2c9339f9e11715e65737a5f4469719db9529e85",
+      "size": 8786613,
+      "min_app": "0.41.0"
     }
   },
   "explorer-plugin": {
