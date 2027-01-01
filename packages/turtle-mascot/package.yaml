@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: turtle-mascot
+version: 1.0.0
+name: { pt: "Tartaruga", en: "Turtle" }
+summary:
+  pt: "Uma tartaruga de faixa na testa, em desenho liso e em pixel art"
+  en: "A turtle with a headband, as a smooth drawing and in pixel art"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: turtle, path: mascot.json, name: { pt: Tartaruga, en: Turtle } }
+  - { type: mascot, id: turtle-pixel, path: pixel.json, name: { pt: Tartaruga em pixel art, en: Pixel art turtle } }

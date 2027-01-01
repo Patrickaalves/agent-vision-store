@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: pixel-owl-icon
+version: 1.0.0
+name: { pt: "Coruja em pixel art", en: "Pixel art owl" }
+summary:
+  pt: "A coruja em 32 x 32 pixels, com contorno escuro"
+  en: "The owl in 32 x 32 pixels, with a dark outline"
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.1
+items:
+  - { type: icon, id: pixel-owl, path: owl.svg }

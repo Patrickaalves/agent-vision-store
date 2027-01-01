@@ -1,4 +1,4 @@
-"""As regras dos visuais do Mundo e dos mascotes: o formato, a medida de cada imagem e os lugares dentro do desenho.
+"""As regras dos visuais do Mundo, dos mascotes e dos ícones: o formato, a medida de cada imagem e os lugares dentro do desenho.
 
 O formato é o do app (`app/src/lib/skins.ts`, no agent-vision), e o app confere de novo ao instalar. Aqui se confere também o que só dá
 para ver com a imagem na mão.
@@ -48,6 +48,27 @@ def svg_problems(data):
     if not box:
         found.append("o SVG precisa de `viewBox` a partir de 0 0")
     return sorted(set(found)), tuple(map(float, box.groups())) if box else None
+
+
+# O lado de um ícone em PNG. Menos que isso fica borrado na janela, e mais só pesa.
+ICON = (128, 1024)
+MAX_ICON = 256 * 1024
+
+
+def icon(name, data):
+    """Um ícone do app: uma imagem quadrada. O app a desenha em 128 px para a janela e a bandeja."""
+    if name.endswith(".svg"):
+        found, size = svg_problems(data)
+    else:
+        size = png_size(data) if name.endswith(".png") else None
+        found = [] if size else ["o ícone é um .svg ou um .png"]
+        if size and not all(ICON[0] <= side <= ICON[1] for side in size):
+            found.append(f"o ícone em PNG tem de {ICON[0]} a {ICON[1]} px de lado")
+    if size and size[0] != size[1]:
+        found.append(f"o ícone precisa ser quadrado, e este tem {size[0]:g}x{size[1]:g}")
+    if len(data) > MAX_ICON:
+        found.append(f"o ícone passa de {MAX_ICON >> 10} KiB")
+    return found
 
 
 class _Reader:

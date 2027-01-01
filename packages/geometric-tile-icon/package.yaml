@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: geometric-tile-icon
+version: 1.0.0
+name: { pt: "Coruja no quadrado", en: "Square owl" }
+summary:
+  pt: "A coruja do agent-vision ocupando um quadrado de cantos arredondados"
+  en: "The agent-vision owl filling a rounded square"
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.1
+items:
+  - { type: icon, id: geometric-tile, path: owl.svg }

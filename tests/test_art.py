@@ -47,6 +47,21 @@ class Svg(unittest.TestCase):
         self.assertIsNone(art.svg_problems(svg(box="-1 0 10 10"))[1])
 
 
+class Icon(unittest.TestCase):
+    def test_o_icone_e_uma_imagem_quadrada(self):
+        for name, data in (("a.svg", svg()), ("a.png", png(256, 256))):
+            self.assertEqual(art.icon(name, data), [])
+        for name, data, reason in (
+            ("a.svg", svg(box="0 0 10 12"), "quadrado"),
+            ("a.svg", svg("<script/>"), "`script`"),
+            ("a.png", png(64, 64), "de 128 a 1024"),
+            ("a.png", b"GIF89a", ".svg ou um .png"),
+            ("a.png", png(256, 256) + bytes(art.MAX_ICON), "256 KiB"),
+        ):
+            with self.subTest(reason):
+                self.assertTrue(any(reason in problem for problem in art.icon(name, data)))
+
+
 class Skin(unittest.TestCase):
     def setUp(self):
         self.spec = json.loads((SKIN / "skin.json").read_text())

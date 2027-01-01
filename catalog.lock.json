@@ -20,6 +20,13 @@
       "min_app": "0.41.0"
     }
   },
+  "anime-owl-icon": {
+    "1.0.0": {
+      "sha256": "d18b31b07e57837815fe5f047db8768f2a273dc99e9f343e1c9711ac4156bd49",
+      "size": 10263,
+      "min_app": "0.45.1"
+    }
+  },
   "artificial-analysis-plugin": {
     "2.0.0": {
       "sha256": "540799835ff1da5fc870340ceefb6e00d61375205cb0e9189b96debfdce990c3",
@@ -30,6 +37,13 @@
   "axolotl-mascot": {
     "1.0.0": {
       "sha256": "04db05635a51f3d1dbb9930c494b9ccf7b848853f1929931647dcf90863b9634",
+      "size": 327728,
+      "min_app": "0.41.0"
+    }
+  },
+  "bee-mascot": {
+    "1.0.0": {
+      "sha256": "2efb3abb1cd473d708e5e2268285344a70f7bb80853c3b03497eb08a3f33717d",
       "size": 327728,
       "min_app": "0.41.0"
     }
@@ -51,6 +65,13 @@
       "sha256": "9ec6a5ea89889d9e09c7e93064ab9f2eb308c97b1953d76822381c6a39cf5cc7",
       "size": 10263,
       "min_app": "0.42.0"
+    }
+  },
+  "cat-mascot": {
+    "1.0.0": {
+      "sha256": "2d69255e1f3fb6743a2ff91343902aee7eace5a9ebabc76ba4e5a25e54136386",
+      "size": 378928,
+      "min_app": "0.41.0"
     }
   },
   "context7-mcp": {
@@ -115,6 +136,34 @@
       "min_app": "0.41.0"
     }
   },
+  "feather-icon": {
+    "1.0.0": {
+      "sha256": "3574afe33d3e88bf2964cd5b6a7917aa810528e5be8b1c4c674028412c1a2914",
+      "size": 10263,
+      "min_app": "0.45.1"
+    }
+  },
+  "feather-tile-icon": {
+    "1.0.0": {
+      "sha256": "0ab16fdb252a4ab1037b2b8033d965d6b208ab0161c2fee13354d2b910ddd17d",
+      "size": 10263,
+      "min_app": "0.45.1"
+    }
+  },
+  "fox-mascot": {
+    "1.0.0": {
+      "sha256": "f4955471ac141c43b15ed5221ce80fa14d52b67a57a8afaccf8844e26f8f2a8e",
+      "size": 368688,
+      "min_app": "0.41.0"
+    }
+  },
+  "geometric-tile-icon": {
+    "1.0.0": {
+      "sha256": "522fff3f7af2f917126cf5637d411a0997027e24c1ae931aa9e5b075186a3473",
+      "size": 10263,
+      "min_app": "0.45.1"
+    }
+  },
   "git-plugin": {
     "0.1.0": {
       "sha256": "04320de19e35bf5b120a9da21bac5646e94ab0a3e55ad5f7d768a0350af7d3d4",
@@ -132,6 +181,20 @@
       "min_app": "0.45.0"
     }
   },
+  "octopus-mascot": {
+    "1.0.0": {
+      "sha256": "90ded73aac0c364c66400591ec2c65145ae15f316a2184350c010261589f3adf",
+      "size": 368688,
+      "min_app": "0.41.0"
+    }
+  },
+  "origami-icon": {
+    "1.0.0": {
+      "sha256": "505f49b2449469e776f9a2460a94886dee24c07616697a5fe16851a114309523",
+      "size": 10263,
+      "min_app": "0.45.1"
+    }
+  },
   "pines-theme": {
     "1.0.0": {
       "sha256": "27f4660e0a0ea1c6f6222d2f19257068a160867fb69731352d96ef4ec42f8d22",
@@ -139,11 +202,25 @@
       "min_app": "0.41.0"
     }
   },
+  "pixel-owl-icon": {
+    "1.0.0": {
+      "sha256": "0d0a908d3379e0f3d494332e50eb2312a4d7fe8ba6397599bf8281a61bd77b6b",
+      "size": 10263,
+      "min_app": "0.45.1"
+    }
+  },
   "release-notes-workflow": {
     "1.0.0": {
       "sha256": "5be75199c887d8876c8cacda52ed628aa20051be08d1e0b1b7d2c62d5713514d",
       "size": 10263,
       "min_app": "0.42.0"
+    }
+  },
+  "robot-mascot": {
+    "1.0.0": {
+      "sha256": "0f7eed09e341da979bb55245f200af61c3430a0ccc4151dc730c2e32e2e7eaeb",
+      "size": 297003,
+      "min_app": "0.41.0"
     }
   },
   "search-plugin": {
@@ -181,6 +258,13 @@
     "0.3.0": {
       "sha256": "c7dd22c596dd4da3b3f2ca3087e43a40a25288b9f9de5f92bab2788e5afb7455",
       "size": 81948,
+      "min_app": "0.41.0"
+    }
+  },
+  "turtle-mascot": {
+    "1.0.0": {
+      "sha256": "8c85b48cb9bd9956f758b24725b11589d396e20c19fa0748f66acd64b34f1959",
+      "size": 327728,
       "min_app": "0.41.0"
     }
   },

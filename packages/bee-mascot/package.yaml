@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: bee-mascot
+version: 1.0.0
+name: { pt: "Abelha", en: "Bee" }
+summary:
+  pt: "Uma abelha de gravata-borboleta, em desenho liso e em pixel art"
+  en: "A bee in a bow tie, as a smooth drawing and in pixel art"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: bee, path: mascot.json, name: { pt: Abelha, en: Bee } }
+  - { type: mascot, id: bee-pixel, path: pixel.json, name: { pt: Abelha em pixel art, en: Pixel art bee } }

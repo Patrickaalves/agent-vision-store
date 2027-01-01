@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: anime-owl-icon
+version: 1.0.0
+name: { pt: "Coruja de anime", en: "Anime owl" }
+summary:
+  pt: "Uma coruja de corpo inteiro, de olhos grandes, acenando"
+  en: "A full-body owl with big eyes, waving"
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.1
+items:
+  - { type: icon, id: anime-owl, path: owl.svg }

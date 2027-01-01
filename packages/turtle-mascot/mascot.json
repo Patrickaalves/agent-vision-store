@@ -1,0 +1,23 @@
+{
+  "art": "turtle.png",
+  "size": [66, 54],
+  "foot": [26.4, 52.8],
+  "frames": 4,
+  "seconds": 1.2,
+  "scale": 2.08,
+  "density": 3,
+  "moods": [
+    "resting",
+    "working",
+    "thinking",
+    "writing",
+    "reading",
+    "command",
+    "asking",
+    "background",
+    "retry",
+    "done",
+    "failed",
+    "stalled"
+  ]
+}
