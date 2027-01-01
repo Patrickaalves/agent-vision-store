@@ -95,5 +95,6 @@ Os `scopes` de `[permissions]`, para o `ctx.get`, `ctx.post`, `ctx.put` e `ctx.d
 | disparar um bot | `[[contributes.triggers]]` e `ctx.fire` |
 | barrar o envio de uma tarefa ou um merge | o gancho `before_submit` ou `before_merge` (o usuário liga) |
 | ler um arquivo de um projeto | `ctx.readFile` (o usuário escolhe os arquivos) |
-| uma chave de API | `ctx.credential` ou `ctx.http`; nunca nas configurações, que recusam segredo |
+| uma chave de API | `[[secrets]]` no `plugin.toml`: a pessoa a cola no cartão do plugin, e ela chega em `AV_PLUGIN_<NOME>`. Com `[[http]]`, o daemon a põe no pedido do `ctx.http`. Os dois pedem `min_app` `0.45.1`. Nunca nas configurações, que recusam segredo |
+| oferecer um modelo ao ditado | a capacidade `speech` em `[provides]` (`min_app` `0.45.1`), como em `packages/gemini-transcribe-plugin` |
 | opções do usuário | `settings.schema.json`: `text`, `number`, `boolean`, `select`, `projects` e `labels` |

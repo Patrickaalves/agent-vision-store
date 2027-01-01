@@ -22,6 +22,9 @@ LOCATIONS = {
     **dict.fromkeys(("task_details", "composer_toolbar", "composer_chip", "chat_header", "chat_banner", "turn_footer", "settings_section"), "0.42.0"),
 }
 
+# Um app mais antigo também recusa o `plugin.toml` com um campo ou uma capacidade que ele não conhece.
+SECRETS_APP = "0.45.1"
+
 
 def _line(value, most):
     return isinstance(value, str) and 0 < len(value) <= most and value.isprintable()
@@ -79,6 +82,9 @@ def plugin(files, wanted_id, version, min_app):
     # O processo começa na `data/`, então `../main.ts` é um arquivo do pacote.
     missing = [part for part in command if part.startswith("../") and part[3:] not in files]
     settings = gives.get("settings")
+    provides = manifest.get("provides")
+    speech = isinstance(provides, dict) and "speech" in (provides.get("capabilities") or [])
+    newer = [name for name, used in (("secrets", "secrets" in manifest), ("http", "http" in manifest), ("speech", speech)) if used]
     checks = (
         (manifest.get("id") == wanted_id and ID.fullmatch(wanted_id), f"`id` precisa ser `{wanted_id}`, o do item, com 2 a 32 letras minúsculas, números e hífens"),
         (manifest.get("version") == version, f"`version` precisa ser {version}, a do pacote"),
@@ -92,6 +98,7 @@ def plugin(files, wanted_id, version, min_app):
         (len(screens) <= 20, "até 20 telas"),
         (not unknown, f"`location` que o app não conhece: {', '.join(unknown)}; os lugares são {', '.join(LOCATIONS)}"),
         (not late, f"{', '.join(late)} só existe a partir do agent-vision {newest}: suba o `min_app` do package.yaml"),
+        (not newer or _number(min_app) >= _number(SECRETS_APP), f"{', '.join(newer)} só existe a partir do agent-vision {SECRETS_APP}: suba o `min_app` do package.yaml"),
     )
     found = [f"plugin.toml: {message}" for good, message in checks if not good]
     if PROGRAM.fullmatch(command[0]):

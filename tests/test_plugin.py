@@ -52,6 +52,14 @@ class Plugin(unittest.TestCase):
             other = MANIFEST.replace('location = "palette"', wrong)
             self.assertIn("que o app não conhece", "\n".join(plugin.plugin(files(other), "notas", "1.0.0", "0.42.0")[0]))
 
+    def test_segredo_site_e_fala_pedem_o_app_que_os_conhece(self):
+        secret = '\n[[secrets]]\nname = "CHAVE"\nlabel = "Chave"\n'
+        speech = '\n[provides]\nlabel = "Fala"\ncapabilities = ["speech"]\n[provides.speech]\nmodels = [{ id = "a", label = "A" }]\n'
+        for more, name in ((secret, "secrets"), ('\n[[http]]\nhost = "api.exemplo.com"\n', "http"), (speech, "speech")):
+            with self.subTest(name):
+                self.assertIn(f"{name} só existe a partir do agent-vision 0.45.1", "\n".join(plugin.plugin(files(MANIFEST + more), "notas", "1.0.0", "0.45.0")[0]))
+                self.assertEqual(plugin.plugin(files(MANIFEST + more), "notas", "1.0.0", "0.45.1")[0], [])
+
     def test_o_programa_do_pacote_vem_para_os_dois_sistemas(self):
         manifest = MANIFEST.replace('["/usr/bin/node", "../main.ts"]', '["bin/notas"]')
         linux = b"\x7fELF\x02".ljust(18, b"\0") + b"\x3e\0"

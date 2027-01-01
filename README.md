@@ -60,6 +60,7 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [ai-memory](packages/ai-memory-plugin) | plugin que leva aos agents a memória do projeto, guardada num servidor do ai-memory |
 | [Artificial Analysis](packages/artificial-analysis-plugin) | plugin com as notas e os preços dos modelos do Artificial Analysis |
 | [Dify](packages/dify-plugin) | plugin que roda os apps do seu Dify e avisa os bots quando um deles termina |
+| [Gemini Transcribe](packages/gemini-transcribe-plugin) | plugin que acrescenta o Gemini aos modelos do ditado; pede uma chave da API e manda a sua voz ao Google |
 | [Kit do Dify](packages/dify-kit) | duas skills e um preset para instalar o Dify e criar fluxos nele |
 | [Context7](packages/context7-mcp) | servidor MCP com a documentação atual das bibliotecas; funciona sem chave |
 | [DeepWiki](packages/deepwiki-mcp) | servidor MCP que responde sobre repositórios públicos do GitHub |
@@ -73,7 +74,7 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 
 O Mundo é uma tela do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
 está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem a partir do agent-vision 0.42.0, e as
-páginas, as coleções e os destaques, a partir da 0.43.0. Os ícones do app pedem a 0.45.1.
+páginas, as coleções e os destaques, a partir da 0.43.0. Os ícones do app e o Gemini Transcribe pedem a 0.45.1.
 
 ## Como funciona
 
