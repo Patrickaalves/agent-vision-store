@@ -66,6 +66,7 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [DeepWiki](packages/deepwiki-mcp) | servidor MCP que responde sobre repositórios públicos do GitHub |
 | [Conventional Commits](packages/conventional-commits-skill) | skill para escrever mensagens de commit no padrão |
 | [Decisões de arquitetura](packages/adr-kit) | uma skill e um preset para registrar por que o projeto é como é |
+| [Quiet: notas para agents](packages/quiet-kit) | duas skills e um preset para ler, escrever e desenhar nas notas do Quiet |
 | [Revisão de acessibilidade](packages/accessibility-kit) | uma skill e um revisor que só lê |
 | [Caça a bugs com conferência](packages/bug-hunt-workflow) | workflow em que dois agents procuram bugs e um terceiro confere |
 | [Notas da versão](packages/release-notes-workflow) | workflow que escreve as notas e espera o seu sim para gravar |

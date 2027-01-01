@@ -216,8 +216,9 @@ class Build(Base):
 
     def test_o_mesmo_commit_da_o_mesmo_resultado(self):
         one, other = self.build("a"), self.build("b")
-        for path in one.iterdir():
-            self.assertEqual(path.read_bytes(), (other / path.name).read_bytes())
+        for path in one.rglob("*"):
+            if path.is_file():
+                self.assertEqual(path.read_bytes(), (other / path.relative_to(one)).read_bytes())
 
     def test_a_versao_nova_vem_primeiro_e_o_numero_do_catalogo_cresce(self):
         self.change("package.yaml", "version: 1.0.0", "version: 1.10.0")
