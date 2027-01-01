@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<!-- Os componentes `ui-*`, o tema e a ponte `av` vêm do app (kit de interface, docs/referencia/extensoes.md do agent-vision). -->
+<meta name="agent-vision-ui" content="1" />
+<title>Dify</title>
+<style>
+  main { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 12px; overflow: auto; }
+  h2, h3, p, ol { margin: 0; }
+  h2 { font-size: .9375rem; }
+  h3 { font-size: .875rem; }
+  p, li { line-height: 1.5; }
+  [hidden] { display: none !important; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .head p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dim { color: var(--ui-muted-foreground); font-size: .8125rem; }
+  .bad { color: var(--ui-destructive); }
+  .panel { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+  .card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); min-width: 0; }
+  .card > p { overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .steps { display: flex; flex-direction: column; gap: 12px; padding-inline-start: 20px; }
+  .steps li > * + * { margin-top: 6px; }
+  pre { margin: 0; padding: 8px; max-height: 260px; overflow: auto; border-radius: var(--ui-radius); background: var(--ui-muted); font-size: .75rem; line-height: 1.5; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <p id="state" role="status"></p>
+    <ui-button id="refresh"><button type="button"></button></ui-button>
+  </div>
+  <ui-tabs id="tabs" value="apps">
+    <ui-tabs-list id="tabList">
+      <ui-tabs-tab value="apps"><button type="button" id="tabApps">Apps</button></ui-tabs-tab>
+      <ui-tabs-tab value="flows"><button type="button" id="tabFlows">Workflows</button></ui-tabs-tab>
+      <ui-tabs-tab value="setup"><button type="button" id="tabSetup"></button></ui-tabs-tab>
+    </ui-tabs-list>
+    <ui-tabs-panel value="apps"><div class="panel">
+      <ui-field><ui-field-label id="searchLabel"></ui-field-label><ui-input><input id="search" type="text" autocomplete="off" spellcheck="false" /></ui-input></ui-field>
+      <p class="dim" id="count" role="status"></p>
+      <div class="list" id="apps"></div>
+      <div><ui-button id="more" hidden><button type="button"></button></ui-button></div>
+    </div></ui-tabs-panel>
+    <ui-tabs-panel value="flows"><div class="panel">
+      <p id="flowsHelp"></p>
+      <div class="list" id="flows"></div>
+      <section class="card"><h3 id="botTitle"></h3><ol class="steps" id="botSteps"></ol></section>
+    </div></ui-tabs-panel>
+    <ui-tabs-panel value="setup"><div class="panel">
+      <section class="card"><h3 id="installTitle"></h3><ol class="steps" id="installSteps"></ol></section>
+      <section class="card"><h3 id="connectTitle"></h3><ol class="steps" id="connectSteps"></ol></section>
+      <section class="card"><h3 id="createTitle"></h3><ol class="steps" id="createSteps"></ol></section>
+    </div></ui-tabs-panel>
+  </ui-tabs>
+</main>
+<script>
+(() => {
+  const PT = {
+    refresh: "Atualizar", setup: "Instalar e configurar", search: "Procurar app", loading: "Procurando o Dify…", more: "Mostrar mais", empty: "Nenhum app encontrado.",
+    connected: (s) => `Conectado ao Dify ${s.version} em ${s.url}`, count: (n, total) => `${n} de ${total} apps`,
+    details: "Ver entradas", copyStep: "Copiar passo de workflow", copyLink: "Copiar link", copyFlow: "Copiar YAML", showFlow: "Ver YAML", hideFlow: "Esconder YAML",
+    copied: "Copiado", copyFail: "Não deu para copiar", copy: "Copiar",
+    published: "Publicado", draft: "Só rascunho: publique no Dify para rodar daqui.", notRunnable: "O Dify não deixa rodar este tipo de app daqui.", inputs: "Entradas", noInputs: "Nenhuma entrada.", required: "obrigatória",
+    flowsHelp: "Copie um modelo, abra Workflows → Novo workflow, troque para a visão YAML e cole. O nome do app é perguntado ao rodar.",
+    botTitle: "Rodar sozinho quando algo termina no Dify",
+    bot: ["Nas configurações do plugin, escreva os apps em “Apps acompanhados”.", "Em Acessos e extensões, ponha um intervalo de 60 segundos ou mais.",
+      "Num bot, crie um gatilho “Evento de plugin” e escolha “Execução do Dify terminou” ou “Execução do Dify falhou”.",
+      "Em “O que faz”, escolha o workflow dify-para-av. Em resultado, ponha {{event.body}}.",
+      "As execuções que este plugin começou não avisam o bot, para um workflow não disparar a si mesmo."],
+    installTitle: "1. Instalar o Dify neste computador",
+    install: [["Tenha o Docker com o Compose 2.35 ou mais novo, e uns 4 GB de memória livre.", "docker compose version"],
+      ["Baixe a versão 1.21 e gere o segredo do sandbox.", "git clone --depth 1 --branch 1.21.0 https://github.com/langgenius/dify.git\ncd dify/docker\ncp .env.example .env\nopenssl rand -hex 32"],
+      ["Cole o valor em DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN, no arquivo .env, e suba.", "docker compose up -d\ndocker compose ps --all"],
+      ["Abra o endereço no navegador e crie a sua conta.", "http://localhost/install"]],
+    connectTitle: "2. Ligar o agent-vision ao Dify",
+    connect: [["No Dify, abra Conta → Tokens de acesso pessoal e crie um token. Faça isso no seu navegador comum: no embutido, o botão de copiar o token não funciona."],
+      ["No agent-vision, guarde o token no Cofre com este nome.", "dify_token"],
+      ["Em Configurações → Plugins → Dify → Acessos e extensões, cole isto no campo http. O plugin nunca vê o token.", "ACCESS"],
+      ["Para os workflows e as conversas sem preset usarem o Dify, ligue ali “Oferecer ferramentas a novas tarefas sem preset”."],
+      ["Volte aqui e clique em Atualizar."]],
+    createTitle: "3. Deixar os agents criarem fluxos no Dify",
+    create: [["Em Conexões, crie a conexão sugerida “Dify (MCP oficial)”, com o mesmo token. É ela que cria e altera fluxos."],
+      ["Instale o pacote “Kit do Dify” na loja: ele traz as skills e o preset Construtor Dify. No preset, marque a conexão dify e o plugin do navegador."],
+      ["Peça: “crie um fluxo no Dify que resuma um texto, teste e me mostre no navegador”. O agent monta pela API e abre o desenho no navegador embutido, onde você entra na sua conta uma vez."],
+      ["Depois que um agent mudar um fluxo, recarregue a página do editor. Uma aba antiga pode gravar a versão velha por cima."]],
+  };
+  const EN = {
+    refresh: "Refresh", setup: "Install and set up", search: "Find an app", loading: "Looking for Dify…", more: "Show more", empty: "No apps found.",
+    connected: (s) => `Connected to Dify ${s.version} at ${s.url}`, count: (n, total) => `${n} of ${total} apps`,
+    details: "See inputs", copyStep: "Copy workflow step", copyLink: "Copy link", copyFlow: "Copy YAML", showFlow: "Show YAML", hideFlow: "Hide YAML",
+    copied: "Copied", copyFail: "Could not copy", copy: "Copy",
+    published: "Published", draft: "Draft only: publish it in Dify to run it from here.", notRunnable: "Dify does not allow running this kind of app from here.", inputs: "Inputs", noInputs: "No inputs.", required: "required",
+    flowsHelp: "Copy a template, open Workflows → New workflow, switch to the YAML view and paste it. You are asked for the app name when it runs. The templates are written in Portuguese.",
+    botTitle: "Run on its own when something finishes in Dify",
+    bot: ["In the plugin settings, list the apps to watch (“Apps acompanhados”).", "In Access and extensions, set an interval of 60 seconds or more.",
+      "In a bot, create a plugin event trigger and choose “Execução do Dify terminou” (finished) or “Execução do Dify falhou” (failed).",
+      "As the action, choose the dify-para-av workflow. For resultado, use {{event.body}}.",
+      "Runs started by this plugin do not notify the bot, so a workflow cannot trigger itself."],
+    installTitle: "1. Install Dify on this computer",
+    install: [["You need Docker with Compose 2.35 or newer, and about 4 GB of free memory.", "docker compose version"],
+      ["Download version 1.21 and generate the sandbox secret.", "git clone --depth 1 --branch 1.21.0 https://github.com/langgenius/dify.git\ncd dify/docker\ncp .env.example .env\nopenssl rand -hex 32"],
+      ["Paste the value into DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN in the .env file, then start it.", "docker compose up -d\ndocker compose ps --all"],
+      ["Open this address in the browser and create your account.", "http://localhost/install"]],
+    connectTitle: "2. Connect agent-vision to Dify",
+    connect: [["In Dify, open Account → Personal access tokens and create a token. Use your regular browser: the copy button for the token does not work in the built-in one."],
+      ["In agent-vision, save the token in the Vault under this name.", "dify_token"],
+      ["In Settings → Plugins → Dify → Access and extensions, paste this in the http field. The plugin never sees the token.", "ACCESS"],
+      ["To let workflows and conversations without a preset use Dify, turn on “Offer tools to new tasks without a preset” there."],
+      ["Come back here and click Refresh."]],
+    createTitle: "3. Let agents create flows in Dify",
+    create: [["In Connections, create the suggested “Dify (MCP oficial)” connection with the same token. It is the one that creates and changes flows."],
+      ["Install the “Dify kit” package from the store: it brings the skills and the Dify builder preset. In the preset, select the dify connection and the browser plugin."],
+      ["Ask: “create a Dify flow that summarizes a text, test it and show it to me in the browser”. The agent builds it through the API and opens the canvas in the built-in browser, where you sign in once."],
+      ["After an agent changes a flow, reload the editor page. An old tab can save the previous version over it."]],
+  };
+  const $ = (id) => document.getElementById(id);
+  const node = (tag, text, className) => Object.assign(document.createElement(tag), { ...(text !== undefined && { textContent: text }), ...(className && { className }) });
+  let T = PT, base = "http://localhost", apps = [], page = 1, asked = 0, status;
+
+  function button(label, act) {
+    const box = node("ui-button");
+    const el = node("button", label);
+    el.type = "button";
+    box.append(el);
+    box.addEventListener("action", (event) => { const work = act(el); if (work) event.detail.waitUntil(work); });
+    return box;
+  }
+  const failed = (error) => av.toast(error.message, { error: true });
+  function copy(text) {
+    // O iframe isolado não tem `navigator.clipboard`.
+    const back = document.activeElement;
+    const area = Object.assign(document.createElement("textarea"), { value: text });
+    area.style.cssText = "position:fixed;opacity:0";
+    document.body.append(area);
+    area.select();
+    const done = document.execCommand("copy");
+    area.remove();
+    back?.focus();
+    av.toast(done ? T.copied : T.copyFail, { error: !done });
+  }
+
+  /** O passo `tool` deste app, com uma linha JSON das entradas dele. */
+  function stepOf(app) {
+    const fields = Object.entries(app.input_schema.properties);
+    const example = Object.fromEntries(fields.map(([name, field]) => [name, field.type === "number" || field.type === "integer" ? 0 : field.type === "boolean" ? false : "..."]));
+    const quoted = "'" + JSON.stringify(example).replaceAll("'", "''") + "'";
+    return ["  - id: dify", "    name: Rodar no Dify", "    tool: dify__run", "    inputs:", `      app: ${app.id}`, `      inputs: ${quoted}`,
+      ...(app.mode === "advanced-chat" ? ['      query: "..."'] : []), "    timeout: 120s", ""].join("\n");
+  }
+
+  function appCard(app) {
+    const card = node("article", undefined, "card");
+    const more = node("div", undefined, "list");
+    more.hidden = true;
+    const load = async () => {
+      if (!more.hidden) { more.hidden = true; return; }
+      try {
+        const full = await av.call("apps", { app: app.id });
+        const fields = Object.entries(full.input_schema.properties);
+        more.replaceChildren(node("p", full.published === false ? T.draft : !full.runnable ? T.notRunnable : full.published ? T.published : ""));
+        if (full.runnable) {
+          const names = fields.map(([name, field]) => `${name} (${field.type ?? "?"}${full.input_schema.required.includes(name) ? ", " + T.required : ""})`);
+          more.append(node("p", names.length ? `${T.inputs}: ${names.join(", ")}` : T.noInputs, "dim"));
+          const acts = node("div", undefined, "acts");
+          acts.append(button(T.copyStep, () => copy(stepOf(full))));
+          more.append(acts);
+        }
+        more.hidden = false;
+      } catch (error) { failed(error); }
+    };
+    const acts = node("div", undefined, "acts");
+    acts.append(button(T.details, load), button(T.copyLink, () => copy(app.url)));
+    card.append(node("h3", app.name), node("p", app.mode, "dim"));
+    if (app.description) card.append(node("p", app.description));
+    card.append(acts, more);
+    return card;
+  }
+
+  async function loadApps(next = 1) {
+    const turn = ++asked;
+    try {
+      const found = await av.call("apps", { query: $("search").value.trim(), page: next });
+      // Uma busca mais nova já saiu: esta resposta não vale mais.
+      if (turn !== asked) return;
+      page = next;
+      apps = next === 1 ? found.apps : [...apps, ...found.apps];
+      $("count").textContent = found.total ? T.count(apps.length, found.total) : T.empty;
+      $("apps").replaceChildren(...apps.map(appCard));
+      $("more").hidden = !found.has_more;
+    } catch (error) { if (turn === asked) failed(error); }
+  }
+
+  const steps = (id, list) => $(id).replaceChildren(...list.map((entry) => {
+    const [text, code] = [entry].flat();
+    const item = node("li");
+    item.append(node("p", text));
+    if (code) {
+      const access = JSON.stringify([{ host: base, auth: { source: { from: "vault", name: "dify_token" }, scheme: "bearer" } }], null, 2);
+      const value = code === "ACCESS" ? access : code;
+      item.append(node("pre", value), button(T.copy, () => copy(value)));
+    }
+    return item;
+  }));
+
+  async function loadFlows() {
+    const { templates } = await av.call("workflow_templates");
+    $("flows").replaceChildren(...templates.map((flow) => {
+      const clean = (text) => text.replace(/^"|"$/g, "");
+      const card = node("article", undefined, "card"), code = node("pre", flow.source), acts = node("div", undefined, "acts");
+      code.hidden = true;
+      acts.append(button(T.copyFlow, () => copy(flow.source)), button(T.showFlow, (el) => { code.hidden = !code.hidden; el.textContent = code.hidden ? T.showFlow : T.hideFlow; }));
+      card.append(node("h3", clean(flow.title)), node("p", clean(flow.description)), acts, code);
+      return card;
+    }));
+  }
+
+  function texts() {
+    document.documentElement.lang = T === PT ? "pt-BR" : "en";
+    $("refresh").querySelector("button").textContent = T.refresh;
+    $("more").querySelector("button").textContent = T.more;
+    $("tabSetup").textContent = T.setup;
+    $("searchLabel").textContent = T.search;
+    $("flowsHelp").textContent = T.flowsHelp;
+    for (const id of ["bot", "install", "connect", "create"]) { $(id + "Title").textContent = T[id + "Title"]; steps(id + "Steps", T[id]); }
+    if (status) showStatus();
+  }
+  function showStatus() {
+    $("state").textContent = status.ready ? T.connected(status) : status.message;
+    $("state").classList.toggle("bad", !status.ready);
+  }
+
+  async function refresh(first) {
+    $("state").textContent = T.loading;
+    $("state").classList.remove("bad");
+    try {
+      status = await av.call("status");
+      if (status.url) base = status.url;
+      steps("connectSteps", T.connect);
+      showStatus();
+      if (status.ready) await loadApps();
+      else {
+        asked++;
+        apps = [];
+        $("apps").replaceChildren();
+        $("count").textContent = "";
+        $("more").hidden = true;
+        // Sem conexão, o que ajuda é o passo a passo.
+        if (first) $("tabs").value = "setup";
+      }
+    } catch (error) {
+      $("state").textContent = error.message;
+      $("state").classList.add("bad");
+    }
+  }
+  const language = () => { const next = (av.context.locale ?? "pt").startsWith("pt") ? PT : EN; if (next === T) return false; T = next; return true; };
+
+  $("refresh").addEventListener("action", (event) => event.detail.waitUntil(refresh(false)));
+  $("more").addEventListener("action", (event) => event.detail.waitUntil(loadApps(page + 1)));
+  let typing;
+  $("search").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { if (status?.ready) void loadApps(); }, 250); });
+  av.on("context", () => { if (language()) { texts(); void loadFlows().catch(failed); if (status?.ready) void loadApps(); } });
+  av.ready.then(() => { language(); texts(); void loadFlows().catch(failed); return refresh(true); });
+})();
+</script>
+</body>
+</html>

@@ -89,6 +89,25 @@ collections:
         why:
           pt: "Achar e trocar texto em vários projetos."
           en: "Find and replace text across projects."
+  - id: dify-pack
+    name:
+      pt: "Dify completo"
+      en: "All of Dify"
+    summary:
+      pt: "Para criar fluxos no Dify e usá-los nos seus workflows"
+      en: "To create flows in Dify and use them in your workflows"
+    about:
+      pt: "O plugin roda e acompanha os apps, e o kit ensina os agents a criar os fluxos. Comece pelo plugin: ele mostra como instalar o Dify."
+      en: "The plugin runs and follows the apps, and the kit teaches agents to create the flows. Start with the plugin: it shows how to install Dify."
+    packages:
+      - id: dify-plugin
+        why:
+          pt: "Liga o Dify aos agents, workflows e bots."
+          en: "Connects Dify to agents, workflows and bots."
+      - id: dify-kit
+        why:
+          pt: "As skills e o preset para criar fluxos."
+          en: "The skills and the preset to create flows."
   - id: space-trip
     name:
       pt: "Viagem ao espaço"

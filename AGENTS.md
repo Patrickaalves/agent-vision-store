@@ -24,6 +24,7 @@ scripts/skill.py       avisa quando o agent-vision ganha uma peça que a skill d
 scripts/plugin.py      as regras de um plugin: o que o índice diz que ele pede sai do plugin.toml
 fontes/                os geradores do Espaço e dos mascotes; a versão em pixel art dos seis que vinham no app (`*-pixel.png`) veio pronta de lá. Não edite as imagens deles à mão
 fontes/plugins/<id>/   os testes de cada plugin, a fonte da tela do Excalidraw e o gerador dos ícones do Explorador; o código fica em packages/<id>-plugin/plugin/
+fontes/plugins/dify/ponta-a-ponta.py  prova num daemon temporário que um workflow chama o Dify e o Dify dispara um workflow; leva um minuto e fica fora da CI
 fontes/plugins/{git,search}/  o código em Rust do Git e do Pesquisar, cada um com a cópia do SDK em `sdk/`
 fontes/plugins/compilar.sh  compila um deles e grava os binários no pacote; mudou o código? rode-o
 fontes/plugins/telas/  os testes das telas do Explorador, do Git e do Pesquisar, com o app simulado

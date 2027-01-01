@@ -1,0 +1,32 @@
+about:
+  pt: "Ensina os agents a instalar o Dify, montar fluxos pela API e mostrar o resultado no navegador embutido. Você confere e decide quando publicar."
+  en: "Teaches agents to install Dify, build flows through its API and show the result in the built-in browser. You check it and decide when to publish."
+uses:
+  - pt: "Uma skill para instalar o Dify com Docker e ligá-lo ao agent-vision."
+    en: "A skill to install Dify with Docker and connect it to agent-vision."
+  - pt: "Uma skill para criar, testar e rodar fluxos, pela API e pelo navegador embutido."
+    en: "A skill to create, test and run flows, through the API and the built-in browser."
+  - pt: "Um preset que trabalha só no rascunho e não publica sem você pedir."
+    en: "A preset that works only on the draft and does not publish unless you ask."
+example:
+  ask:
+    pt: "Crie um fluxo no Dify que receba um nome e devolva uma saudação."
+    en: "Create a Dify flow that takes a name and returns a greeting."
+  answer:
+    pt: "O rascunho está pronto, com três nós. No teste, “Ana” devolveu “Olá, Ana!”. Falta você publicar."
+    en: "The draft is ready, with three nodes. In the test, “Ana” returned “Hello, Ana!”. Publishing is up to you."
+cover:
+  kind: question
+  ask:
+    pt: "Crie um fluxo que receba um nome e devolva uma saudação"
+    en: "Create a flow that takes a name and returns a greeting"
+  tool: "dify_write"
+  answer:
+    pt: "Pronto no rascunho e testado: “Olá, Ana!”"
+    en: "Ready as a draft and tested: “Hello, Ana!”"
+changes:
+  - version: 0.1.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

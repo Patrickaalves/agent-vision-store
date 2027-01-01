@@ -1,0 +1,37 @@
+id = "dify"
+name = "Dify"
+version = "0.1.0"
+description = "Roda e acompanha os apps do seu Dify, dos agents e dos workflows."
+api = 1
+command = ["/usr/bin/node", "../main.ts"]
+
+[contributes]
+tools = true
+settings = "settings.schema.json"
+actions = [
+  { id = "dify", label = "Dify", location = "screen", icon = "puzzle", window = true },
+]
+
+[[contributes.triggers]]
+id = "run_succeeded"
+label = "Execução do Dify terminou"
+description = "Um app acompanhado terminou bem. O corpo traz as saídas."
+
+[[contributes.triggers]]
+id = "run_failed"
+label = "Execução do Dify falhou"
+description = "Um app acompanhado falhou ou foi interrompido. O corpo traz o erro."
+
+[[contributes.connections]]
+label = "Dify (MCP oficial)"
+name = "dify"
+transport = { kind = "http", url = "http://localhost/openapi/v1/mcp" }
+credential = { source = { from = "vault", name = "dify_token" }, target = { to = "bearer" } }
+
+[provides]
+label = "Dify"
+capabilities = ["account"]
+
+[permissions]
+network = false
+scopes = []

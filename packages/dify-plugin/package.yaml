@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: dify-plugin
+version: 0.1.0
+name: { pt: Dify, en: Dify }
+summary:
+  pt: Roda os apps do seu Dify a partir dos agents e dos workflows, e avisa os bots quando um deles termina
+  en: Runs your Dify apps from agents and workflows, and tells your bots when one of them finishes
+author: Patrickaalves
+license: MIT
+min_app: 0.45.0
+items:
+  - type: plugin
+    id: dify
+    path: plugin
+    needs: { pt: "Node.js 22.18 ou mais novo, e o Dify 1.21", en: "Node.js 22.18 or newer, and Dify 1.21" }

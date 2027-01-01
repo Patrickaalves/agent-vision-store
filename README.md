@@ -59,6 +59,8 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [Pesquisar](packages/search-plugin) | plugin que pesquisa e substitui texto nos projetos |
 | [ai-memory](packages/ai-memory-plugin) | plugin que leva aos agents a memória do projeto, guardada num servidor do ai-memory |
 | [Artificial Analysis](packages/artificial-analysis-plugin) | plugin com as notas e os preços dos modelos do Artificial Analysis |
+| [Dify](packages/dify-plugin) | plugin que roda os apps do seu Dify e avisa os bots quando um deles termina |
+| [Kit do Dify](packages/dify-kit) | duas skills e um preset para instalar o Dify e criar fluxos nele |
 | [Context7](packages/context7-mcp) | servidor MCP com a documentação atual das bibliotecas; funciona sem chave |
 | [DeepWiki](packages/deepwiki-mcp) | servidor MCP que responde sobre repositórios públicos do GitHub |
 | [Conventional Commits](packages/conventional-commits-skill) | skill para escrever mensagens de commit no padrão |

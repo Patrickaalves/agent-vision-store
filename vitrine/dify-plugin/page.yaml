@@ -1,0 +1,27 @@
+about:
+  pt: "Leva os apps do seu Dify aos agents, aos workflows e aos bots. Precisa do Dify 1.21 no ar: a janela do plugin mostra como instalar e ligar, passo a passo."
+  en: "Brings your Dify apps to agents, workflows and bots. It needs Dify 1.21 running: the plugin window shows how to install and connect it, step by step."
+uses:
+  - pt: "Rode um app do Dify a partir de um agent ou de um passo de workflow."
+    en: "Run a Dify app from an agent or from a workflow step."
+  - pt: "Copie quatro workflows prontos, do agent-vision para o Dify e do Dify para o agent-vision."
+    en: "Copy four ready-made workflows, from agent-vision to Dify and from Dify to agent-vision."
+  - pt: "Acorde um bot quando um app termina ou falha no Dify."
+    en: "Wake a bot when an app finishes or fails in Dify."
+  - pt: "O token fica no Cofre: nem o plugin nem o agent o veem."
+    en: "The token stays in the Vault: neither the plugin nor the agent sees it."
+cover:
+  kind: question
+  ask:
+    pt: "Por que o app de resumo falhou?"
+    en: "Why did the summary app fail?"
+  tool: "dify__runs"
+  answer:
+    pt: "O nó HTTP recebeu 404 do serviço de textos"
+    en: "The HTTP node got a 404 from the text service"
+changes:
+  - version: 0.1.0
+    date: 2026-12-31
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."
