@@ -89,6 +89,24 @@ class Package(Base):
                 self.refused(reason)
                 (self.package / "package.yaml").write_bytes(original)
 
+    def test_o_icone_pede_a_versao_certa_e_um_tema_do_mesmo_pacote(self):
+        folder = self.root / "packages" / "owl-icon"
+        folder.mkdir()
+        (folder / "owl.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="M0 0H8V8Z"/></svg>')
+        shutil.copy(self.package / "theme.json", folder / "theme.json")
+        manifest = (self.package / "package.yaml").read_text(encoding="utf-8").replace("id: snow-theme", "id: owl-icon").replace("min_app: 0.41.0", "min_app: 0.45.1")
+        names = "name: { pt: Coruja, en: Owl }"
+        owl = f"  - {{ type: icon, id: owl, path: owl.svg, theme: snow, {names} }}\n"
+        good = manifest.replace("path: theme.json }", f"path: theme.json, {names} }}\n{owl}")
+        (folder / "package.yaml").write_text(good, encoding="utf-8")
+        _, _, items = store.load(folder)
+        self.assertEqual(items[1], {"type": "icon", "id": "owl", "path": "", "art": "owl.svg", "name": {"pt": "Coruja", "en": "Owl"}, "theme": "snow"})
+        for old, new, reason in (("0.45.1", "0.45.0", "a partir do agent-vision 0.45.1"), ("theme: snow", "theme: outro", "não está no pacote")):
+            with self.subTest(reason):
+                (folder / "package.yaml").write_text(good.replace(old, new), encoding="utf-8")
+                with self.assertRaisesRegex(store.StoreError, reason):
+                    store.load(folder)
+
     def test_recusa_o_que_nenhum_item_usa(self):
         (self.package / "instalar.sh").write_text("true")
         self.refused("instalar.sh: nenhum item usa este arquivo")

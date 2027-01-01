@@ -111,12 +111,16 @@ PLUGIN = "plugin"
 # O que vira algo do usuário no app (`library.py`): o servidor MCP, que também vem sozinho, e o que instrui os agents.
 CONNECTION = "connection"
 GUIDES = ("skill", "preset", "workflow")
-ALL_TYPES = (*TYPES, PLUGIN, CONNECTION, *GUIDES)
+# O ícone é só uma imagem, sem JSON do lado (`read_icon`).
+ICON = "icon"
+# A versão do agent-vision que conhece os ícones.
+ICON_APP = "0.45.1"
+ALL_TYPES = (*TYPES, ICON, PLUGIN, CONNECTION, *GUIDES)
 
 
 def kind(item_type):
     """A classe de um tipo. A loja pergunta coisas diferentes de cada uma, então um pacote tem uma só."""
-    return "look" if item_type in TYPES else "guide" if item_type in GUIDES else item_type
+    return "look" if item_type in TYPES or item_type == ICON else "guide" if item_type in GUIDES else item_type
 
 
 def read_item(item, files):
@@ -141,6 +145,23 @@ def read_item(item, files):
     if "name" in item:
         extra = {"name": item["name"], **extra}
     return [f"{path}: {problem}" for problem in found], extra, {path} | {prefix + name for name in used}
+
+
+def read_icon(item, files, min_app):
+    """Um ícone do app: `path` é a imagem. `theme` aponta um tema do mesmo pacote, que o app oferece junto."""
+    if not {"type", "id", "path"} <= set(item) <= {"type", "id", "path", "name", "theme"}:
+        return ["o item `icon` tem os campos `type`, `id` e `path`, e pode ter `name` e `theme`"], {}, set()
+    path = item["path"]
+    if not isinstance(path, str) or path not in files:
+        return [f"`{path}` não está no pacote"], {}, set()
+    if "name" in item and not _both(item["name"], 40):
+        return ["`name` do item: `pt` e `en`, até 40 caracteres"], {}, {path}
+    found = art.icon(path, files[path])
+    if SEMVER.fullmatch(str(min_app)) and number(min_app) < number(ICON_APP):
+        found.append(f"ícone só existe a partir do agent-vision {ICON_APP}: suba o `min_app` do package.yaml")
+    folder, _, name = path.rpartition("/")
+    extra = {"path": folder, "art": name} | {field: item[field] for field in ("name", "theme") if field in item}
+    return [f"{path}: {problem}" for problem in found], extra, {path}
 
 
 def read_plugin(item, files, version, min_app):
@@ -224,6 +245,8 @@ def load(folder):
         else:
             if item["type"] == PLUGIN:
                 wrong, extra, paths = read_plugin(item, by_name, manifest["version"], manifest["min_app"])
+            elif item["type"] == ICON:
+                wrong, extra, paths = read_icon(item, by_name, manifest["min_app"])
             else:
                 wrong, extra, paths = read_item(item, by_name) if item["type"] in TYPES else read_owned(item, by_name)
             found += wrong
@@ -239,6 +262,8 @@ def load(folder):
     skills = {item["id"] for item in items if item["type"] == "skill"}
     for item in items:
         found += [f"package.yaml: o preset `{item['id']}` usa a skill `{name}`, que não está no pacote" for name in item.get("preset", {}).get("skills", []) if name not in skills]
+    themes = {item["id"] for item in items if item["type"] == "theme"}
+    found += [f"package.yaml: o ícone `{item['id']}` usa o tema `{item['theme']}`, que não está no pacote" for item in items if item["type"] == ICON and "theme" in item and item["theme"] not in themes]
     found += [f"{name}: nenhum item usa este arquivo" for name in by_name if name not in used]
     if found:
         raise StoreError("\n".join(found))

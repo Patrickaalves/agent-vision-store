@@ -40,6 +40,18 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 | [Axolote](packages/axolotl-mascot) | mascote com os doze gestos do companheiro |
 | [Gato preto](packages/black-cat-mascot) | mascote de olhos âmbar, com os doze gestos do companheiro |
 | [Frajola](packages/tuxedo-cat-mascot) | mascote preto e branco gordinho, com os doze gestos do companheiro |
+| [Robô](packages/robot-mascot) | mascote de tela no rosto, em desenho liso e em pixel art |
+| [Gato](packages/cat-mascot) | mascote cinza listrado, em desenho liso e em pixel art |
+| [Polvo](packages/octopus-mascot) | mascote roxo de gravata-borboleta, em desenho liso e em pixel art |
+| [Raposa](packages/fox-mascot) | mascote laranja de cachecol, em desenho liso e em pixel art |
+| [Tartaruga](packages/turtle-mascot) | mascote de faixa na testa, em desenho liso e em pixel art |
+| [Abelha](packages/bee-mascot) | mascote de gravata-borboleta, em desenho liso e em pixel art |
+| [Coruja com pena](packages/feather-icon) | ícone do app |
+| [Coruja no quadrado](packages/geometric-tile-icon) | ícone do app |
+| [Pena no quadrado](packages/feather-tile-icon) | ícone do app |
+| [Coruja em pixel art](packages/pixel-owl-icon) | ícone do app |
+| [Coruja de anime](packages/anime-owl-icon) | ícone do app |
+| [Coruja de origami](packages/origami-icon) | ícone do app, com um tema verde-água que combina |
 | [My TODO](packages/todo-plugin) | plugin com as suas pendências por prazo, prioridade e projeto |
 | [Excalidraw](packages/excalidraw-plugin) | plugin de quadros para desenhar junto com os agents |
 | [Explorador de arquivos](packages/explorer-plugin) | plugin com a árvore dos arquivos dos projetos |
@@ -59,7 +71,7 @@ Uma skill, um preset ou um workflow é um texto que os agents vão seguir, entã
 
 O Mundo é uma tela do app em que cada equipe de agents ganha um terreno, e o companheiro é o mascote que mostra o que o agent
 está fazendo. Os servidores MCP, as skills, os presets e os workflows aparecem a partir do agent-vision 0.42.0, e as
-páginas, as coleções e os destaques, a partir da 0.43.0.
+páginas, as coleções e os destaques, a partir da 0.43.0. Os ícones do app pedem a 0.45.1.
 
 ## Como funciona
 

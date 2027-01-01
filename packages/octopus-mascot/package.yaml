@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: octopus-mascot
+version: 1.0.0
+name: { pt: "Polvo", en: "Octopus" }
+summary:
+  pt: "Um polvo roxo de gravata-borboleta, em desenho liso e em pixel art"
+  en: "A purple octopus in a bow tie, as a smooth drawing and in pixel art"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: octopus, path: mascot.json, name: { pt: Polvo, en: Octopus } }
+  - { type: mascot, id: octopus-pixel, path: pixel.json, name: { pt: Polvo em pixel art, en: Pixel art octopus } }

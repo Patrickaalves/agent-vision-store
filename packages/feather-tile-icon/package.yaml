@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: feather-tile-icon
+version: 1.0.0
+name: { pt: "Pena no quadrado", en: "Square feather" }
+summary:
+  pt: "A coruja com a pena azul, de perto, num quadrado de cantos arredondados"
+  en: "The feathered owl up close, in a rounded square"
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.1
+items:
+  - { type: icon, id: feather-tile, path: owl.svg }

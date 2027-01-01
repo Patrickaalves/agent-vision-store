@@ -48,7 +48,7 @@ Todos os campos são obrigatórios.
 | `author` | um usuário do GitHub |
 | `license` | `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `0BSD`, `CC0-1.0` ou `CC-BY-4.0` |
 | `min_app` | a menor versão do agent-vision que entende o pacote |
-| `items` | de 1 a 20 itens, cada um com `type` (`theme`, `skin`, `mascot`, `plugin`, `connection`, `skill`, `preset` ou `workflow`), `id` e `path`, o caminho do arquivo dele (num plugin e numa skill, da pasta). Com mais de um item, cada um precisa também de `name`, em `pt` e `en` |
+| `items` | de 1 a 20 itens, cada um com `type` (`theme`, `skin`, `mascot`, `icon`, `plugin`, `connection`, `skill`, `preset` ou `workflow`), `id` e `path`, o caminho do arquivo dele (num plugin e numa skill, da pasta). Com mais de um item, cada um precisa também de `name`, em `pt` e `en` |
 
 O YAML não aceita âncora, tag nem campo repetido, e todo valor é lido como texto.
 
@@ -56,7 +56,7 @@ O YAML não aceita âncora, tag nem campo repetido, e todo valor é lido como te
 
 | Classe | Tipos | O que o app faz antes de instalar |
 | --- | --- | --- |
-| Aparência | `theme`, `skin`, `mascot` | mostra o resultado, com **Experimentar** |
+| Aparência | `theme`, `skin`, `mascot`, `icon` | mostra o resultado, com **Experimentar** |
 | O que instrui os agents | `skill`, `preset`, `workflow` | mostra o texto inteiro |
 | Servidor MCP | `connection`, sozinho | mostra o comando ou o endereço e a chave que ele pede |
 | Plugin | `plugin`, sozinho | mostra o que ele pede; a aprovação vem depois |
@@ -128,6 +128,21 @@ O `mascot.json` descreve uma imagem só, com os gestos em fila e os quadros de c
 
 A imagem mede `size` × `density`, vezes os quadros e os gestos na largura. Para desenhar só o corpo e aproveitar os gestos do app, veja
 `fontes/mascote.mjs`.
+
+### Ícone do app
+
+Uma imagem quadrada, sem JSON do lado: o `path` do item é ela. O app a mostra no cabeçalho, na janela e na bandeja do sistema. O ícone do menu
+de aplicativos não muda, porque o sistema o lê dos arquivos instalados.
+
+```yaml
+items:
+  - { type: icon, id: origami-owl, path: owl.svg, theme: origami, name: { pt: Coruja de origami, en: Origami owl } }
+  - { type: theme, id: origami, path: theme.json, name: { pt: Origami, en: Origami } }
+```
+
+- SVG com `viewBox` quadrado, ou PNG de 128 a 1024 px de lado, até 256 KiB. Deixe o fundo transparente e confira o desenho em 16 px, no claro e no escuro.
+- `theme` é opcional e aponta um tema do mesmo pacote. **Usar**, na loja, põe os dois; quem troca só o ícone nas Configurações recebe o tema como oferta.
+- O `min_app` é pelo menos `0.45.1`.
 
 ### Imagens
 
@@ -309,6 +324,9 @@ Menos a `image`, o app desenha todas com as cores que a pessoa usa.
 
 `featured` são os três destaques do topo, e o primeiro aparece maior. `title` (60) e `text` (240) são opcionais. `collections` são os pacotes que funcionam bem
 juntos: `id`, `name` (40), `summary` (120), `about` (400) e de 2 a 12 `packages`, cada um com o `why` (160), o motivo de estar ali.
+
+Pacotes que são alternativas, como vários ícones ou mascotes, também cabem numa coleção: o app instala todos de uma vez, e a pessoa escolhe qual usar. Ele só
+oferece **Experimentar** numa coleção em que dois pacotes não trazem o mesmo tipo.
 
 Uma coleção é só uma lista: não tem versão nem se instala como pacote. O que muda a aparência não vai na mesma coleção que o resto, porque o app deixa
 experimentar um e pede para ler o outro.

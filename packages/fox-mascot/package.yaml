@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: fox-mascot
+version: 1.0.0
+name: { pt: "Raposa", en: "Fox" }
+summary:
+  pt: "Uma raposa laranja de cachecol, em desenho liso e em pixel art"
+  en: "An orange fox wearing a scarf, as a smooth drawing and in pixel art"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: fox, path: mascot.json, name: { pt: Raposa, en: Fox } }
+  - { type: mascot, id: fox-pixel, path: pixel.json, name: { pt: Raposa em pixel art, en: Pixel art fox } }

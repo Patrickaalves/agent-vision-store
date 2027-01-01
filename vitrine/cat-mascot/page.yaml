@@ -1,0 +1,9 @@
+about:
+  pt: "Um gato cinza listrado, de coleira com guizo, que mostra o que o agent está fazendo: pensa, escreve, lê, pergunta e comemora. Vem em dois desenhos, um liso e um em pixel art, e você escolhe qual usar nas Configurações."
+  en: "A striped grey cat with a bell on its collar that shows what the agent is doing: it thinks, writes, reads, asks and celebrates. It comes in two drawings, a smooth one and a pixel art one, and you pick which to use in Settings."
+changes:
+  - version: 1.0.0
+    date: 2027-01-01
+    notes:
+      - pt: "Primeira versão na loja. Antes, vinha dentro do agent-vision."
+        en: "First version in the store. It used to ship inside agent-vision."

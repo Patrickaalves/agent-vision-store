@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: robot-mascot
+version: 1.0.0
+name: { pt: "Robô", en: "Robot" }
+summary:
+  pt: "Um robô de tela no rosto e antena acesa, em desenho liso e em pixel art"
+  en: "A robot with a screen for a face and a lit antenna, as a smooth drawing and in pixel art"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: robot, path: mascot.json, name: { pt: Robô, en: Robot } }
+  - { type: mascot, id: robot-pixel, path: pixel.json, name: { pt: Robô em pixel art, en: Pixel art robot } }

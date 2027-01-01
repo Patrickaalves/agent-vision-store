@@ -1,0 +1,9 @@
+about:
+  pt: "Uma coruja de papel dobrado, com um tema verde-água que combina com ela. Aparece no cabeçalho, na janela e na bandeja do sistema; o ícone do menu de aplicativos continua o original. Traz também o tema Origami, em tons de papel verde-água: Usar põe os dois, e dá para ficar só com o ícone."
+  en: "A folded-paper owl, with a matching teal theme. It shows in the header, the window and the system tray; the applications menu keeps the original icon. It also brings the Origami theme, in teal paper tones: Use applies both, and you can keep just the icon."
+changes:
+  - version: 1.0.0
+    date: 2027-01-01
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

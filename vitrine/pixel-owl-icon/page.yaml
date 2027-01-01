@@ -1,0 +1,9 @@
+about:
+  pt: "A coruja em 32 x 32 pixels, com contorno escuro. Aparece no cabeçalho, na janela e na bandeja do sistema; o ícone do menu de aplicativos continua o original."
+  en: "The owl in 32 x 32 pixels, with a dark outline. It shows in the header, the window and the system tray; the applications menu keeps the original icon."
+changes:
+  - version: 1.0.0
+    date: 2027-01-01
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

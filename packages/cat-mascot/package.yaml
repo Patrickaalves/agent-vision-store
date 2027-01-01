@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: cat-mascot
+version: 1.0.0
+name: { pt: "Gato", en: "Cat" }
+summary:
+  pt: "Um gato cinza listrado, de coleira com guizo, em desenho liso e em pixel art"
+  en: "A striped grey cat with a bell on its collar, as a smooth drawing and in pixel art"
+author: pedroluizmossi
+license: MIT
+min_app: 0.41.0
+items:
+  - { type: mascot, id: cat, path: mascot.json, name: { pt: Gato, en: Cat } }
+  - { type: mascot, id: cat-pixel, path: pixel.json, name: { pt: Gato em pixel art, en: Pixel art cat } }

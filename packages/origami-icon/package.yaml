@@ -1,0 +1,13 @@
+schema: agent-vision/package@1
+id: origami-icon
+version: 1.0.0
+name: { pt: "Coruja de origami", en: "Origami owl" }
+summary:
+  pt: "Uma coruja de papel dobrado, com um tema verde-água que combina com ela"
+  en: "A folded-paper owl, with a matching teal theme"
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.1
+items:
+  - { type: icon, id: origami-owl, path: owl.svg, theme: origami, name: { pt: Coruja de origami, en: Origami owl } }
+  - { type: theme, id: origami, path: theme.json, name: { pt: Origami, en: Origami } }

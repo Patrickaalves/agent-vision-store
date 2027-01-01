@@ -108,3 +108,73 @@ collections:
         why:
           pt: "Quem mora nele."
           en: "Who lives there."
+  - id: owl-icons
+    name:
+      pt: "Corujas"
+      en: "Owls"
+    summary:
+      pt: "Seis ícones para o agent-vision"
+      en: "Six icons for agent-vision"
+    about:
+      pt: "Seis desenhos da mesma coruja para o cabeçalho, a janela e a bandeja. Instale todos de uma vez e troque quando quiser."
+      en: "Six drawings of the same owl for the header, the window and the tray. Install them all at once and switch whenever you like."
+    packages:
+      - id: feather-icon
+        why:
+          pt: "A de cabeça inclinada."
+          en: "The one with the tilted head."
+      - id: geometric-tile-icon
+        why:
+          pt: "A original, num quadrado."
+          en: "The original, in a square."
+      - id: feather-tile-icon
+        why:
+          pt: "A de pena, de perto."
+          en: "The feathered one, up close."
+      - id: pixel-owl-icon
+        why:
+          pt: "A de poucos pixels."
+          en: "The one with few pixels."
+      - id: anime-owl-icon
+        why:
+          pt: "A de corpo inteiro."
+          en: "The full-body one."
+      - id: origami-icon
+        why:
+          pt: "A de papel, com um tema junto."
+          en: "The paper one, with a theme."
+  - id: first-mascots
+    name:
+      pt: "Mascotes de sempre"
+      en: "The original mascots"
+    summary:
+      pt: "Os seis que já vinham com o agent-vision"
+      en: "The six that used to ship with agent-vision"
+    about:
+      pt: "O robô, o gato, o polvo, a raposa, a tartaruga e a abelha. Instale todos de uma vez e dê um a cada CLI, no desenho liso ou em pixel art."
+      en: "The robot, the cat, the octopus, the fox, the turtle and the bee. Install them all at once and give one to each CLI, smooth or in pixel art."
+    packages:
+      - id: cat-mascot
+        why:
+          pt: "Era o do Claude Code."
+          en: "It was the Claude Code one."
+      - id: octopus-mascot
+        why:
+          pt: "Era o do Codex."
+          en: "It was the Codex one."
+      - id: robot-mascot
+        why:
+          pt: "Era o do Antigravity."
+          en: "It was the Antigravity one."
+      - id: fox-mascot
+        why:
+          pt: "Para quem gosta de laranja."
+          en: "For those who like orange."
+      - id: turtle-mascot
+        why:
+          pt: "Sem pressa."
+          en: "In no hurry."
+      - id: bee-mascot
+        why:
+          pt: "Sempre ocupada."
+          en: "Always busy."

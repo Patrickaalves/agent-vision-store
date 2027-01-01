@@ -1,0 +1,12 @@
+schema: agent-vision/package@1
+id: feather-icon
+version: 1.0.0
+name: { pt: "Coruja com pena", en: "Feathered owl" }
+summary:
+  pt: "A coruja de cabeça inclinada, com a pena azul"
+  en: "The owl with a tilted head and a blue feather"
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.1
+items:
+  - { type: icon, id: feather, path: owl.svg }

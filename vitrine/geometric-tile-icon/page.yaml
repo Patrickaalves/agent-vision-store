@@ -1,0 +1,9 @@
+about:
+  pt: "A coruja do agent-vision ocupando um quadrado de cantos arredondados. Aparece no cabeçalho, na janela e na bandeja do sistema; o ícone do menu de aplicativos continua o original."
+  en: "The agent-vision owl filling a rounded square. It shows in the header, the window and the system tray; the applications menu keeps the original icon."
+changes:
+  - version: 1.0.0
+    date: 2027-01-01
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

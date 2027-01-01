@@ -1,0 +1,23 @@
+{
+  "art": "bee-pixel.png",
+  "size": [101, 83],
+  "foot": [38, 71],
+  "frames": 4,
+  "seconds": 0.8,
+  "scale": 2,
+  "density": 2,
+  "moods": [
+    "thinking",
+    "writing",
+    "reading",
+    "command",
+    "working",
+    "asking",
+    "background",
+    "retry",
+    "done",
+    "failed",
+    "resting",
+    "stalled"
+  ]
+}

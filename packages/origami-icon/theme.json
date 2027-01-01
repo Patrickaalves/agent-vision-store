@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "background": ["oklch(0.97 0.01 185)", "oklch(0.2 0.02 190)"],
+    "foreground": ["oklch(0.22 0.03 195)", "oklch(0.955 0.01 185)"],
+    "muted": ["oklch(0.932 0.016 185)", "oklch(0.285 0.028 190)"],
+    "muted-foreground": ["oklch(0.44 0.03 192)", "oklch(0.79 0.022 185)"],
+    "border": ["oklch(0.86 0.022 186)", "oklch(0.37 0.032 190)"],
+    "input": ["oklch(0.58 0.035 190)", "oklch(0.6 0.035 188)"],
+    "surface": ["oklch(0.996 0.003 185)", "oklch(0.243 0.024 190)"],
+    "primary": ["oklch(0.46 0.08 190)", "oklch(0.83 0.11 182)"],
+    "primary-foreground": ["oklch(0.99 0.005 185)", "oklch(0.21 0.035 192)"],
+    "ring": ["oklch(0.52 0.088 188)", "oklch(0.74 0.1 184)"]
+  }
+}
