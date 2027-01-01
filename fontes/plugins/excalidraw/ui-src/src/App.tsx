@@ -8,6 +8,7 @@ import {
 } from "./session.ts";
 import { orderSaver } from "./order.ts";
 import { useReorder } from "./reorder.ts";
+import { Settings, type Preferences } from "./Settings.tsx";
 import { closestLanguage, textsFor } from "./texts.ts";
 
 type Elements = Parameters<NonNullable<ExcalidrawProps["onChange"]>>[0];
@@ -27,6 +28,7 @@ interface Loaded {
   files: EditorFile[];
   background: string;
   roughness: number;
+  theme?: Preferences["theme"];
 }
 
 const LANGUAGES = languages.map((language) => language.code);
@@ -74,13 +76,13 @@ function signature(elements: Elements, background: string, files: Files): string
 
 async function readBoard(id: string): Promise<Loaded> {
   const { first, scene } = await loadScene((part) =>
-    callTool<{ meta: BoardMeta; roughness: number; rev: string; parts: number; data: string }>("load_scene", { id, part }));
+    callTool<{ meta: BoardMeta; roughness: number; theme?: Preferences["theme"]; rev: string; parts: number; data: string }>("load_scene", { id, part }));
   const { elements = [], files = {}, appState } = scene as { elements?: Elements; files?: Files; appState?: { viewBackgroundColor?: string } };
   // Exportar carrega as fontes dos textos. Sem elas, o editor mediria o texto com a fonte substituta, e a medida errada seria gravada.
   const texts = elements.filter((e) => e.type === "text" && !e.isDeleted);
   if (texts.length) await exportToCanvas({ elements: texts as never, files: null, maxWidthOrHeight: 16 }).catch(() => {});
   return {
-    meta: first.meta, roughness: first.roughness, files: Object.values(files), background: appState?.viewBackgroundColor ?? WHITE,
+    meta: first.meta, roughness: first.roughness, theme: first.theme, files: Object.values(files), background: appState?.viewBackgroundColor ?? WHITE,
     // As medidas dos textos escritos por um agent são estimadas.
     elements: restoreElements(elements, null, { refreshDimensions: true, repairBindings: true }),
   };
@@ -110,6 +112,7 @@ const ICONS = {
   boards: "M3 4h18v16H3zM9 4v16",
   fit: "M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5",
   refresh: "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",
+  settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M14 4v4M6 10v4M12 16v4",
   send: "M21 14a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM12 7v6M9 10h6",
 };
 const Icon = ({ name }: { name: keyof typeof ICONS }) => (
@@ -129,6 +132,7 @@ export function App() {
   const [theme, setTheme] = useState<"light" | "dark">(
     document.documentElement.dataset.theme === "dark" ? "dark" : "light",
   );
+  const [preferences, setPreferences] = useState<Preferences>({ theme: "app", roughness: 1 });
   const [locale, setLocale] = useState("pt-BR");
   const t = textsFor(locale);
   // Por referência: trocar o idioma não pode refazer a abertura do quadro.
@@ -267,8 +271,10 @@ export function App() {
         }
         return reply;
       },
-      show: ({ meta, elements, files, background, roughness }, same) => {
+      show: ({ meta, elements, files, background, roughness, theme: chosen = "app" }, same) => {
         setActiveId(meta.id);
+        // A configuração do plugin no app também muda as duas.
+        setPreferences({ theme: chosen, roughness });
         if (!same || document.activeElement !== titleInput.current) setTitle(meta.title);
         const editor = apiRef.current;
         if (!editor) return;
@@ -314,6 +320,16 @@ export function App() {
     });
     return created;
   }, []);
+
+  /** A tela muda na hora. Se a gravação falhar, a escolha vale até fechar, e a barra diz o motivo. */
+  const changePreferences = (change: Partial<Preferences>) => {
+    setPreferences((prev) => ({ ...prev, ...change }));
+    if (change.roughness !== undefined) {
+      lastRoughness.current = change.roughness;
+      apiRef.current?.updateScene({ appState: { currentItemRoughness: change.roughness }, captureUpdate: CaptureUpdateAction.NEVER });
+    }
+    callTool("save_preferences", change).catch(fail);
+  };
 
   const openBoard = useCallback(async (id: string) => {
     target.current = id;
@@ -437,6 +453,10 @@ export function App() {
         card.current = !(context["agent-vision/panel"] ?? context.displayMode !== "inline");
         lastProjectId.current = context.projectId ?? null;
         rpcNotify("ui/notifications/initialized", {});
+        // Antes do quadro, para ele não abrir num tema e piscar para o outro.
+        const saved = await callTool<Preferences>("get_preferences").catch(() => null);
+        if (!alive) return;
+        if (saved?.theme) setPreferences(saved);
         await refreshBoards(true);
       } catch (err) {
         if (alive) fail(err);
@@ -623,12 +643,13 @@ export function App() {
               <Icon name="send" /><span className="av-label">{t.send}</span>
             </button>
           )}
+          <Settings t={t} icon={<Icon name="settings" />} value={preferences} onChange={changePreferences} />
           <span className="av-status">{status}</span>
         </div>
         <div className="av-canvas-host" ref={canvasHost}>
           <Excalidraw
             excalidrawAPI={setApi}
-            theme={theme}
+            theme={preferences.theme === "app" ? theme : preferences.theme}
             langCode={closestLanguage(locale, LANGUAGES)}
             onChange={handleChange}
             onLinkOpen={openLink}

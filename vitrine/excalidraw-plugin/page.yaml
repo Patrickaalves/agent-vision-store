@@ -27,6 +27,13 @@ shots:
       pt: "O quadro inteiro, com as ferramentas de desenho em cima"
       en: "The whole board, with the drawing tools on top"
 changes:
+  - version: 0.4.0
+    date: 2027-01-01
+    notes:
+      - pt: "O quadro ganhou Configurações, na barra de cima. O tema pode ser claro ou escuro, sem mudar o do app. As mesmas opções estão em Configurações → Plugins."
+        en: "The board now has Settings in its top bar. Its theme can be light or dark without changing the app's. The same options are in Settings → Plugins."
+      - pt: "Ali também se escolhe o traço dos elementos novos: limpo, à mão ou solto. Ele vale para o que os agents desenham."
+        en: "You can also pick the stroke of new elements there: clean, hand-drawn or loose. It applies to what agents draw too."
   - version: 0.3.0
     date: 2026-12-31
     notes:

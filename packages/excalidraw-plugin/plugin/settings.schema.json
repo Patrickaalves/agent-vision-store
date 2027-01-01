@@ -1,15 +1,28 @@
 {
   "fields": [
     {
+      "key": "theme",
+      "label": "Tema do quadro",
+      "type": "select",
+      "options": [
+        { "value": "app", "label": "Do app" },
+        { "value": "light", "label": "Claro" },
+        { "value": "dark", "label": "Escuro" }
+      ],
+      "default": "app",
+      "description": "Muda só o quadro. Também está em Configurações, dentro dele: vale a escolha mais recente, na próxima vez que um quadro abrir."
+    },
+    {
       "key": "default_roughness",
-      "label": "Traço desenhado à mão",
+      "label": "Traço dos elementos novos",
       "type": "select",
       "options": [
         { "value": "0", "label": "Limpo (arquiteto)" },
-        { "value": "1", "label": "Desenhado à mão (artista)" }
+        { "value": "1", "label": "Desenhado à mão (artista)" },
+        { "value": "2", "label": "Solto (cartunista)" }
       ],
       "default": "1",
-      "description": "Estilo padrão dos novos elementos criados no quadro ou pelos agents."
+      "description": "Vale para o que você ou um agent criar. Também está em Configurações, dentro do quadro: vale a escolha mais recente."
     }
   ]
 }

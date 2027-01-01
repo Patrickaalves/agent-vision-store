@@ -78,7 +78,7 @@ test("o agent não vê o que foi apagado, nem as ferramentas do editor", (t) => 
   assert.deepEqual(board.scene.elements.map((e: { id: string }) => e.id), ["b"]);
   assert.equal(board.meta.element_count, 1);
   const hidden = catalog().filter((tool) => (tool._meta?.ui as { visibility?: string[] } | undefined)?.visibility?.[0] === "app");
-  assert.deepEqual(hidden.map((tool) => tool.name), ["save_snapshot", "load_scene", "save_file", "save_scene_part", "save_scene"]);
+  assert.deepEqual(hidden.map((tool) => tool.name), ["save_snapshot", "load_scene", "get_preferences", "save_preferences", "save_file", "save_scene_part", "save_scene"]);
 });
 
 const drawn = (scene: { elements: ExcalidrawElement[] }) => scene.elements.filter((e) => !e.isDeleted);
@@ -496,4 +496,47 @@ test("a lista rola com o ponteiro perto da ponta ou fora dela, e o leitor de tel
   assert.deepEqual([90, 110, 200, 290, 900].map((y) => edgeAt(y, 100, 300, 24)), [-1, -1, 0, 1, 1]);
   assert.equal(textsFor("pt-BR").moved("Quadro A", 3, 5), "Quadro A, posição 3 de 5");
   assert.equal(textsFor("en-US").moved("Board A", 3, 5), "Board A, position 3 of 5");
+});
+
+test("as configurações do quadro ficam gravadas, e o traço vale para o que o agent cria", (t) => {
+  const { dir, store } = setup(t);
+  const call = (from: BoardStore, name: string, args: Record<string, unknown> = {}, config: Record<string, unknown> = {}) =>
+    JSON.parse((invoke(from, config, name, args, {}).content[0] as { text: string }).text);
+  assert.deepEqual(call(store, "get_preferences"), { theme: "app", roughness: 1 });
+  assert.deepEqual(call(store, "save_preferences", { theme: "light" }), { theme: "light", roughness: 1 });
+  assert.deepEqual(call(store, "save_preferences", { roughness: 0 }), { theme: "light", roughness: 0 });
+  const reopened = new BoardStore(dir);
+  assert.deepEqual(call(reopened, "get_preferences"), { theme: "light", roughness: 0 });
+  const { meta } = call(reopened, "create_board", { title: "A", elements: [box("a")] });
+  assert.equal(reopened.get(meta.id)!.scene.elements[0].roughness, 0);
+  assert.equal(call(reopened, "load_scene", { id: meta.id }).roughness, 0);
+});
+
+test("entre a configuração do app e a do quadro, vale a escolhida por último", (t) => {
+  const { store } = setup(t);
+  const app = { theme: "dark", roughness: 0 } as const;
+  assert.deepEqual(store.preferences(app), app);
+  assert.deepEqual(store.savePreferences({ roughness: 2 }, app), { theme: "dark", roughness: 2 });
+  assert.deepEqual(store.savePreferences({ theme: "light" }, app), { theme: "light", roughness: 2 }, "mudar o tema não mexe no traço");
+  assert.deepEqual(store.preferences({ ...app, roughness: 1 }), { theme: "light", roughness: 1 }, "o traço mudou depois, no app");
+  assert.deepEqual(store.preferences({ ...app, theme: "app" }), { theme: "app", roughness: 2 }, "o tema mudou depois, no app");
+});
+
+test("a configuração do plugin no app chega ao quadro", (t) => {
+  const { store } = setup(t);
+  const { meta } = store.create("A");
+  const config = { theme: "light", default_roughness: "2" };
+  const call = (name: string, args = {}) => JSON.parse((invoke(store, config, name, args, {}).content[0] as { text: string }).text);
+  assert.deepEqual(call("get_preferences"), { theme: "light", roughness: 2 });
+  const { theme, roughness } = call("load_scene", { id: meta.id });
+  assert.deepEqual([theme, roughness], ["light", 2]);
+});
+
+test("preferência inválida é recusada, e um arquivo ilegível não impede o quadro de abrir", (t) => {
+  const { dir, store } = setup(t);
+  const app = { theme: "app", roughness: 1 } as const;
+  assert.throws(() => store.savePreferences({ theme: "roxo" }, app), /Tema/);
+  assert.throws(() => store.savePreferences({ roughness: 9 }, app), /Traço/);
+  writeFileSync(join(dir, "preferences.json"), "{");
+  assert.deepEqual(store.preferences(app), app);
 });
