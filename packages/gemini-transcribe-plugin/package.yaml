@@ -1,0 +1,15 @@
+schema: agent-vision/package@1
+id: gemini-transcribe-plugin
+version: 1.0.0
+name: { pt: Gemini Transcribe, en: Gemini Transcribe }
+summary:
+  pt: Dita as mensagens com o Gemini, e o texto aparece enquanto você fala
+  en: Dictate messages with Gemini, and the text shows up while you speak
+author: pedroluizmossi
+license: MIT
+min_app: 0.45.1
+items:
+  - type: plugin
+    id: gemini-transcribe
+    path: plugin
+    needs: { pt: "Node.js 22.18 ou mais novo, e uma chave da API do Gemini", en: "Node.js 22.18 or newer, and a Gemini API key" }

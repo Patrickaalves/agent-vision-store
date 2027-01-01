@@ -171,6 +171,13 @@
       "min_app": "0.41.0"
     }
   },
+  "gemini-transcribe-plugin": {
+    "1.0.0": {
+      "sha256": "6c64ea95af900457e0a22f22335922c9c9442ae5392405e82459b8600035d2a6",
+      "size": 51223,
+      "min_app": "0.45.1"
+    }
+  },
   "geometric-tile-icon": {
     "1.0.0": {
       "sha256": "522fff3f7af2f917126cf5637d411a0997027e24c1ae931aa9e5b075186a3473",

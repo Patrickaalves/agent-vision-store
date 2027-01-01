@@ -1,0 +1,27 @@
+about:
+  pt: "Acrescenta dois modelos do Gemini ao ditado da conversa. Precisa de uma chave da API do Gemini. A sua voz, o vocabulário do ditado e os nomes do projeto e da branch vão para o Google, que no plano gratuito pode usar esses dados para melhorar os produtos dele."
+  en: "Adds two Gemini models to dictation in the conversation. It needs a Gemini API key. Your voice, the dictation vocabulary, and the project and branch names go to Google, which may use that data to improve its products on the free plan."
+uses:
+  - pt: "Veja o texto aparecer enquanto você fala. Ele fica no rascunho, e quem envia é você."
+    en: "Watch the text show up while you speak. It stays in the draft, and you are the one who sends it."
+  - pt: "Escolha o modelo que transcreve palavra por palavra ou o Smart, que tira hesitações e formata listas."
+    en: "Pick the model that transcribes word for word, or Smart, which drops hesitations and formats lists."
+  - pt: "Cole a chave no cartão do plugin. Ela fica no chaveiro do sistema, e só ele a lê."
+    en: "Paste the key on the plugin card. It stays in the system keyring, and only this plugin reads it."
+cover:
+  kind: image
+  file: cover
+  alt:
+    pt: "Um ditado em andamento: o texto já reconhecido, o tempo e o nível do microfone"
+    en: "Dictation in progress: the text recognized so far, the time and the microphone level"
+shots:
+  - file: key
+    alt:
+      pt: "O cartão do plugin pedindo a chave da API do Gemini, com o link para consegui-la"
+      en: "The plugin card asking for the Gemini API key, with the link to get one"
+changes:
+  - version: 1.0.0
+    date: 2027-01-01
+    notes:
+      - pt: "Primeira versão na loja."
+        en: "First version in the store."

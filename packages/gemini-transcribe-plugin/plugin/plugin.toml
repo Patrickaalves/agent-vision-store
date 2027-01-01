@@ -1,0 +1,27 @@
+id = "gemini-transcribe"
+name = "Gemini Transcribe"
+version = "1.0.0"
+description = "Dita as mensagens com o Gemini Transcribe Live 1. A sua voz vai para o Google."
+api = 1
+command = ["/usr/bin/node", "../main.ts"]
+
+[provides]
+label = "Gemini"
+capabilities = ["speech"]
+
+[provides.speech]
+streaming = true
+models = [
+  { id = "verbatim", label = "Transcribe Live 1" },
+  { id = "smart", label = "Transcribe Live 1 (Smart)" },
+]
+
+[[secrets]]
+name = "GEMINI_API_KEY"
+label = "Chave da API do Gemini"
+url = "https://aistudio.google.com/apikey"
+
+[permissions]
+# O áudio vai por WebSocket, que o http/request do daemon não abre.
+network = true
+scopes = []

@@ -264,6 +264,11 @@ Cada lugar nasceu numa versão do agent-vision, e um app mais antigo recusa o pl
 Num plugin em TypeScript que use um lugar da segunda linha, copie também o `av-plugin-sdk.ts` do agent-vision 0.42.0 ou mais novo: o tipo `surface` só
 conhece esses nomes a partir dele. O de Python não muda.
 
+### O que pede um app mais novo
+
+Um app mais antigo também recusa o plugin que usa algo que ele não conhece. A partir do `min_app` `0.45.1`: a capacidade `speech` e os campos
+`[[secrets]]`, a chave que a pessoa preenche no cartão do plugin, e `[[http]]`, os sites que o daemon chama por ele.
+
 ## A vitrine
 
 O que a loja conta de cada pacote fica em `vitrine/`, fora dele. Trocar um texto ou um print não pede versão nova, porque nada disto entra no arquivo
