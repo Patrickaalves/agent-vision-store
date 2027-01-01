@@ -34,9 +34,11 @@ Hierarquia: **projeto → mês → pasta do trabalho (branch)**.
   `AAAA-MM_<mês>` (ex.: `2027-01_janeiro`, `2027-02_fevereiro`, …, `2027-12_dezembro`) — o número na frente ordena
   e o nome diz o mês. Crie (`quiet mkdir`) quando o primeiro trabalho daquele mês começar. Trabalho que virar o mês
   continua na pasta onde começou (as datas nos títulos mostram); trabalho novo entra na pasta do mês novo.
-- **`001_<branch>`**: pasta do trabalho, dentro da pasta do mês, com número de 3 dígitos na frente na ordem em que
-  os trabalhos daquele mês começaram (001, 002, 003…); `<branch>` é a branch de trabalho com `/` e `\` trocados por `-`:
-  `fix/login` vira `fix-login`. Nunca o nome interno `av/...`. Nunca renumere uma pasta existente; novo entra no fim.
+- **`001_<branch>`** (ou **`001_<assunto>`**): pasta do trabalho, dentro da pasta do mês, com número de 3 dígitos na
+  frente na ordem em que os trabalhos daquele mês começaram (001, 002, 003…). O nome depois do número é a branch de
+  trabalho com `/` e `\` trocados por `-` (`fix/login` vira `fix-login`), nunca o nome interno `av/...`; quando o
+  trabalho é feito **direto na `main`** (sem branch), use um nome curto do próprio trabalho, com `_` entre palavras:
+  `001_plugin_quiet`, nunca `001_main`. Nunca renumere uma pasta existente; novo entra no fim.
 - **Arquivos**: **documentos do Quiet** (`README.xml`, `notas.xml`, `especificacao.xml`; os comandos os chamam sem a
   extensão: `.../notas`). Não use `.md`: página Markdown não guarda cor, alinhamento, numeração nem ícone/capa
   (`bad_kind`). Nomes fixos, sem número e sem data: a data vive nos títulos da Linha do tempo.
@@ -212,10 +214,11 @@ O `especificacao` segue a especificação do tech lead (tabelas, código, listas
   2. `quiet ls projeto_anotacao`: se a pasta `<projeto>` não existe,
      `quiet mkdir "<projeto>" --in projeto_anotacao`. Dentro dela, se a pasta do mês não existe,
      `quiet mkdir "<AAAA-MM_mes>" --in "projeto_anotacao/<projeto>"`.
-  3. `quiet ls "projeto_anotacao/<projeto>/<AAAA-MM_mes>"`: se já existe uma pasta `NNN_<branch>` desse trabalho,
-     use-a (acrescente o registro); senão crie a próxima com o número três dígitos:
-     `quiet new "NNN_<branch>" --template anotacao --in "projeto_anotacao/<projeto>/<AAAA-MM_mes>"` (o número é
-     o maior existente + 1, começando em 001). A cópia já vem com ícones, callout e datas preenchidas.
+  3. `quiet ls "projeto_anotacao/<projeto>/<AAAA-MM_mes>"`: se já existe uma pasta `NNN_<branch ou assunto>` desse
+     trabalho, use-a (acrescente o registro); senão crie a próxima com o número três dígitos:
+     `quiet new "NNN_<branch ou assunto>" --template anotacao --in "projeto_anotacao/<projeto>/<AAAA-MM_mes>"` (o
+     número é o maior existente + 1, começando em 001; trabalho direto na `main` usa um nome curto do trabalho, como
+     `003_plugin_quiet`). A cópia já vem com ícones, callout e datas preenchidas.
   4. Preencha os `«...»` do `README` (projeto, branch, título, frase, `Início`, `Situação`) e do `notas` (título,
      `Situação`, Resumo inicial, `### AAAA-MM-DD HH:MM — Início`, e apague as seções que ainda não valem). Troque
      `«notas»` e `«especificacao»` pelas menções `[[<pasta>/notas]]` e, quando existir, `[[<pasta>/especificacao]]`.

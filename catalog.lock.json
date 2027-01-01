@@ -235,6 +235,11 @@
       "sha256": "722f2742c0816f29dd4a568823fa4db1f13e5d3749af4d1253b565bdc5ce8323",
       "size": 61463,
       "min_app": "0.42.0"
+    },
+    "1.0.1": {
+      "sha256": "4da19b68ecfdb900d9688aa81ddb20f014f25db517edd2b01702185cd930e293",
+      "size": 61463,
+      "min_app": "0.42.0"
     }
   },
   "release-notes-workflow": {

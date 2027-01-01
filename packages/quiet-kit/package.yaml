@@ -1,6 +1,6 @@
 schema: agent-vision/package@1
 id: quiet-kit
-version: 1.0.0
+version: 1.0.1
 name: { pt: "Quiet: notas para agents", en: "Quiet: notes for agents" }
 summary:
   pt: "Skills e um preset para ler, escrever, estilizar e desenhar nas suas notas do Quiet"

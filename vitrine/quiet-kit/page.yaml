@@ -15,13 +15,13 @@ example:
   answer:
     pt: |-
       Registrei em projeto_anotacao/login/2027-01_janeiro/001_fix-sessao:
-      - README.md: situação em andamento, links para as notas
-      - notas.md: início com o diagnóstico, a evidência e a pendência
+      - README.xml: situação em andamento, links para as notas
+      - notas.xml: início com o diagnóstico, a evidência e a pendência
       - evidencias/diagrama.excalidraw e a imagem do diagrama nas notas
     en: |-
       Recorded in projeto_anotacao/login/2027-01_janeiro/001_fix-sessao:
-      - README.md: status in progress, links to the notes
-      - notas.md: start with the diagnosis, the evidence and the open item
+      - README.xml: status in progress, links to the notes
+      - notas.xml: start with the diagnosis, the evidence and the open item
       - evidencias/diagrama.excalidraw and the diagram image in the notes
 cover:
   kind: document
@@ -34,9 +34,11 @@ shots:
     alt: { pt: "As notas de um trabalho no Quiet: situação em callout colorido, tarefas e a linha do tempo.", en: "A work's notes in Quiet: status in a coloured callout, tasks and the timeline." }
   - file: diagram
     alt: { pt: "O diagrama Excalidraw do fluxo, com formas coloridas e setas presas.", en: "The Excalidraw diagram of the flow, with coloured shapes and bound arrows." }
-  - file: spec
-    alt: { pt: "A especificação com o diagrama embutido e a menção que abre o quadro.", en: "The specification with the embedded diagram and the mention that opens the board." }
 changes:
+  - version: 1.0.1
+    date: 2027-01-01
+    notes:
+      - { pt: "Na skill de anotação, o nome da pasta do trabalho feito direto na main usa um assunto curto (001_plugin_quiet), não a branch; o diagrama da vitrine foi desenhado de novo.", en: "In the annotation skill, a work folder on main is named after the work (001_plugin_quiet) rather than the branch; the store diagram was redrawn." }
   - version: 1.0.0
     date: 2027-01-01
     notes:
