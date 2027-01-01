@@ -70,6 +70,16 @@ export interface ExcalidrawScene {
   files: Record<string, unknown>;
 }
 
+/** O que o usuário escolhe em **Configurações**, no quadro ou no app. Vale para todos os quadros. */
+export interface Preferences {
+  /** `app`: o tema do agent-vision. */
+  theme: "app" | "light" | "dark";
+  /** O traço dos elementos novos: 0 arquiteto, 1 artista, 2 cartunista. */
+  roughness: number;
+}
+const THEMES: unknown[] = ["app", "light", "dark"];
+const ROUGHNESS: unknown[] = [0, 1, 2];
+
 /** Os tipos que um agent cria. */
 const VALID_TYPES = new Set(["rectangle", "ellipse", "diamond", "text", "arrow", "line", "freedraw", "frame"]);
 const FILL_STYLES = ["solid", "hachure", "cross-hatch", "zigzag"];
@@ -287,6 +297,7 @@ const lastPosition = (index: BoardMeta[]) => Math.max(-1, ...index.map((b) => b.
 
 export class BoardStore {
   #dir: string;
+  #preferencesPath: string;
   #boardsDir: string;
   #indexPath: string;
   /** Imagens que ainda estão chegando do editor, em pedaços. */
@@ -295,6 +306,7 @@ export class BoardStore {
   #scenes = new Map<string, string[]>();
 
   constructor(dataDir: string) {
+    this.#preferencesPath = join(dataDir, "preferences.json");
     this.#dir = dataDir;
     this.#boardsDir = join(dataDir, "boards");
     this.#indexPath = join(dataDir, "index.json");
@@ -321,6 +333,42 @@ export class BoardStore {
       this.#writeIndex(index.map((b, position) => ({ ...b, position })));
     } catch {
       // O índice fica como está. Quem lê a lista recebe o erro: aqui ele impediria o plugin de abrir.
+    }
+  }
+
+  /**
+   * `configured` vem da configuração do plugin no app, que tem os mesmos campos. Entre ela e a escolha feita no quadro vale a mais nova:
+   * a do quadro guarda em `over` a configuração que havia na hora e perde o lugar quando ela muda.
+   */
+  preferences(configured: Preferences): Preferences {
+    const saved = this.#savedPreferences();
+    const over = (saved.over ?? {}) as Partial<Preferences>;
+    return {
+      theme: THEMES.includes(saved.theme) && over.theme === configured.theme ? saved.theme as Preferences["theme"] : configured.theme,
+      roughness: ROUGHNESS.includes(saved.roughness) && over.roughness === configured.roughness ? saved.roughness as number : configured.roughness,
+    };
+  }
+
+  /** Só muda o que veio. */
+  savePreferences(change: Record<string, unknown>, configured: Preferences): Preferences {
+    const { theme, roughness } = change;
+    if (theme !== undefined && !THEMES.includes(theme)) throw new Error("Tema inválido.");
+    if (roughness !== undefined && !ROUGHNESS.includes(roughness)) throw new Error("Traço inválido.");
+    const saved = this.#savedPreferences();
+    const over = { ...(saved.over as object | undefined) } as Partial<Preferences>;
+    if (theme !== undefined) over.theme = configured.theme;
+    if (roughness !== undefined) over.roughness = configured.roughness;
+    replaceFile(this.#preferencesPath, JSON.stringify({ theme: theme ?? saved.theme, roughness: roughness ?? saved.roughness, over }));
+    return this.preferences(configured);
+  }
+
+  /** Um arquivo ilegível vale como nenhum: são só preferências, e o quadro tem de abrir. */
+  #savedPreferences(): Record<string, unknown> {
+    try {
+      const saved: unknown = JSON.parse(readFileSync(this.#preferencesPath, "utf8"));
+      return saved && typeof saved === "object" ? saved as Record<string, unknown> : {};
+    } catch {
+      return {};
     }
   }
 

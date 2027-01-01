@@ -179,6 +179,46 @@ html, body, #root {
   color: var(--ui-destructive, #dc2626);
 }
 
+.av-settings { position: relative; flex-shrink: 0; }
+
+.av-settings-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 270px;
+  max-width: calc(100vw - 20px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--ui-border, #e2e8f0);
+  border-radius: var(--ui-radius, 6px);
+  background: var(--ui-background, #ffffff);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+}
+.av-settings-panel p { margin: 0; font-size: 11px; line-height: 1.4; color: var(--ui-muted-foreground, #64748b); }
+
+.av-choice { margin: 0; padding: 0; border: 0; min-width: 0; }
+.av-choice legend { padding: 0 0 6px; font-size: 12px; font-weight: 600; }
+.av-choice > div { display: flex; gap: 4px; }
+.av-choice label { position: relative; flex: 1; cursor: pointer; }
+.av-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.av-choice span {
+  display: block;
+  padding: 5px 4px;
+  text-align: center;
+  font-size: 12px;
+  border: 1px solid var(--ui-border, #cbd5e1);
+  border-radius: var(--ui-radius, 6px);
+}
+.av-choice input:checked + span {
+  background: var(--ui-primary, #2563eb);
+  border-color: var(--ui-primary, #2563eb);
+  color: var(--ui-primary-foreground, #ffffff);
+}
+.av-choice input:focus-visible + span { outline: 2px solid var(--ui-primary, #2563eb); outline-offset: 2px; }
+
 .av-status {
   margin-left: auto;
   white-space: nowrap;

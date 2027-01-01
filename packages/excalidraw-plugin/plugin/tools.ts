@@ -1,5 +1,5 @@
 import { text, toolError, type Config, type Tool, type ToolContext, type ToolResult } from "./av-plugin-sdk.ts";
-import type { BoardStore, ExcalidrawElement } from "./store.ts";
+import type { BoardStore, ExcalidrawElement, Preferences } from "./store.ts";
 
 export const BOARD_UI_URI = "ui://excalidraw/board.html";
 
@@ -199,6 +199,23 @@ export function catalog(): Tool[] {
       inputSchema: { type: "object", properties: { id: { type: "string" }, part: { type: "integer" } }, required: ["id"] },
     },
     {
+      name: "get_preferences",
+      description: "As escolhas do usuário em Configurações, no quadro.",
+      annotations: { readOnlyHint: true },
+      _meta: { ui: { visibility: ["app"] } },
+      inputSchema: { type: "object", properties: {} },
+    },
+    {
+      name: "save_preferences",
+      description: "Guarda o tema do quadro e o traço dos elementos novos. Só muda o que vier.",
+      annotations: { readOnlyHint: false },
+      _meta: { ui: { visibility: ["app"] } },
+      inputSchema: {
+        type: "object",
+        properties: { theme: { type: "string", enum: ["app", "light", "dark"] }, roughness: { type: "integer", enum: [0, 1, 2] } },
+      },
+    },
+    {
       name: "save_file",
       description: "Salva um pedaço de uma imagem que a cena usa (`missing_files` do save_scene).",
       annotations: { readOnlyHint: false },
@@ -331,7 +348,11 @@ export function invoke(
   args: Record<string, unknown>,
   context: ToolContext,
 ): ToolResult {
-  const defaultRoughness = config.default_roughness === "0" ? 0 : 1;
+  const configured: Preferences = {
+    theme: config.theme === "light" || config.theme === "dark" ? config.theme : "app",
+    roughness: config.default_roughness === "0" || config.default_roughness === "2" ? Number(config.default_roughness) : 1,
+  };
+  const defaultRoughness = store.preferences(configured).roughness;
   const projectId = typeof context.project_id === "string" ? context.project_id : null;
   try {
     switch (name) {
@@ -416,8 +437,12 @@ export function invoke(
         const id = String(args.id ?? "");
         const found = store.scenePart(id, Number(args.part ?? 0));
         if (!found) return toolError(`Quadro não encontrado: ${id}`);
-        return text(JSON.stringify({ ...found, roughness: defaultRoughness }));
+        return text(JSON.stringify({ ...found, ...store.preferences(configured) }));
       }
+      case "get_preferences":
+        return text(JSON.stringify(store.preferences(configured)));
+      case "save_preferences":
+        return text(JSON.stringify(store.savePreferences(args, configured)));
       case "save_file": {
         const file = { id: String(args.file_id ?? ""), mimeType: String(args.mime_type ?? ""), created: typeof args.created === "number" ? args.created : undefined };
         const saved = store.saveFilePart(String(args.id ?? ""), file, Number(args.part), Number(args.parts), String(args.data ?? ""));
