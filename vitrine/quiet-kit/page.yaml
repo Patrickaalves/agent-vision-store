@@ -1,0 +1,43 @@
+about:
+  pt: "Liga os agents às suas notas do Quiet (ler, buscar, escrever, estilizar, desenhar) e registra o que cada projeto fez, por mês e branch, com evidências e diagramas."
+  en: "Connects agents to your Quiet notes (read, search, write, style, draw) and records what each project did, by month and branch, with evidence and diagrams."
+uses:
+  - { pt: "Lê e escreve nas notas pelo `quiet` ou pelo MCP, mantendo a estrutura e as versões.", en: "Reads and writes the notes through `quiet` or its MCP, keeping structure and versions." }
+  - { pt: "Ensina a ligar o MCP do Quiet ao agent-vision (conexão `quiet`, stdio `quiet mcp --app`).", en: "Shows how to connect Quiet's MCP to agent-vision (`quiet` connection, stdio `quiet mcp --app`)." }
+  - { pt: "Registra o trabalho de cada projeto em projeto_anotacao/<projeto>/<mês>/<branch>, com README, notas e evidências.", en: "Records each project's work in projeto_anotacao/<project>/<month>/<branch>, with README, notes and evidence." }
+  - { pt: "Estilos do Quiet: callouts, ícones, capa, cores, matemática, linguagem de código e menções.", en: "Quiet styling: callouts, icons, cover, colours, math, code language and mentions." }
+  - { pt: "Desenha diagramas Excalidraw nas notas e embute a imagem renderizada.", en: "Draws Excalidraw diagrams in notes and embeds the rendered image." }
+  - { pt: "Traz um preset pronto, o Anotador de projetos, que já usa as duas skills.", en: "Ships a ready-made preset, Project annotator, that uses both skills." }
+example:
+  ask:
+    pt: "Registra o que fizemos neste bug e guarda as evidências."
+    en: "Record what we did on this bug and keep the evidence."
+  answer:
+    pt: |-
+      Registrei em projeto_anotacao/login/2027-01_janeiro/001_fix-sessao:
+      - README.md: situação em andamento, links para as notas
+      - notas.md: início com o diagnóstico, a evidência e a pendência
+      - evidencias/diagrama.excalidraw e a imagem do diagrama nas notas
+    en: |-
+      Recorded in projeto_anotacao/login/2027-01_janeiro/001_fix-sessao:
+      - README.md: status in progress, links to the notes
+      - notas.md: start with the diagnosis, the evidence and the open item
+      - evidencias/diagrama.excalidraw and the diagram image in the notes
+cover:
+  kind: document
+  title: { pt: "Anotações do projeto: login", en: "Project notes: login" }
+  note: { pt: "001_fix-sessao · em andamento", en: "001_fix-sessao · in progress" }
+  heading: { pt: "Linha do tempo", en: "Timeline" }
+  text: { pt: "10:47 — Início: o login falhava com sessão expirada; diagnóstico anotado.", en: "10:47 — Start: login failed with an expired session; diagnosis recorded." }
+shots:
+  - file: notes
+    alt: { pt: "As notas de um trabalho no Quiet: situação em callout colorido, tarefas e a linha do tempo.", en: "A work's notes in Quiet: status in a coloured callout, tasks and the timeline." }
+  - file: diagram
+    alt: { pt: "O diagrama Excalidraw do fluxo, com formas coloridas e setas presas.", en: "The Excalidraw diagram of the flow, with coloured shapes and bound arrows." }
+  - file: spec
+    alt: { pt: "A especificação com o diagrama embutido e a menção que abre o quadro.", en: "The specification with the embedded diagram and the mention that opens the board." }
+changes:
+  - version: 1.0.0
+    date: 2027-01-01
+    notes:
+      - { pt: "Primeira versão na loja: skill do Quiet, skill de anotação de projetos e preset Anotador.", en: "First release in the store: Quiet skill, project annotation skill and the Project annotator preset." }

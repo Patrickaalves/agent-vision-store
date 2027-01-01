@@ -1,0 +1,14 @@
+schema: agent-vision/package@1
+id: quiet-kit
+version: 1.0.0
+name: { pt: "Quiet: notas para agents", en: "Quiet: notes for agents" }
+summary:
+  pt: "Skills e um preset para ler, escrever, estilizar e desenhar nas suas notas do Quiet"
+  en: "Skills and a preset to read, write, style and draw in your Quiet notes"
+author: Patrickaalves
+license: MIT
+min_app: 0.42.0
+items:
+  - { type: skill, id: quiet, path: quiet, name: { pt: "Usar o Quiet", en: "Use Quiet" } }
+  - { type: skill, id: anotacao-projeto, path: anotacao-projeto, name: { pt: "Anotar um projeto", en: "Annotate a project" } }
+  - { type: preset, id: quiet-anotador, path: quiet-anotador.yaml, name: { pt: "Anotador de projetos", en: "Project annotator" } }
